@@ -33,6 +33,7 @@ function defaults(): array
 {
     return [
         'enabled' => true,
+        'audience' => 'everyone',
         'figure' => 'Guiro',
         'pages' => [],
         'memberships' => [

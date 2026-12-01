@@ -8,7 +8,9 @@ Krever WordPress 6.8 og PHP 8.2. Legg katalogen `salsanor-assistent` under `wp-c
 
 Under **Innstillinger → SalsaNor-assistent** kan administrator velge landingssider, figur, salgsperioder og kontaktmottakere. La engelsk side stå på Standard for automatisk WPML-oppslag fra en valgt norsk side. Dersom oppslaget mangler og den norske siden brukes, merkes lenken «In Norwegian». Hovedlenkene bruker stabile publiserte sider. Medlemsmål hentes ved åpning av medlemsvisningen, med eksklusiv sluttdato i Oslo-tid og synlig år for ordinære produkter. Redaktør vedlikeholder UNG-vilkårene og bekreftelsesdatoen separat. Gjeldende pris vises i registreringsskjemaet.
 
-Panelet kommer fra `wp_footer`. Plasser `[salsanor_assistent]` i Avada for å styre plasseringen i dokumentet. På mobil ligger åpneren i sideflyten, så en kortkode kan plassere den høyere på siden. Bruk av/på-innstillingen eller filteret `salsanor_assistent_show_panel` for en trinnvis utrulling. Tøm cachede sider ved endringer i plassering, språk eller hovedlenker.
+Panelet kommer fra `wp_footer`. Plasser `[salsanor_assistent]` i Avada for å styre plasseringen i dokumentet. På mobil ligger åpneren i sideflyten, så en kortkode kan plassere den høyere på siden.
+
+Under **Assistent og synlighet** velger du aktiv figur og hvem som ser panelet. Valgene er alle besøkende, kun innloggede brukere og kun administratorer (WordPress-rettigheten `manage_options`). Av/på-bryteren styrer begge plasseringene. Ved begrenset synlighet får sider som viser panelet private svar med `no-store`. Sørg for at eventuell sidecache og CDN omgås for innloggede, og tøm cachede sider når du endrer synlighet, aktiv figur, plassering, språk eller hovedlenker.
 
 ### Kursdata og klikk
 

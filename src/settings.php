@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace SalsaNor\Assistant;
 
 const FIGURES = ['Guiro' => 'Güiro', 'Sving' => 'Sving', 'Conga' => 'Conga', 'Campana' => 'Campana'];
+const AUDIENCES = [
+    'everyone' => 'Alle besøkende',
+    'logged_in' => 'Kun innloggede brukere',
+    'admins' => 'Kun administratorer',
+];
 
 function register_settings(): void
 {
@@ -25,6 +30,8 @@ function sanitize_settings($input): array
     $old = options();
     $clean = defaults();
     $clean['enabled'] = !empty($input['enabled']);
+    $audience = $input['audience'] ?? null;
+    $clean['audience'] = is_string($audience) && isset(AUDIENCES[$audience]) ? $audience : $old['audience'];
     $figure = sanitize_key($input['figure'] ?? '');
     foreach (FIGURES as $key => $name) {
         if (strtolower($key) === $figure) {
@@ -86,10 +93,16 @@ function settings_page(): void
         <h1>SalsaNor-assistent</h1>
         <form action="options.php" method="post">
             <?php settings_fields(OPTION); ?>
-            <p><label><input type="checkbox" name="<?= esc_attr($prefix) ?>[enabled]" value="1" <?php checked($settings['enabled']); ?>> Vis assistenten på offentlige sider</label></p>
-            <p><label>Figur <select name="<?= esc_attr($prefix) ?>[figure]">
+            <h2>Assistent og synlighet</h2>
+            <p><label><input type="checkbox" name="<?= esc_attr($prefix) ?>[enabled]" value="1" <?php checked($settings['enabled']); ?>> Aktiver assistenten</label></p>
+            <p><label>Aktiv assistent <select name="<?= esc_attr($prefix) ?>[figure]">
                 <?php foreach (FIGURES as $key => $name): ?>
                     <option value="<?= esc_attr($key) ?>" <?php selected($settings['figure'], $key); ?>><?= esc_html($name) ?></option>
+                <?php endforeach; ?>
+            </select></label></p>
+            <p><label>Hvem kan se assistenten? <select name="<?= esc_attr($prefix) ?>[audience]">
+                <?php foreach (AUDIENCES as $key => $name): ?>
+                    <option value="<?= esc_attr($key) ?>" <?php selected($settings['audience'], $key); ?>><?= esc_html($name) ?></option>
                 <?php endforeach; ?>
             </select></label></p>
             <h2>Landingssider</h2>

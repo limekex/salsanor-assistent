@@ -6,11 +6,35 @@ namespace SalsaNor\Assistant;
 
 function public_panel(): bool
 {
-    if (!options()['enabled'] || is_admin() || is_preview() || is_feed() || is_embed()
+    $settings = options();
+    if (!$settings['enabled'] || is_admin() || is_preview() || is_feed() || is_embed()
         || isset($_GET['rnl_station']) || isset($_GET['rnl_dashboard']) || get_query_var('rnl_station') || get_query_var('rnl_dashboard')) {
         return false;
     }
-    return (bool) apply_filters('salsanor_assistent_show_panel', true);
+    $allowed = match ($settings['audience']) {
+        'everyone' => true,
+        'logged_in' => is_user_logged_in(),
+        'admins' => current_user_can('manage_options'),
+        default => false,
+    };
+    return $allowed && (bool) apply_filters('salsanor_assistent_show_panel', true);
+}
+
+function panel_cache_headers(array $headers): array
+{
+    if (options()['audience'] === 'everyone' || !public_panel()) {
+        return $headers;
+    }
+
+    if (!defined('DONOTCACHEPAGE')) {
+        define('DONOTCACHEPAGE', true);
+    }
+    do_action('litespeed_control_set_nocache', 'SalsaNor-assistent med begrenset synlighet');
+    unset($headers['ETag']);
+    return array_replace($headers, wp_get_nocache_headers(), [
+        'Cache-Control' => 'private, no-store, max-age=0',
+        'CDN-Cache-Control' => 'no-store',
+    ]);
 }
 
 function assets(): void

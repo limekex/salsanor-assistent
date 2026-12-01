@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SalsaNor-assistent
  * Description: Kurs, medlemskap og kontakt for SalsaNor.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Text Domain: salsanor-assistent
@@ -25,6 +25,7 @@ add_action('init', static function (): void {
     add_shortcode('salsanor_assistent', __NAMESPACE__ . '\\render_panel');
 });
 add_action('wp_enqueue_scripts', __NAMESPACE__ . '\\assets');
+add_filter('wp_headers', __NAMESPACE__ . '\\panel_cache_headers', PHP_INT_MAX);
 add_action('wp_footer', static function (): void {
     echo render_panel(); // All dynamic markup is escaped in the renderer.
 });
