@@ -1,0 +1,314 @@
+import { connectMascot } from './mascot.js';
+
+const root = document.querySelector('#salsanor-assistent');
+if (root) enhance(root);
+
+function enhance(panel) {
+    const strings = JSON.parse(panel.dataset.strings);
+    const summary = panel.querySelector(':scope > summary');
+    const back = panel.querySelector('[data-back]');
+    const tools = panel.querySelector('[data-sa-js]');
+    const filters = panel.querySelector('[data-filters]');
+    const ask = panel.querySelector('[data-ask]');
+    const cards = panel.querySelector('[data-cards]');
+    const more = panel.querySelector('[data-more]');
+    const courseStatus = panel.querySelector('[data-course-status]');
+    const memberStatus = panel.querySelector('[data-member-status]');
+    const products = panel.querySelector('[data-products]');
+    const views = [...panel.querySelectorAll('[data-view]')];
+    const history = [];
+    let view = 'home';
+    let request;
+    let expiryTimer;
+    let coursePage;
+    let submittedFilters;
+    let shown;
+    let wasOpen = false;
+    const emit = (name, detail = {}) => panel.dispatchEvent(new CustomEvent(name, { detail }));
+
+    function element(tag, text) {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        return node;
+    }
+
+    function link(title, url) {
+        const node = element('a', title);
+        node.href = url;
+        return node;
+    }
+
+    async function read(url, params, signal) {
+        const endpoint = new URL(url, location.href);
+        endpoint.searchParams.set('lang', panel.lang);
+        for (const [key, value] of params) {
+            if (value) endpoint.searchParams.set(key, value);
+        }
+        const options = { signal, cache: 'no-store', credentials: 'same-origin' };
+        const phrase = endpoint.searchParams.get('q');
+        if (phrase) {
+            endpoint.searchParams.delete('q');
+            options.method = 'POST';
+            options.headers = { 'Content-Type': 'application/json' };
+            options.body = JSON.stringify({ q: phrase });
+        }
+        const response = await fetch(endpoint, options);
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json();
+    }
+
+    function cancel() {
+        request?.abort();
+        request = undefined;
+        clearTimeout(expiryTimer);
+    }
+
+    function scheduleRefresh(data, refresh) {
+        if (data.expires_at) {
+            const delay = Math.min(2147483647, Math.max(250, (data.expires_at - data.now) * 1000));
+            expiryTimer = setTimeout(refresh, delay);
+        }
+    }
+
+    function addOptions(values) {
+        for (const [name, choices] of Object.entries(values)) {
+            const select = filters.elements[name];
+            const selected = select.value;
+            for (const option of [...select.options]) {
+                if (option.dataset.generated) option.remove();
+            }
+            for (const { value, label } of choices) {
+                if ([...select.options].some((option) => option.value === value)) continue;
+                const option = new Option(label, value);
+                option.dataset.generated = 'true';
+                select.add(option);
+            }
+            select.value = [...select.options].some((option) => option.value === selected) ? selected : '';
+        }
+    }
+
+    function date(value, timeZone, times = false) {
+        const options = { day: 'numeric', month: 'long', year: 'numeric', timeZone };
+        if (times) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
+        return new Intl.DateTimeFormat(panel.lang, options).format(new Date(value));
+    }
+
+    function card(item) {
+        const article = element('article');
+        article.append(element('h3', item.title));
+        if (item.level) article.append(element('p', item.level));
+        const session = item.next_session;
+        if (session) {
+            const when = element('time', date(session.starts_at, session.timezone));
+            when.dateTime = session.starts_at;
+            const row = element('p');
+            row.append(when, ` · ${session.start_time}–${session.end_time}`);
+            article.append(row, element('p', [item.venue, item.room, item.address].filter(Boolean).join(' · ')));
+        }
+        const status = element('p', item.status_label);
+        if (item.started) status.append(' · ', strings.started);
+        if (item.opens_at) status.append(' · ', strings.opens, ' ', date(item.opens_at, session?.timezone || 'Europe/Oslo', true));
+        article.append(status);
+        for (const action of item.actions) {
+            const anchor = link(action.label, action.url);
+            if (action.kind === 'registration') {
+                anchor.setAttribute('aria-label', `${action.label} · ${item.title}`);
+                if (action.letsreg) anchor.dataset.rnlLetsreg = item.id;
+            }
+            article.append(anchor);
+        }
+        return article;
+    }
+
+    function showCourses(limit) {
+        const items = coursePage.items.splice(0, limit);
+        cards.append(...items.map(card));
+        shown += items.length;
+        more.hidden = shown >= coursePage.total;
+    }
+
+    async function loadCourses(page = 1, submit = false) {
+        const reset = page === 1;
+        cancel();
+        const current = new AbortController();
+        request = current;
+        if (submit || !submittedFilters) submittedFilters = new FormData(filters);
+        if (reset) {
+            cards.replaceChildren();
+            coursePage = undefined;
+            shown = 0;
+        }
+        more.hidden = true;
+        courseStatus.textContent = strings.loading;
+        try {
+            const params = new URLSearchParams(submittedFilters);
+            params.set('page', page);
+            const result = await read(panel.dataset.courses, params, current.signal);
+            if (current.signal.aborted || !panel.open) return;
+            coursePage = result;
+            addOptions(result.filters);
+            courseStatus.textContent = result.total ? strings.count.replace('%d', result.total) : strings.noCourses;
+            showCourses(reset ? 3 : 10);
+            scheduleRefresh(result, () => void loadCourses());
+            emit('answer_shown', { view: 'courses' });
+        } catch {
+            if (current.signal.aborted) return;
+            courseStatus.textContent = strings.courseError;
+            if (coursePage) more.hidden = shown >= coursePage.total;
+        }
+    }
+
+    async function loadMembership() {
+        cancel();
+        const current = new AbortController();
+        request = current;
+        products.replaceChildren();
+        memberStatus.textContent = strings.loading;
+        try {
+            const result = await read(panel.dataset.navigation, [], current.signal);
+            if (current.signal.aborted || !panel.open) return;
+            for (const product of result.items.memberships) {
+                const article = element('article');
+                article.append(link(`${product.label} · ${product.host}`, product.url));
+                if (product.rule) {
+                    const rule = element('p', product.rule);
+                    if (product.norwegian) {
+                        rule.lang = 'nb';
+                        article.append(element('p', strings.norwegian));
+                    }
+                    article.append(rule);
+                }
+                article.append(element('p', strings.price));
+                products.append(article);
+            }
+            memberStatus.textContent = products.children.length ? '' : strings.memberError;
+            scheduleRefresh(result, () => void loadMembership());
+            emit('answer_shown', { view: 'membership' });
+        } catch {
+            if (!current.signal.aborted) memberStatus.textContent = strings.memberError;
+        }
+    }
+
+    function show(next, focus = true) {
+        cancel();
+        view = next;
+        panel.dataset.active = next;
+        const selected = views.find((section) => section.dataset.view === next);
+        for (const section of views) section.hidden = section !== selected;
+        back.hidden = history.length === 0;
+        if (focus) (selected.querySelector('h2, a') || summary).focus();
+        if (next === 'courses') void loadCourses(1, true);
+        if (next === 'membership') void loadMembership();
+        if (next === 'contact') emit('answer_shown', { view: 'contact' });
+    }
+
+    async function copy(button) {
+        const status = panel.querySelector('[data-copy-status]');
+        try {
+            if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+            await navigator.clipboard.writeText(button.dataset.copy);
+            status.textContent = strings.copied;
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(button.closest('.sa-contact').querySelector('a'));
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent = strings.copyError;
+        }
+    }
+
+    connectMascot(panel);
+    tools.hidden = false;
+    ask.hidden = false;
+
+    function syncOpen() {
+        if (wasOpen === panel.open) return;
+        wasOpen = panel.open;
+        if (panel.open) {
+            emit('panel_opened');
+        } else {
+            history.length = 0;
+            show('home', false);
+            panel.querySelector('[data-copy-status]').textContent = '';
+            emit('panel_closed');
+        }
+    }
+
+    function close() {
+        panel.open = false;
+        syncOpen();
+        summary.focus();
+    }
+
+    summary.addEventListener('click', (event) => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        panel.open = !panel.open;
+        syncOpen();
+    });
+    panel.addEventListener('toggle', (event) => { if (event.target === panel) syncOpen(); });
+    syncOpen();
+    panel.addEventListener('click', (event) => {
+        const target = event.target.closest('a[data-go], button');
+        if (!target) return;
+        if (target.matches('a[data-go]')) {
+            if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+            history.push(view);
+            show(target.dataset.go);
+        } else if (target === back) {
+            show(history.pop() || 'home');
+        } else if (target.matches('[data-close]')) {
+            close();
+        } else if (target.matches('[data-copy]')) {
+            void copy(target);
+        } else if (target === more && coursePage) {
+            if (coursePage.items.length) showCourses(10);
+            else void loadCourses(coursePage.page + 1);
+        }
+    });
+    panel.addEventListener('keydown', (event) => {
+        if (panel.open && event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+        }
+    });
+    ask.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const phrase = ask.elements.question.value.trim();
+        const query = phrase.toLocaleLowerCase(panel.lang);
+        const trondheim = /trondheim/.test(query);
+        const contact = trondheim || /kontakt|contact|e-post|email/.test(query);
+        const member = /medlem|member|^ung$/.test(query);
+        const course = /kurs|course|salsa|intro|registr|meld/.test(query);
+        const status = ask.querySelector('[data-ask-status]');
+        if (!contact && !member && !course) {
+            status.textContent = strings.askHelp;
+            return;
+        }
+        status.textContent = '';
+        history.push('home');
+        if (contact) {
+            show('contact');
+            const id = trondheim ? 'trondheim' : /oslo|kurs|course/.test(query) ? 'oslo' : 'norway';
+            panel.querySelector(`[data-recipient="${id}"] a`).focus();
+        } else if (member) {
+            show('membership');
+        } else {
+            filters.elements.q.value = phrase;
+            show('courses');
+        }
+    });
+    filters.addEventListener('submit', (event) => {
+        event.preventDefault();
+        void loadCourses(1, true);
+    });
+    // Refresh a persistent panel when returning to a backgrounded page.
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden || !panel.open) return;
+        if (view === 'courses') void loadCourses();
+        if (view === 'membership') void loadMembership();
+    });
+}
