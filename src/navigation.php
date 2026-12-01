@@ -7,18 +7,6 @@ namespace SalsaNor\Assistant;
 const OPTION = 'salsanor_assistent';
 const REST = 'salsanor-assistent/v1';
 
-function language(): string
-{
-    $locale = (string) (apply_filters('wpml_current_language', null) ?: determine_locale());
-    return str_starts_with(strtolower($locale), 'en') ? 'en' : 'nb';
-}
-
-function label(string $lang, string $nb, string $en): string
-{
-    // Both supported languages ship with the plugin, including sites without WPML.
-    return translate($lang === 'en' ? $en : $nb, 'salsanor-assistent');
-}
-
 function oslo(): \DateTimeZone
 {
     return new \DateTimeZone('Europe/Oslo');
@@ -35,6 +23,9 @@ function defaults(): array
         'enabled' => true,
         'audience' => 'everyone',
         'figure' => 'Guiro',
+        'corner' => 'bottom-right',
+        'offset_x' => 16,
+        'offset_y' => 16,
         'pages' => [],
         'memberships' => [
             ['type' => 'regular', 'year' => 2027, 'rule_nb' => '', 'rule_en' => '',
@@ -72,23 +63,29 @@ function landing(string $key, string $lang): array
         'contact' => ['nb' => '/om-oss/kontakt-oss/', 'en' => $about . 'contact-us/'],
     ];
     $pages = options()['pages'][$key] ?? [];
-    $nb = (int) ($pages['nb'] ?? 0);
+    $target = site_language($lang);
     $id = (int) ($pages[$lang] ?? 0);
-    if (!$id && $lang === 'en' && $nb && has_filter('wpml_object_id')) {
-        $id = (int) apply_filters('wpml_object_id', $nb, 'page', false, 'en');
-        if ($id === $nb) {
-            $id = 0;
+    $otherLang = $lang === 'en' ? 'nb' : 'en';
+    $otherId = (int) ($pages[$otherLang] ?? 0);
+    $permalink = static function (int $pageId, string $code): string {
+        if (!$pageId || get_post_type($pageId) !== 'page' || get_post_status($pageId) !== 'publish' || get_post_field('post_password', $pageId) !== '') {
+            return '';
         }
-    }
-
-    $permalink = static function (int $id): string {
-        return $id && get_post_type($id) === 'page' && get_post_status($id) === 'publish'
-            && get_post_field('post_password', $id) === '' ? (string) get_permalink($id) : '';
+        return with_site_language($code, static function () use ($pageId, $code): string {
+            $url = get_permalink($pageId);
+            return $url ? (string) apply_filters('wpml_permalink', $url, $code, true) : '';
+        });
     };
-    if ($url = $permalink($id)) {
+    if ($url = $permalink($id, $target)) {
         return ['url' => $url, 'norwegian' => false];
     }
-    if ($lang === 'en' && ($url = $permalink($nb))) {
+    if ($otherId && has_filter('wpml_object_id')) {
+        $translation = (int) apply_filters('wpml_object_id', $otherId, 'page', false, $target);
+        if ($translation !== $otherId && ($url = $permalink($translation, $target))) {
+            return ['url' => $url, 'norwegian' => false];
+        }
+    }
+    if ($lang === 'en' && ($url = $permalink($otherId, site_language('nb')))) {
         return ['url' => $url, 'norwegian' => true];
     }
     return ['url' => $base . $paths[$key][$lang], 'norwegian' => false];
@@ -101,9 +98,9 @@ function navigation(string $lang, ?\DateTimeImmutable $now = null): array
     $today = $clock->format('Y-m-d');
     $expires = null;
     $primary = [
-        'courses' => label($lang, 'Finn kurs og meld deg på', 'Find a course and register'),
-        'membership' => label($lang, 'Bli medlem', 'Become a member'),
-        'contact' => label($lang, 'Kontakt oss', 'Contact us'),
+        'courses' => label($lang, 'Find a course and register'),
+        'membership' => label($lang, 'Become a member'),
+        'contact' => label($lang, 'Contact us'),
     ];
     foreach ($primary as $key => $title) {
         $primary[$key] = ['label' => $title] + landing($key, $lang);
@@ -120,20 +117,26 @@ function navigation(string $lang, ?\DateTimeImmutable $now = null): array
             continue;
         }
         $ung = $product['type'] === 'ung';
+        $rule = $product['rule_' . $lang];
+        $norwegian = false;
+        if ($lang === 'en' && $rule === '' && $product['rule_nb'] !== '') {
+            $rule = (string) apply_filters('wpml_translate_single_string', $product['rule_nb'], STRING_CONTEXT, rule_name($product), site_language($lang));
+            $norwegian = $rule === $product['rule_nb'];
+        }
         $memberships[] = [
             'type' => $product['type'],
-            'label' => $ung ? 'SalsaNor UNG' : sprintf(label($lang, 'Ordinært medlemskap %d', 'Regular membership %d'), $product['year']),
+            'label' => $ung ? 'SalsaNor UNG' : sprintf(label($lang, 'Regular membership %d'), $product['year']),
             'year' => $ung ? null : $product['year'],
-            'rule' => $product['rule_' . $lang] ?: $product['rule_nb'],
-            'norwegian' => $lang === 'en' && !$product['rule_en'] && $product['rule_nb'] !== '',
+            'rule' => $rule,
+            'norwegian' => $norwegian,
             'url' => $product['url'],
             'host' => wp_parse_url($product['url'], PHP_URL_HOST),
         ];
     }
     $roles = [
-        'norway' => label($lang, 'Norge · generelle henvendelser', 'Norway · general enquiries'),
-        'oslo' => label($lang, 'Oslo · kurs', 'Oslo · courses'),
-        'trondheim' => label($lang, 'Trondheim · lokallag', 'Trondheim · local branch'),
+        'norway' => label($lang, 'Norway · general enquiries'),
+        'oslo' => label($lang, 'Oslo · courses'),
+        'trondheim' => label($lang, 'Trondheim · local branch'),
     ];
     $contacts = [];
     foreach ($settings['contacts'] as $key => $email) {

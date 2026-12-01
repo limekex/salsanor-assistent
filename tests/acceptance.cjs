@@ -81,14 +81,19 @@ async function verifyNoScript(browser) {
     await page.route('https://www.salsanor.no/**', (route) => route.fulfill({ body: 'Landing' }));
     for (const [view, url] of Object.entries(links)) {
         await page.goto(origin);
-        const summary = page.locator(`${root} > summary`);
-        await summary.focus();
+        const launcher = page.locator(`${root} .sa-launcher`);
+        assert.ok(await launcher.locator('img').isVisible());
+        await launcher.focus();
         await page.keyboard.press('Enter');
         for (const key of Object.keys(links)) assert.ok(await page.locator(`${root} nav [data-go="${key}"]`).isVisible());
         const destination = page.locator(`${root} nav [data-go="${view}"]`);
         assert.equal(await destination.getAttribute('href'), url);
         await Promise.all([page.waitForURL(url), destination.click()]);
     }
+    await page.goto(origin);
+    await page.locator('.sa-launcher').click();
+    await page.locator('.sa-close').click();
+    assert.ok(await page.locator('.sa-fallback').isHidden());
     await context.close();
     console.log('A01: all three native links navigated with JavaScript disabled at 320 CSS px');
 }
@@ -106,8 +111,11 @@ async function verifyBrowser(browser) {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(origin);
     const panel = page.locator(root);
-    const summary = panel.locator(':scope > summary');
-    await page.waitForFunction(() => !document.querySelector('[data-sa-js]').hidden);
+    const launcher = panel.locator('button.sa-launcher');
+    const dialog = panel.locator('dialog');
+    await launcher.waitFor();
+    assert.equal(await launcher.getAttribute('aria-haspopup'), 'dialog');
+    assert.ok(await launcher.locator('img').isVisible());
     assert.equal(activity.filter(({ url }) => /rest_route=.*salsanor-assistent/.test(url)).length, 0);
     assert.deepEqual(activity.filter(({ url }) => /^https?:/.test(url) && new URL(url).origin !== origin), []);
 
@@ -116,33 +124,35 @@ async function verifyBrowser(browser) {
         for (const name of ['panel_opened', 'answer_shown', 'rhythm_started', 'rhythm_stopped', 'panel_closed']) {
             document.querySelector(root).addEventListener(name, () => window.saEvents.push(name));
         }
-        const banner = document.createElement('div');
-        banner.textContent = 'Testmeny / samtykke';
-        banner.style.cssText = 'position:fixed;bottom:0;width:100%;min-height:50px;background:white';
-        banner.id = 'test-banner';
-        document.body.append(banner);
-        // Stand-in footer clearance from the theme; the assistant itself stays in document flow.
-        document.body.style.paddingBottom = '52px';
     }, root);
     for (let count = 0; count < 3; count++) {
-        await summary.focus();
-        await page.keyboard.press(count === 0 ? 'Space' : 'Enter');
-        await page.waitForFunction(() => document.querySelector('#salsanor-assistent').open);
-        assert.equal(await panel.evaluate((node) => getComputedStyle(node).position), 'static');
-        await page.keyboard.press('Escape');
-        assert.equal(await panel.getAttribute('open'), null);
-        assert.ok(await summary.evaluate((node) => document.activeElement === node));
+        await launcher.press(count === 0 ? 'Space' : 'Enter');
+        assert.ok(await dialog.evaluate((node) => node.matches(':modal')));
+        assert.equal(await launcher.getAttribute('aria-expanded'), 'true');
+        assert.ok(await panel.locator('nav a').first().evaluate((node) => node === document.activeElement));
+        for (const key of ['Shift+Tab', 'Shift+Tab', 'Tab']) await page.keyboard.press(key);
+        assert.ok(await dialog.locator('[data-close]').evaluate((node) => node === document.activeElement));
+        if (count === 0) await page.keyboard.press('Escape');
+        if (count === 1) await dialog.locator('[data-close]').click();
+        if (count === 2) await page.mouse.click(5, 5);
+        assert.ok(await dialog.isHidden());
+        assert.equal(await launcher.getAttribute('aria-expanded'), 'false');
+        assert.ok(await launcher.evaluate((node) => document.activeElement === node));
+        assert.ok(await launcher.locator('img').isVisible());
     }
-    await summary.press('Enter');
-    assert.ok(await panel.locator('[data-figure] img').evaluate((image) => image.decode().then(() => image.naturalWidth > 0)));
-    assert.ok(await panel.locator('nav a').last().isVisible());
-    assert.equal(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth), true);
-    const opener = await summary.boundingBox();
-    const banner = await page.locator('#test-banner').boundingBox();
-    assert.ok(opener.y + opener.height <= banner.y);
+    await launcher.locator('img').click();
+    assert.ok(await dialog.locator('[data-figure] img').evaluate((image) => image.decode().then(() => image.naturalWidth > 0)));
+    assert.ok(await dialog.locator('nav a').last().isVisible());
+    const fits = () => dialog.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const actions = [...node.querySelectorAll('nav a')].map((item) => item.getBoundingClientRect());
+        return node.scrollWidth <= node.clientWidth && box.left >= -1 && box.right <= window.innerWidth + 1
+            && actions.every((item) => item.top >= 0 && item.bottom <= window.innerHeight + 1);
+    });
+    assert.ok(await fits());
     await page.setViewportSize({ width: 640, height: 900 });
     await page.evaluate(() => { document.body.style.zoom = '2'; });
-    assert.equal(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth), true);
+    assert.ok(await fits());
     await page.evaluate(() => { document.body.style.zoom = ''; });
     await page.setViewportSize({ width: 320, height: 640 });
 
@@ -182,22 +192,48 @@ async function verifyBrowser(browser) {
     const media = activity.filter(({ url, type }) => type === 'media' || /rive|\.riv\b|\.(wasm|mp3|ogg|wav|aac|m4a)\b|beat\.salsanor/i.test(url));
     assert.deepEqual(media, []);
     assert.deepEqual(errors, []);
-    console.log('A01/A05: keyboard, focus return, repeat toggles, 320px, zoom, sample banner, contacts and clipboard');
+    console.log('A01/A05: keyboard, focus return, repeat toggles, 320px, zoom, modal focus and dismissal, contacts and clipboard');
     console.log(`Network: ${activity.length} requests observed, zero Rive, Beat or audio requests`);
 
     await page.route('**/assets/figures/*.png', (route) => route.abort());
     await page.reload();
-    await page.waitForFunction(() => !document.querySelector('[data-sa-js]').hidden);
-    await summary.press('Enter');
+    await launcher.waitFor();
+    assert.ok(await launcher.isVisible());
+    await launcher.press('Enter');
     await panel.locator('[data-figure] img').waitFor({ state: 'hidden' });
     assert.ok(await panel.getByRole('link', { name: 'Kontakt oss' }).isVisible());
+    // Close during a pending read, reopen immediately, then release the stale response.
+    let release;
+    let started;
+    const held = new Promise((resolve) => { release = resolve; });
+    const requested = new Promise((resolve) => { started = resolve; });
+    await page.route((url) => (url.searchParams.get('rest_route') || url.pathname).endsWith('/courses'), async (route) => {
+        started();
+        await held;
+        await route.fulfill({ json: { items: [], total: 0, filters: {} } });
+    });
+    await Promise.all([requested, dialog.locator('nav [data-go="courses"]').click()]);
+    await page.keyboard.press('Escape');
+    await launcher.click();
+    await dialog.locator('nav [data-go="contact"]').click();
+    release();
+    await page.waitForLoadState('networkidle');
+    assert.equal(await panel.getAttribute('data-active'), 'contact');
+    assert.ok(await dialog.locator('[data-view="courses"]').isHidden());
+    assert.deepEqual(errors, []);
     await context.close();
 
-    const en = await browser.newPage({ extraHTTPHeaders: { 'X-SA-Test-Lang': 'en' }, viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+    const en = await browser.newPage({ extraHTTPHeaders: { 'X-SA-Test-Lang': 'en-gb' }, viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
     await en.goto(origin);
-    await en.locator(`${root} > summary`).press('Enter');
+    await en.getByRole('button', { name: 'Help', exact: true }).press('Enter');
     assert.ok(await en.getByRole('link', { name: 'Find a course and register' }).isVisible());
     assert.equal(await en.locator(`${root} nav [data-go="courses"]`).getAttribute('href'), 'https://www.salsanor.no/en/course/');
+    const englishNavigation = en.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return (url.searchParams.get('rest_route') || url.pathname).endsWith('/navigation') && url.searchParams.get('lang') === 'en-gb';
+    });
+    await Promise.all([englishNavigation, en.getByRole('link', { name: 'Become a member', exact: true }).click()]);
+    await en.getByRole('link', { name: /Regular membership 2027/ }).waitFor();
     if (process.env.SALSA_TEST_SHORTCODE) {
         await en.goto(new URL(`/?page_id=${process.env.SALSA_TEST_SHORTCODE}`, origin).href);
         assert.equal(await en.locator(root).count(), 1);

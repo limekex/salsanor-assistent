@@ -16,11 +16,13 @@ use WP_REST_Response;
 function register_routes(): void
 {
     $args = [
-        'lang' => ['type' => 'string', 'enum' => ['nb', 'en']],
+        'lang' => ['type' => 'string', 'validate_callback' => static fn ($value): bool =>
+            is_string($value) && preg_match('/^(?:en|nb|no)(?:[-_][a-z0-9]{2,8})*$/iD', $value) === 1],
     ];
     register_rest_route(REST, '/navigation', [
         'methods' => 'GET', 'permission_callback' => '__return_true', 'args' => $args,
-        'callback' => static fn (WP_REST_Request $request) => response(navigation($request['lang'] ?? language())),
+        'callback' => static fn (WP_REST_Request $request) => localized_response($request,
+            static fn (string $lang) => response(navigation($lang))),
     ]);
     $courseArgs = $args + [
         'period' => ['type' => 'integer', 'minimum' => 1, 'maximum' => PHP_INT_MAX],
@@ -45,19 +47,18 @@ function response(array $data, int $status = 200): WP_REST_Response
 
 function courses_endpoint(WP_REST_Request $request): WP_REST_Response
 {
-    $lang = $request['lang'] ?? language();
-    $previous = apply_filters('wpml_current_language', null);
-    $providerLang = $lang === 'en' ? 'en' : (in_array($previous, ['nb', 'nb-no', 'no'], true) ? $previous : 'nb');
-    $switch = $previous && $previous !== $providerLang;
-    if ($switch) {
-        // Discover the installed WPML code for Bokmål instead of guessing from the URL.
-        $active = apply_filters('wpml_active_languages', null, ['skip_missing' => 0]);
-        $default = apply_filters('wpml_default_language', null);
-        if ($lang === 'nb' && empty($active['nb']) && in_array($default, ['no', 'nb-no'], true)) {
-            $providerLang = $default;
-        }
-        do_action('wpml_switch_language', $providerLang);
-    }
+    return localized_response($request, static fn (string $lang, string $code) => course_response($request, $lang, $code));
+}
+
+function localized_response(WP_REST_Request $request, callable $work): WP_REST_Response
+{
+    $lang = supported_language($request['lang'] ?? '') ?? language();
+    $code = site_language($lang, $request['lang']);
+    return with_site_language($code, static fn () => $work($lang, $code));
+}
+
+function course_response(WP_REST_Request $request, string $lang, string $providerLang): WP_REST_Response
+{
     $fallback = landing('courses', $lang);
     try {
         if (!class_exists(Catalog::class)) {
@@ -92,10 +93,6 @@ function courses_endpoint(WP_REST_Request $request): WP_REST_Response
     } catch (\Throwable $error) {
         do_action('salsanor_assistent_catalog_error', $error);
         return response(['lang' => $lang, 'items' => [], 'fallback_url' => $fallback['url']], 503);
-    } finally {
-        if ($switch) {
-            do_action('wpml_switch_language', $previous);
-        }
     }
 }
 
@@ -176,14 +173,14 @@ function course_actions(string $status, string $registration, string $detail, st
     $actions = [];
     if ($registration && in_array($status, ['available', 'external', 'waiting'], true)) {
         $actions[] = [
-            'label' => $status === 'waiting' ? label($lang, 'Sett meg på venteliste', 'Join the waiting list') : label($lang, 'Meld meg på', 'Register'),
+            'label' => $status === 'waiting' ? label($lang, 'Join the waiting list') : label($lang, 'Register'),
             'url' => $registration, 'kind' => 'registration',
             'letsreg' => $status !== 'external',
         ];
     }
     $actions[] = ['label' => $status === 'dropin'
-        ? label($lang, 'Se tid og oppmøtested', 'See time and venue')
-        : label($lang, 'Se kursinfo', 'Course details'), 'url' => $detail, 'kind' => 'details'];
+        ? label($lang, 'See time and venue')
+        : label($lang, 'Course details'), 'url' => $detail, 'kind' => 'details'];
     return $actions;
 }
 
@@ -199,12 +196,12 @@ function project_courses(array $catalog, array $filters, string $lang, callable 
     $options = ['period' => [], 'level' => [], 'style' => []];
     $cards = [];
     $statuses = [
-        'available' => ['Åpen påmelding', 'Registration open'], 'external' => ['Åpen påmelding', 'Registration open'],
-        'waiting' => ['Venteliste', 'Waiting list'], 'dropin' => ['Kun drop-in', 'Drop-in only'],
-        'later' => ['Påmeldingen har ikke åpnet', 'Registration has not opened'],
-        'closed' => ['Påmeldingen er stengt', 'Registration closed'], 'full' => ['Fullt', 'Full'],
-        'cancelled' => ['Avlyst', 'Cancelled'], 'ended' => ['Avsluttet', 'Finished'],
-        'unknown' => ['Påmelding må avklares', 'Registration status to be confirmed'],
+        'available' => 'Registration open', 'external' => 'Registration open',
+        'waiting' => 'Waiting list', 'dropin' => 'Drop-in only',
+        'later' => 'Registration has not opened',
+        'closed' => 'Registration closed', 'full' => 'Full',
+        'cancelled' => 'Cancelled', 'ended' => 'Finished',
+        'unknown' => 'Registration status to be confirmed',
     ];
     foreach ($catalog['groups'] as $group) {
         $id = (int) $group['id'];
@@ -268,7 +265,7 @@ function project_courses(array $catalog, array $filters, string $lang, callable 
             'id' => $id, 'period_id' => $periodId, 'period' => $period, 'title' => $title, 'level' => $level,
             'next_session' => $sessionData, 'venue' => $venue, 'room' => $session ? plain($session['room'] ?? '') : '',
             'address' => $session ? plain($session['address'] ?? '') : '',
-            'status' => $status, 'status_label' => label($lang, ...$statuses[$status]),
+            'status' => $status, 'status_label' => label($lang, $statuses[$status]),
             'started' => $first && $first <= $now && in_array($status, ['available', 'external', 'waiting'], true),
             'opens_at' => $status === 'later' ? ($group['effective_registration_from'] ?? null) : null,
             'detail_url' => $url, 'actions' => course_actions($status, $registration, $url, $lang),

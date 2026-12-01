@@ -1,0 +1,52 @@
+.sa-settings { max-width: 860px; }
+.sa-settings .nav-tab-wrapper { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 1.2rem; }
+.sa-settings .nav-tab { margin: 0; }
+.sa-settings .sa-settings-box {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #fff;
+}
+.sa-settings .sa-settings-box h2, .sa-settings .sa-figures legend, .sa-settings .sa-product summary {
+    margin: 0 0 .85rem;
+    color: #1d2327;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+.sa-settings .sa-figures { position: relative; padding-top: 2.8rem; }
+.sa-settings .sa-figures legend { position: absolute; top: 1rem; padding: 0; }
+.sa-settings .sa-picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.sa-settings .sa-pick {
+    display: grid;
+    grid-template-rows: auto 4rem auto;
+    gap: .3rem;
+    margin: 0;
+    padding: .65rem;
+    border: 1px solid #c3c4c7;
+    border-radius: 5px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+.sa-settings .sa-pick input { margin: 0; }
+.sa-settings .sa-pick img { width: 100%; height: 100%; object-fit: contain; }
+.sa-settings .sa-pick:has(:checked) { border-color: #8e2331; box-shadow: inset 0 0 0 1px #8e2331; background: #fff8f6; }
+.sa-settings .sa-pick:has(:focus-visible) { outline: 2px solid #2271b1; outline-offset: 2px; }
+.sa-settings .sa-field { display: grid; align-content: start; gap: .35rem; min-width: 0; font-weight: 600; }
+.sa-settings .sa-field select, .sa-settings .sa-field input { width: 100%; max-width: 100%; margin: 0; font-weight: 400; }
+.sa-settings .sa-switch { display: inline-block; margin-bottom: 1rem; }
+.sa-settings .sa-switch + .sa-field { max-width: 23rem; }
+.sa-settings .sa-field-grid, .sa-settings .sa-language-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.sa-settings .sa-field-grid { align-items: end; }
+.sa-settings .sa-language-grid .sa-field + .sa-field, .sa-settings .description { margin-top: .75rem; }
+.sa-settings .sa-wide { grid-column: 1 / -1; }
+.sa-settings .sa-product summary { cursor: pointer; margin: 0; }
+.sa-settings .sa-product[open] summary { margin-bottom: .9rem; }
+.sa-settings .submit { padding: 0; }
+@media (max-width: 600px) {
+    .sa-settings .sa-picks, .sa-settings .nav-tab-wrapper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sa-settings .sa-language-grid, .sa-settings .sa-field-grid { grid-template-columns: 1fr; }
+    .sa-settings .nav-tab { padding: .5rem; white-space: normal; }
+}

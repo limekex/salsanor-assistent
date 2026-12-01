@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SalsaNor-assistent
  * Description: Kurs, medlemskap og kontakt for SalsaNor.
- * Version: 0.1.1
+ * Version: 0.2.0
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Text Domain: salsanor-assistent
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 const FILE = __FILE__;
-foreach (['navigation', 'settings', 'courses', 'panel'] as $module) {
+foreach (['languages', 'navigation', 'settings', 'courses', 'panel'] as $module) {
     require __DIR__ . '/src/' . $module . '.php';
 }
 
@@ -31,6 +31,14 @@ add_action('wp_footer', static function (): void {
 });
 add_action('rest_api_init', __NAMESPACE__ . '\\register_routes');
 add_action('admin_init', __NAMESPACE__ . '\\register_settings');
+add_action('admin_init', __NAMESPACE__ . '\\register_wpml_strings');
+add_action('update_option_' . OPTION, __NAMESPACE__ . '\\register_wpml_strings');
+add_action('add_option_' . OPTION, __NAMESPACE__ . '\\register_wpml_strings');
+add_action('admin_enqueue_scripts', static function (string $hook): void {
+    if ($hook === 'settings_page_salsanor-assistent') {
+        wp_enqueue_style('salsanor-assistent-settings', plugins_url('assets/settings.css', FILE), [], (string) filemtime(__DIR__ . '/assets/settings.css'));
+    }
+});
 add_action('admin_menu', static function (): void {
     add_options_page('SalsaNor-assistent', 'SalsaNor-assistent', 'manage_options', 'salsanor-assistent', __NAMESPACE__ . '\\settings_page');
 });

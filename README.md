@@ -4,13 +4,32 @@ WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2. Legg katalogen `salsanor-assistent` under `wp-content/plugins/` og aktiver utvidelsen. RegiNor Lite sørger for kursresultatene. Ved fravær eller feil vises kursoversikten og kontakt som reservevalg. Den inspiserte RegiNor-versjonen er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp utgivelsens `salsanor-assistent-v0.2.0.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress.
 
-Under **Innstillinger → SalsaNor-assistent** kan administrator velge landingssider, figur, salgsperioder og kontaktmottakere. La engelsk side stå på Standard for automatisk WPML-oppslag fra en valgt norsk side. Dersom oppslaget mangler og den norske siden brukes, merkes lenken «In Norwegian». Hovedlenkene bruker stabile publiserte sider. Medlemsmål hentes ved åpning av medlemsvisningen, med eksklusiv sluttdato i Oslo-tid og synlig år for ordinære produkter. Redaktør vedlikeholder UNG-vilkårene og bekreftelsesdatoen separat. Gjeldende pris vises i registreringsskjemaet.
+RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 
-Panelet kommer fra `wp_footer`. Plasser `[salsanor_assistent]` i Avada for å styre plasseringen i dokumentet. På mobil ligger åpneren i sideflyten, så en kortkode kan plassere den høyere på siden.
+## Innstillinger
 
-Under **Assistent og synlighet** velger du aktiv figur og hvem som ser panelet. Valgene er alle besøkende, kun innloggede brukere og kun administratorer (WordPress-rettigheten `manage_options`). Av/på-bryteren styrer begge plasseringene. Ved begrenset synlighet får sider som viser panelet private svar med `no-store`. Sørg for at eventuell sidecache og CDN omgås for innloggede, og tøm cachede sider når du endrer synlighet, aktiv figur, plassering, språk eller hovedlenker.
+Åpne **Innstillinger → SalsaNor-assistent**. Hver fane har sin egen lagreknapp.
+
+| Fane | Hva du kan endre |
+|---|---|
+| Assistent | Slå assistenten av eller på, velg hvem som ser den, og velg Güiro, Sving, Conga eller Campana. Velg ett av fire hjørner og avstand i piksler fra begge kanter. |
+| Sider og språk | Velg norsk og engelsk side for kurs, medlemskap og kontakt. «Automatisk» bruker WPML-oversettelsen av siden i den andre kolonnen hvis den finnes. |
+| Mottakere | Endre e-postadresse og rekkefølge for Norge, Oslo og Trondheim. |
+| Medlemsprodukter | Angi skjemalenke, gyldighet, salgsperiode og bekreftelsesdato per produkt. Ordinært medlemskap viser år. UNG har egen regel. Sluttdato er første stengte dag i Oslo-tid. |
+
+Standard for nye installasjoner er Güiro nederst til høyre, 16 px fra begge kanter, synlig for alle. Ved oppgradering beholdes tidligere valg. Du kan begrense synligheten til innloggede eller til administratorer med rettigheten `manage_options`. Ved begrenset synlighet får sider som viser assistenten private svar med `no-store`. Tøm sidecache etter innstillingsendringer og kontroller at eventuell CDN omgår cache for innloggede.
+
+Figuren og teksten «Hjelp» utgjør én klikkbar kontroll. Plasseringen gjelder både mobil og datamaskin. Åpneren tar hensyn til skjermutskjæringer og WordPress-verktøylinjen og begrenser store avstander på små skjermer. Juster særlig den vertikale avstanden hvis nettstedet bruker en fast meny eller et samtykkebanner. Utvidelsen skriver åpneren én gang via `wp_footer` eller kortkoden `[salsanor_assistent]`.
+
+På mobil åpnes en modal nederst på skjermen. På større skjermer ligger den midtstilt. Med JavaScript aktivert bruker utvidelsen nettleserens `<dialog>` og flytter fokus til første hovedvalg. «Lukk», Escape og trykk på bakgrunnen lukker modalen og gir fokus tilbake til figuren. Uten JavaScript åpner en vanlig fragmentlenke en meny med de samme tre destinasjonene og en lukkelenke. Hjelp-teksten er også tilgjengelig ved bildefeil.
+
+### WPML
+
+Assistenten følger aktivt besøksspråk på bokmål og engelsk, inkludert WPML-koder som `no`, `nb` og `en-gb`. Når WPML er deaktivert brukes WordPress-språket. Valgte sider slås opp med `wpml_object_id` og `wpml_permalink`. Hvis en engelsk oversettelse mangler, kan den valgte norske siden brukes med merket «In Norwegian». Uten valgte sider brukes de publiserte SalsaNor-adressene. REST-kall bruker samme nettsted som siden og sender den aktive språkkoden til WordPress og RegiNor.
+
+Åpne innstillingssiden etter aktivering av **WPML String Translation**. Da registreres grensesnitttekstene under **SalsaNor-assistent**. Norske produktvilkår registreres også ved lagring. For engelsk brukes først et utfylt engelsk felt i medlemsproduktet, deretter en oversettelse i String Translation. En norsk reservetekst merkes «In Norwegian». Endre e-post og påmeldingsadresse under riktig innstillingsfane.
 
 ### Kursdata og klikk
 
@@ -26,7 +45,7 @@ Under **Assistent og synlighet** velger du aktiv figur og hvem som ser panelet. 
 4. Koble `handle` til riggens faktiske tilstandsmaskin. Bruk en hilsen-utløser for `panel_opened`, en eventuell kort reaksjon for `answer_shown` og én boolsk inngang for rytmebevegelse. Sett inngangen til `true` ved `rhythm_started` og `false` ved `rhythm_stopped`. La `setSound(false)` stoppe maskotens aktive lyder og eventuelle planlagte lyder. Kun maskotens egne lydobjekter eller lydkanal skal styres av denne knappen.
 5. Gjør `destroy()` synkron og trygg å kalle flere ganger. Avregistrer lyttere og tidtakere, sett rytmeinngangen til `false`, stopp animasjonen, kjør Rive-objektets opprydding, stopp og koble fra maskotens lydkilder og fjern lerretet. `assets/mascot.js` avbryter innlasting og kaller `destroy()` ved lukking eller når redusert bevegelse aktiveres.
 
-Panelet sender `CustomEvent` på `#salsanor-assistent`. Bruk lyttere på det elementet. Lenker og svar oppdateres uten å vente på adapteren.
+Den samme figuren flyttes fra Hjelp-knappen til modalens toppfelt ved åpning og tilbake etter opprydding ved lukking. Panelet sender `CustomEvent` på `#salsanor-assistent`. Bruk lyttere på det elementet. Lenker og svar oppdateres uten å vente på adapteren.
 
 | Hendelse | Når den sendes | `detail` |
 |---|---|---|
@@ -50,5 +69,7 @@ add_filter('wpml_current_language', static fn ($lang) =>
 ```
 
 Kjør `SALSA_SITE=http://127.0.0.1:9401 node tests/acceptance.cjs` fra pluginens katalog med `playwright-core` tilgjengelig via Node og Chromium på `/usr/bin/chromium` eller `CHROMIUM`. WordPress' emoji-CDN kan deaktiveres i den lokale testinstallasjonen for å isolere nettverksprøven. Testen utfører ingen påmeldinger.
+
+`wp eval-file tests/wpml.php` prøver WPMLs kontrakter i den lokale installasjonen med simulerte språk, oversettelser og domener. Prøven dekker sidevelgere, manglende oversettelse, String Translation og språkbytte i begge REST-rutene. `tests/settings.cjs` logger inn i det lokale testmiljøet og prøver faner, lagring, alle fire hjørner og tilgang for gjest, abonnent og administrator. Kjør den på samme måte som nettlesertesten, med `SALSA_ADMIN_USER`, `SALSA_ADMIN_PASSWORD`, `SALSA_MEMBER_USER` og `SALSA_MEMBER_PASSWORD` for testkontoene. Sett `SALSA_TEST_SHORTCODE` til side-ID-en fra seed-skriptet for å teste gjentatt kortkode.
 
 På staging prøver utvikler tre direkte lenker med og uten JavaScript, aktuelle kurstyper og RegiNors installerte rute- og statuskontrakt. Kontroller WordPress cache, Avada og WPML, dynamiske REST-svar, mobilmeny og samtykkebanner, og at eventuell klikkmåling respekterer samtykke. På norsk og engelsk bekrefter redaktør landingssider, mottakere, UNG-vilkår, salgsperioden for årsproduktet og gjeldende pris i innmeldingsskjemaet.
