@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: SalsaNor-assistent
- * Description: Kurs, medlemskap og kontakt for SalsaNor.
- * Version: 0.2.0
+ * Description: Kurs, medlemskap, spørsmål og kalender for SalsaNor.
+ * Version: 0.8.6
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Text Domain: salsanor-assistent
@@ -17,9 +17,13 @@ if (!defined('ABSPATH')) {
 }
 
 const FILE = __FILE__;
-foreach (['languages', 'navigation', 'settings', 'courses', 'panel'] as $module) {
+const VERSION = '0.8.6';
+foreach (['languages', 'navigation', 'cache', 'settings', 'seasons', 'courses', 'faq', 'events', 'statistics', 'questions', 'beat', 'panel'] as $module) {
     require __DIR__ . '/src/' . $module . '.php';
 }
+
+register_cache();
+register_search_stats();
 
 add_action('init', static function (): void {
     add_shortcode('salsanor_assistent', __NAMESPACE__ . '\\render_panel');
@@ -30,6 +34,14 @@ add_action('wp_footer', static function (): void {
     echo render_panel(); // All dynamic markup is escaped in the renderer.
 });
 add_action('rest_api_init', __NAMESPACE__ . '\\register_routes');
+add_action('rest_api_init', __NAMESPACE__ . '\\register_knowledge_routes');
+add_action('rest_api_init', __NAMESPACE__ . '\\register_beat');
+add_action('salsanor_refresh_beat', __NAMESPACE__ . '\\refresh_beat_catalog');
+add_action('init', static function (): void {
+    if (!wp_next_scheduled('salsanor_refresh_beat')) wp_schedule_event(time() + 60, 'daily', 'salsanor_refresh_beat');
+});
+register_deactivation_hook(FILE, static fn () => wp_clear_scheduled_hook('salsanor_refresh_beat'));
+register_knowledge_hooks();
 add_action('admin_init', __NAMESPACE__ . '\\register_settings');
 add_action('admin_init', __NAMESPACE__ . '\\register_wpml_strings');
 add_action('update_option_' . OPTION, __NAMESPACE__ . '\\register_wpml_strings');
@@ -37,6 +49,7 @@ add_action('add_option_' . OPTION, __NAMESPACE__ . '\\register_wpml_strings');
 add_action('admin_enqueue_scripts', static function (string $hook): void {
     if ($hook === 'settings_page_salsanor-assistent') {
         wp_enqueue_style('salsanor-assistent-settings', plugins_url('assets/settings.css', FILE), [], (string) filemtime(__DIR__ . '/assets/settings.css'));
+        wp_enqueue_script('salsanor-assistent-settings', plugins_url('assets/settings.js', FILE), [], (string) filemtime(__DIR__ . '/assets/settings.js'), true);
     }
 });
 add_action('admin_menu', static function (): void {

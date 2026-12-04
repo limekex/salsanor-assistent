@@ -1,0 +1,45 @@
+{
+  "repository": "https://github.com/limekex/The-SalsaNor-beat-machine",
+  "commit": "112d620755684b284504adeed7e3ca2c6beaa05d",
+  "readme": "README.md",
+  "bankUrl": "https://www.salsabeatmachine.org/assets/audio/main.webm",
+  "indexUrl": "https://www.salsabeatmachine.org/assets/audio/main.json",
+  "files": [
+    {
+      "path": "engine/audio-backend.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55a516cb0226ba1e36ee5b26a6d27d9b959e5792",
+      "size": 4813,
+      "url": "https://api.github.com/repos/limekex/The-SalsaNor-beat-machine/git/blobs/55a516cb0226ba1e36ee5b26a6d27d9b959e5792"
+    },
+    {
+      "path": "engine/beat-engine.ts",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d4f3fb1e28aa902bcbad32dc646450af87150c4e",
+      "size": 8183,
+      "url": "https://api.github.com/repos/limekex/The-SalsaNor-beat-machine/git/blobs/d4f3fb1e28aa902bcbad32dc646450af87150c4e"
+    },
+    {
+      "path": "public/assets/machines/salsa.xml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1439f3add407d93a7b1ed9f536252159939f3ca7",
+      "size": 56181,
+      "url": "https://api.github.com/repos/limekex/The-SalsaNor-beat-machine/git/blobs/1439f3add407d93a7b1ed9f536252159939f3ca7"
+    }
+  ],
+  "main.webm": {
+    "sha256": "5202b5de1a67199647e5a7be2033209e13214b4f038fccdfa4a9dd7af3676ed0",
+    "bytes": 934001
+  },
+  "main.json": {
+    "sha256": "b6313f34c3d02b100f786326f05dcc48bc1cbdab1052e5c55feb3c976b3f48ea",
+    "bytes": 7968
+  },
+  "salsa.xml": {
+    "sha256": "57eec7375aa63c0a32141e2c1b7aaa4efaa88bb7051723b64ccf641c60868197",
+    "bytes": 56181
+  }
+}

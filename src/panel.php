@@ -57,8 +57,23 @@ function assets(): void
     if (!public_panel()) {
         return;
     }
-    wp_enqueue_style('salsanor-assistent', public_asset('assets/panel.css'), [], (string) filemtime(dirname(FILE) . '/assets/panel.css'));
-    wp_enqueue_script_module('salsanor-assistent', public_asset('assets/panel.js'), [], (string) filemtime(dirname(FILE) . '/assets/panel.js'));
+    wp_enqueue_style('salsanor-assistent', public_asset('assets/panel.css'), [], VERSION);
+    wp_enqueue_script_module('salsanor-assistent', public_asset('assets/panel.js'), [], VERSION);
+}
+
+function search_field(string $lang, string $name, string $caption, bool $statistics): void
+{
+    $id = 'sa-search-' . $name;
+    ?><label for="<?= esc_attr($id) ?>"><span <?= $name === 'query' ? 'data-search-caption' : '' ?>><?= esc_html(label($lang, $caption)) ?></span></label>
+    <div class="sa-search-field">
+        <textarea id="<?= esc_attr($id) ?>" name="<?= esc_attr($name) ?>" rows="2" maxlength="200" <?= $name === 'question' ? 'required' : '' ?>
+            aria-describedby="<?= esc_attr($id) ?>-notice" autocomplete="off"></textarea>
+        <button type="submit" aria-label="<?= esc_attr(label($lang, 'Find help')) ?>" title="<?= esc_attr(label($lang, 'Find help')) ?>">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 3 22 12 3 21 6 12 3 3Z M6 12H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+    </div>
+    <small class="sa-search-notice" id="<?= esc_attr($id) ?>-notice"><?= esc_html(label($lang, $statistics ? 'Searches help improve the answers. Avoid personal information.' : 'Please do not include names, email addresses or other personal information.')) ?></small>
+    <?php
 }
 
 function render_panel(): string
@@ -73,6 +88,8 @@ function render_panel(): string
     $primary = $items['primary'];
     $settings = options();
     $figure = $settings['figure'];
+    $appearance = appearance();
+    $season = $appearance['season'];
     $figure = isset(FIGURES[$figure]) ? $figure : 'Guiro';
     $file = 'assets/figures/SalsaNor-' . $figure . '-A-pose.png';
     if (!is_readable(dirname(FILE) . '/' . $file)) {
@@ -80,32 +97,71 @@ function render_panel(): string
         $file = 'assets/figures/SalsaNor-Guiro-A-pose.png';
     }
     $strings = [
+        'closeShortcuts' => label($lang, 'Close shortcuts'),
+        'nextCourse' => label($lang, 'The next matching course starts on %d: %s.'),
+        'shortcutsUnavailable' => label($lang, 'The shortcut menu could not be opened on this page.'),
         'loading' => label($lang, 'Loading …'),
         'courseError' => label($lang, 'Courses could not be loaded. Visit the course listing or contact us.'),
         'memberError' => label($lang, 'Visit the membership page for current registration.'),
         'noCourses' => label($lang, 'No results. Try fewer filters or check the course listing for the next term.'),
         'count' => label($lang, 'Results: %d'),
         'started' => label($lang, 'The course has started'),
+        'ongoing' => label($lang, 'Ongoing'),
         'opens' => label($lang, 'Registration opens'),
         'copied' => label($lang, 'Email address copied.'),
         'copyError' => label($lang, 'The address is selected. Copy it using the keyboard or copy menu.'),
         'norwegian' => label($lang, 'In Norwegian'),
         'askHelp' => label($lang, 'Choose courses, membership or contact above.'),
         'price' => label($lang, 'See the registration form for the current price.'),
+        'faqError' => label($lang, 'Questions could not be loaded. Use the FAQ archive or contact us.'),
+        'noMatch' => label($lang, 'No matching question. Try another phrase or contact us.'),
+        'chooseQuestion' => label($lang, 'Choose a question'),
+        'chooseAction' => label($lang, 'Choose an action'),
+        'source' => label($lang, 'Read the original answer'),
+        'eventError' => label($lang, 'Events could not be loaded. Use the calendar or contact us.'),
+        'noEvents' => label($lang, 'No events in this date range.'),
+        'invalidDates' => label($lang, 'Choose a date range of up to 90 days.'),
+        'allDay' => label($lang, 'All day'),
+        'coursePeriod' => label($lang, 'Course term'),
+        'cancelled' => label($lang, 'Cancelled'),
+        'limited' => label($lang, 'More results are available in the source archive.'),
+        'didYouMean' => label($lang, 'I did not find an exact answer. Did you mean one of these?'),
+        'articles' => label($lang, 'Related articles'),
+        'courseMatches' => label($lang, 'Matching courses'),
+        'faqMatches' => label($lang, 'Related questions'),
+        'searchResults' => label($lang, 'Search results'),
+        'searchAll' => label($lang, 'Search courses, questions and articles'),
+        'relatedActions' => label($lang, 'You can also'),
+        'beatHint' => label($lang, 'Choose an instrument and rhythm, then open the player.'),
+        'beatPlay' => label($lang, 'Press Play in the widget to start the sound.'),
+        'beatError' => label($lang, 'The rhythm player could not load. Open SalsaNor Beat using the link below.'),
+        'beatStale' => label($lang, 'Showing the last available rhythm list. The program is checked again when you open the player.'),
     ];
     ob_start();
     ?>
     <div id="salsanor-assistent" class="sa" lang="<?= esc_attr($lang) ?>"
+        data-version="<?= esc_attr(VERSION) ?>" data-season-expires-at="<?= (int) ($appearance['expires_at'] ?? 0) ?>"
         data-site-lang="<?= esc_attr(site_language($lang)) ?>" data-corner="<?= esc_attr($settings['corner']) ?>"
-        style="--sa-offset-x: <?= (int) $settings['offset_x'] ?>px; --sa-offset-y: <?= (int) $settings['offset_y'] ?>px"
+        style="--sa-offset-x: <?= (int) $settings['offset_x'] ?>px; --sa-offset-y: <?= (int) $settings['offset_y'] ?>px; --sa-scale-desktop: <?= (int) $settings['size_desktop'] / 100 ?>; --sa-scale-mobile: <?= (int) $settings['size_mobile'] / 100 ?>; --sa-label-gap: <?= (int) $appearance['label_gap'] ?>px"
+        data-shortcuts-enabled="<?= $settings['shortcuts_enabled'] ? 'true' : 'false' ?>"
+        data-search-statistics="<?= !empty($settings['search_statistics']) ? 'true' : 'false' ?>"
+        data-shortcuts-selector="<?= esc_attr($settings['shortcuts_selector']) ?>" data-shortcuts-replace="<?= $settings['shortcuts_replace'] ? 'true' : 'false' ?>"
         data-courses="<?= esc_url(wp_make_link_relative(rest_url(REST . '/courses'))) ?>"
         data-navigation="<?= esc_url(wp_make_link_relative(rest_url(REST . '/navigation'))) ?>"
+        data-appearance="<?= esc_url(wp_make_link_relative(rest_url(REST . '/appearance'))) ?>"
+        data-ask-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/ask'))) ?>"
+        data-faq-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/faqs'))) ?>"
+        data-events-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/events'))) ?>"
+        data-rhythms-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/rhythms'))) ?>"
         data-strings="<?= esc_attr(wp_json_encode($strings)) ?>">
         <a id="salsanor-assistent-launcher" class="sa-launcher" href="#salsanor-assistent-menu">
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
-                <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>">
-                    <img src="<?= esc_url(public_asset($file)) ?>" alt="" decoding="async"
-                        width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 800 : 1520 ?>">
+                <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
+                    data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.8.6') ?>" alt="" decoding="async"
+                        width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
+                    <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.8.6') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>
@@ -121,22 +177,78 @@ function render_panel(): string
             <div class="sa-body">
                 <div class="sa-tools">
                     <button type="button" data-back hidden><?= esc_html(label($lang, 'Back')) ?></button>
+                    <button type="button" data-shortcuts-open class="<?= esc_attr($settings['shortcuts_enabled'] ? shortcuts_button_classes($settings['shortcuts_selector'] ?: '.AppMenu') : '') ?>" hidden><?= esc_html(label($lang, 'Show shortcuts')) ?></button>
                     <button type="button" data-mascot-sound aria-pressed="false" hidden><?= esc_html(label($lang, 'Mascot sound')) ?></button>
                 </div>
+                <p data-shortcuts-status role="status"></p>
                 <div data-view="home">
                     <nav aria-label="<?= esc_attr(label($lang, 'SalsaNor help')) ?>">
                         <?php foreach ($primary as $key => $action): ?>
                             <a class="sa-action" data-go="<?= esc_attr($key) ?>" href="<?= esc_url($action['url']) ?>"><span><?= esc_html($action['label']) ?><?php if ($action['norwegian']): ?> (<?= esc_html($strings['norwegian']) ?>)<?php endif; ?></span></a>
                         <?php endforeach; ?>
                     </nav>
+                    <nav class="sa-secondary" aria-label="<?= esc_attr(label($lang, 'More help')) ?>">
+                        <?php foreach ($items['secondary'] as $key => $action): ?>
+                            <a data-go="<?= esc_attr($key) ?>" href="<?= esc_url($action['url']) ?>"><?= esc_html($action['label']) ?><?= $action['norwegian'] ? ' (' . esc_html($strings['norwegian']) . ')' : '' ?></a>
+                        <?php endforeach; ?>
+                    </nav>
                     <form data-ask hidden>
-                        <label><?= esc_html(label($lang, 'What do you need help with?')) ?>
-                            <input name="question" type="search" maxlength="200" required>
-                        </label>
-                        <button type="submit"><?= esc_html(label($lang, 'Find help')) ?></button>
+                        <?php search_field($lang, 'question', 'What do you need help with?', !empty($settings['search_statistics'])); ?>
                         <p data-ask-status role="status"></p>
                     </form>
                 </div>
+                <section data-view="rhythm" hidden>
+                    <h2 tabindex="-1"><?= esc_html(label($lang, 'Try a rhythm')) ?></h2>
+                    <p data-beat-status role="status"></p>
+                    <form data-beat-form hidden>
+                        <label><?= esc_html(label($lang, 'Music style')) ?><select name="machine"></select></label>
+                        <label><?= esc_html(label($lang, 'Instrument')) ?><select name="instrument"></select></label>
+                        <label><?= esc_html(label($lang, 'Rhythm')) ?><select name="program"></select></label>
+                        <label><?= esc_html(label($lang, 'Tempo (BPM)')) ?><input type="number" name="bpm" min="60" max="200" value="120" required></label>
+                        <button type="submit"><?= esc_html(label($lang, 'Open player')) ?></button>
+                    </form>
+                    <div data-beat-player></div>
+                    <div class="sa-links"><a href="https://beat.salsanor.no/"><?= esc_html(label($lang, 'Open SalsaNor Beat')) ?></a></div>
+                </section>
+                <section data-view="faq" hidden>
+                    <h2 tabindex="-1"><?= esc_html(label($lang, 'Questions and answers')) ?></h2>
+                    <form data-faq-search>
+                        <?php search_field($lang, 'query', 'Search questions', !empty($settings['search_statistics'])); ?>
+                    </form>
+                    <label class="sa-topic"><?= esc_html(label($lang, 'Topic')) ?>
+                        <select data-faq-topic><option value=""><?= esc_html(label($lang, 'All topics')) ?></option></select>
+                    </label>
+                    <p data-faq-status role="status"></p>
+                    <div data-faq-results></div>
+                    <button type="button" data-faq-more hidden><?= esc_html(label($lang, 'Show more questions')) ?></button>
+                    <div class="sa-links">
+                        <a href="<?= esc_url($items['secondary']['faq']['url']) ?>"><?= esc_html(label($lang, 'See all questions')) ?><?= $items['secondary']['faq']['norwegian'] ? ' (' . esc_html($strings['norwegian']) . ')' : '' ?></a>
+                        <a data-go="contact" href="<?= esc_url($primary['contact']['url']) ?>"><?= esc_html($primary['contact']['label']) ?></a>
+                    </div>
+                </section>
+                <section data-view="events" hidden>
+                    <h2 tabindex="-1"><?= esc_html(label($lang, 'Find an event')) ?></h2>
+                    <form data-events-filter>
+                        <label><?= esc_html(label($lang, 'Date range')) ?>
+                            <select name="window"><?php foreach (['next30' => 'Next 30 days', 'today' => 'Today', 'weekend' => 'This weekend', 'custom' => 'Custom dates'] as $value => $title): ?>
+                                <option value="<?= esc_attr($value) ?>"><?= esc_html(label($lang, $title)) ?></option>
+                            <?php endforeach; ?></select>
+                        </label>
+                        <div data-event-dates hidden>
+                            <label><?= esc_html(label($lang, 'From date')) ?><input name="from" type="date"></label>
+                            <label><?= esc_html(label($lang, 'Through date')) ?><input name="through" type="date"></label>
+                        </div>
+                        <label><?= esc_html(label($lang, 'Category')) ?><select name="category"><option value=""><?= esc_html(label($lang, 'All categories')) ?></option></select></label>
+                        <button type="submit"><?= esc_html(label($lang, 'Search')) ?></button>
+                    </form>
+                    <p data-events-status role="status"></p>
+                    <div data-events-results></div>
+                    <button type="button" data-events-more hidden><?= esc_html(label($lang, 'Show more events')) ?></button>
+                    <div class="sa-links">
+                        <a href="<?= esc_url($items['secondary']['events']['url']) ?>"><?= esc_html(label($lang, 'See calendar')) ?><?= $items['secondary']['events']['norwegian'] ? ' (' . esc_html($strings['norwegian']) . ')' : '' ?></a>
+                        <a data-go="contact" href="<?= esc_url($primary['contact']['url']) ?>"><?= esc_html($primary['contact']['label']) ?></a>
+                    </div>
+                </section>
                 <section data-view="courses" hidden>
                     <h2 tabindex="-1"><?= esc_html(label($lang, 'Courses in Oslo')) ?></h2>
                     <form data-filters>
@@ -166,6 +278,11 @@ function render_panel(): string
                                 <select name="period"><option value=""><?= esc_html(label($lang, 'All terms')) ?></option></select>
                             </label>
                         </details>
+                        <label class="sa-checkbox">
+                            <input type="checkbox" name="show_ongoing" value="1" aria-describedby="sa-ongoing-help">
+                            <span><?= esc_html(label($lang, 'Show courses running now')) ?></span>
+                        </label>
+                        <small id="sa-ongoing-help" class="sa-search-notice"><?= esc_html(label($lang, 'Unchecked: upcoming starts first. Checked: ongoing courses first.')) ?></small>
                         <button type="submit"><?= esc_html(label($lang, 'Search')) ?></button>
                     </form>
                     <p data-course-status role="status"></p>
@@ -199,6 +316,7 @@ function render_panel(): string
                     <a href="<?= esc_url($primary['contact']['url']) ?>"><?= esc_html(label($lang, 'Go to the contact form')) ?><?= $primary['contact']['norwegian'] ? ' (' . esc_html($strings['norwegian']) . ')' : '' ?></a>
                 </section>
             </div>
+            <button type="button" data-orchestra-open hidden aria-label="<?= esc_attr(label($lang, 'Open the rhythm orchestra')) ?>" title="<?= esc_attr(label($lang, 'Open the rhythm orchestra')) ?>">♪</button>
           </div>
         </div>
     </div>

@@ -1,0 +1,19 @@
+{
+  "name": "salsanor-assistant-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:release": "python3 tools/build-release.py",
+    "test:seasons": "php tests/seasons.php",
+    "test:release-regressions": "node tests/orchestra-release.cjs",
+    "test:release-build": "python3 tests/build-release.py"
+  },
+  "dependencies": {
+    "@rive-app/webgl2": "2.55.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.65.1"
+  }
+}

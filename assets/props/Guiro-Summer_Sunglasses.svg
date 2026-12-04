@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="560" height="940" viewBox="0 0 560 940">
+  <defs><linearGradient id="Lens" x1="26%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0" stop-color="#38283C" />
+      <stop offset="0.55" stop-color="#51384B" />
+      <stop offset="1" stop-color="#9B5261" />
+    </linearGradient>
+    <linearGradient id="Hat" x1="0%" y1="13%" x2="82%" y2="91%">
+      <stop offset="0" stop-color="#FA6B54" />
+      <stop offset="0.55" stop-color="#E74E45" />
+      <stop offset="1" stop-color="#BF3943" />
+    </linearGradient>
+  </defs><g id="Canvas_Scale" transform="matrix(0.5 0 0 0.5 0 140)" opacity="1"><g id="Guiro" transform="matrix(1 0 0 1 548 1102)" opacity="1">
+    <g id="Upper_Body" transform="matrix(1 0 0 1 0 -162)" opacity="1">
+      <g id="Seasonal_Props" transform="matrix(1 0 0 1 0 0)" opacity="1"><g id="Summer_Sunglasses" opacity="1" transform="matrix(1 0 0 1 0 0)"><g id="Summer_Sunglasses_Art" inkscape:label="Summer Sunglasses Art" transform="matrix(2 0 0 2 0 -555)" opacity="1">
+          <path d="M-86 -7Q-81 -18 -69 -11M68 -11Q81 -20 86 -12" fill="none" stroke="#4C2936" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-77 -14Q-62 -22 -30 -18Q-17 -16 -12 -10Q0 -15 12 -10Q24 -21 55 -20Q72 -21 78 -15L77 -7Q73 -5 72 4Q69 29 46 29Q21 30 15 8Q12 -3 6 -4Q1 -7 -6 -4Q-12 -1 -15 10Q-20 31 -43 31Q-69 32 -73 7Q-74 -3 -80 -6L-77 -14Z" fill="#F4B551" stroke="#4C2936" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-66 -8Q-50 -15 -28 -11Q-18 -9 -18 -4Q-20 16 -30 22Q-41 28 -53 24Q-66 21 -67 4Q-69 -4 -66 -8Z" fill="url(#Lens)" />
+          <path d="M20 -5Q25 -15 51 -14Q66 -15 69 -9Q71 4 63 16Q55 29 39 23Q23 20 20 4V-5Z" fill="url(#Lens)" />
+          <path d="M-57 -9 -45 -11 -62 10Q-65 5 -64 0L-57 -9ZM-37 -11H-31L-51 15L-37 -11ZM37 -10 48 -12 26 12 24 5 37 -10Z" fill="#A47D7E" />
+          <path d="M-75 -9C-75 -8.12 -74.1 -7.4 -73 -7.4C-71.9 -7.4 -71 -8.12 -71 -9C-71 -9.88 -71.9 -10.6 -73 -10.6C-74.1 -10.6 -75 -9.88 -75 -9Z" fill="#FFF1CE" />
+          <path d="M71 -10C71 -9.12 71.9 -8.4 73 -8.4C74.1 -8.4 75 -9.12 75 -10C75 -10.88 74.1 -11.6 73 -11.6C71.9 -11.6 71 -10.88 71 -10Z" fill="#FFF1CE" />
+        </g>
+      </g></g></g>
+  </g>
+</g></svg>
