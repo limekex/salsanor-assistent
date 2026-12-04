@@ -2,6 +2,8 @@
 
 WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor-status, ordinært medlemskap og UNG, samt kontakt til Norge, Oslo og Trondheim. Leveranse B legger til publiserte FAQ-svar, emnevalg og kalender med konkrete arrangementsdatoer. Leveranse C legger til Beats egen spiller, bedre søk, justerbar størrelse og gjenbruk av snarveimenyen. Panelet vises på bokmål, engelsk eller spansk. Alle seks inngangene peker direkte til de publiserte sidene når JavaScript er av.
 
+Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Først kommer sidebevisst hjelp og valgfrie invitasjoner, deretter kursveiledning, rytmeøvelser og kildebasert AI. Dette er planlagte funksjoner.
+
 ## Nytt i 0.8.6
 
 Rettet en fullskjermfeil ved rask avbrytelse: knappen låses ikke lenger, og et forsinket nettlesersvar kan ikke åpne fullskjerm igjen etter Escape. Orkesterdialogene har unike ID-er slik at skjermleseren får riktig navn også ved flere visninger på samme side. Rive v1.18 med de tydelige runde ansiktsuttrykkene er beholdt.
