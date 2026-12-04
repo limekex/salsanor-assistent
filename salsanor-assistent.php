@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SalsaNor-assistent
  * Description: Kurs, medlemskap, spørsmål og kalender for SalsaNor.
- * Version: 0.8.7
+ * Version: 0.9.0
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Text Domain: salsanor-assistent
@@ -17,8 +17,8 @@ if (!defined('ABSPATH')) {
 }
 
 const FILE = __FILE__;
-const VERSION = '0.8.7';
-foreach (['languages', 'navigation', 'cache', 'settings', 'seasons', 'courses', 'faq', 'events', 'statistics', 'questions', 'beat', 'panel'] as $module) {
+const VERSION = '0.9.0';
+foreach (['languages', 'navigation', 'cache', 'settings', 'seasons', 'courses', 'faq', 'events', 'statistics', 'questions', 'beat', 'context', 'context-settings', 'panel'] as $module) {
     require __DIR__ . '/src/' . $module . '.php';
 }
 
@@ -34,6 +34,7 @@ add_action('wp_footer', static function (): void {
     echo render_panel(); // All dynamic markup is escaped in the renderer.
 });
 add_action('rest_api_init', __NAMESPACE__ . '\\register_routes');
+add_action('rest_api_init', __NAMESPACE__ . '\\register_context_routes');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_knowledge_routes');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_beat');
 add_action('salsanor_refresh_beat', __NAMESPACE__ . '\\refresh_beat_catalog');

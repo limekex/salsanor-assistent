@@ -1,14 +1,15 @@
-import { beginLoading } from './loading.js?v=0.8.7';
-import { connectPopover } from './popover.js?v=0.8.7';
-import { connectBeat } from './beat.js?v=0.8.7';
-import { connectBubble } from './bubble.js?v=0.8.7';
-import { connectShortcuts } from './shortcuts.js?v=0.8.7';
-import { connectKnowledge } from './knowledge.js?v=0.8.7';
-import { connectMascot } from './mascot.js?v=0.8.7';
-import { connectOrchestra } from './orchestra/modal.js?v=0.8.7';
+import { connectPageContext } from './context.js?v=0.9.0';
+import { beginLoading } from './loading.js?v=0.9.0';
+import { connectPopover } from './popover.js?v=0.9.0';
+import { connectBeat } from './beat.js?v=0.9.0';
+import { connectBubble } from './bubble.js?v=0.9.0';
+import { connectShortcuts } from './shortcuts.js?v=0.9.0';
+import { connectKnowledge } from './knowledge.js?v=0.9.0';
+import { connectMascot } from './mascot.js?v=0.9.0';
+import { connectOrchestra } from './orchestra/modal.js?v=0.9.0';
 
 const root = document.querySelector('#salsanor-assistent');
-if (root) enhance(root);
+if (root) { connectPageContext(root); enhance(root); }
 
 function enhance(panel) {
     const dialog = panel.querySelector('.sa-dialog');

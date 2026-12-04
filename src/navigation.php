@@ -36,6 +36,7 @@ function defaults(): array
         'search_statistics' => false,
         'pages' => [],
         'faq_aliases' => [],
+        'context_rules' => [],
         'memberships' => [
             ['type' => 'regular', 'year' => 2027, 'rule_nb' => '', 'rule_en' => '',
                 'from' => '2026-12-01', 'until' => '2028-01-01', 'confirmed' => '2026-12-01',

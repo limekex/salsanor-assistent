@@ -45,6 +45,10 @@
 .sa-settings .sa-product summary { cursor: pointer; margin: 0; }
 .sa-settings .sa-product[open] summary { margin-bottom: .9rem; }
 .sa-settings .submit { padding: 0; }
+.sa-settings .sa-field[hidden] { display: none; }
+.sa-settings [data-context-rule] .button, .sa-settings [data-context-preview] .button { margin-top: .75rem; }
+.sa-settings [data-context-result] pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sa-settings [data-context-result] a { overflow-wrap: anywhere; }
 @media (max-width: 600px) {
     .sa-settings .sa-picks, .sa-settings .nav-tab-wrapper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sa-settings .sa-language-grid, .sa-settings .sa-field-grid { grid-template-columns: 1fr; }

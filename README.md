@@ -2,7 +2,13 @@
 
 WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor-status, ordinært medlemskap og UNG, samt kontakt til Norge, Oslo og Trondheim. Leveranse B legger til publiserte FAQ-svar, emnevalg og kalender med konkrete arrangementsdatoer. Leveranse C legger til Beats egen spiller, bedre søk, justerbar størrelse og gjenbruk av snarveimenyen. Panelet vises på bokmål, engelsk eller spansk. Alle seks inngangene peker direkte til de publiserte sidene når JavaScript er av.
 
-Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Først kommer sidebevisst hjelp og valgfrie invitasjoner, deretter kursveiledning, rytmeøvelser og kildebasert AI. Dette er planlagte funksjoner.
+Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Grunnlaget for sidekontekst er implementert i 0.9.0. Sidebevisste handlinger, invitasjoner, kursveiledning, rytmeøvelser og kildebasert AI følger i egne oppgaver.
+
+## Nytt i 0.9.0
+
+Assistenten får en servervalidert modell for den offentlige siden: forside, kursoversikt, kursdetalj, konkret arrangementsforekomst, FAQ, artikkel eller medlemskap. Kurs identifiseres med periode og gruppe; ugyldige, private, slettede eller tvetydige objekter gir generell hjelp. Konteksten fornyes ved side-/språkbytte, retur fra sidecache og utløp. Ingen sideinnhold eller skjemafelt sendes.
+
+Under **Innstillinger → SalsaNor-assistent → Sidekontekst** kan administrator overstyre/utelate sider og forhåndsvise offentlige referanser på tre språk, også før lagring. Dagens meny og søk er uendret; sidebevisste svar og handlinger kommer i #4. TEC-adapterens språk-/forekomstfiltre brukes nå på lesespørringen. Se [kontrakt og testmatrise](docs/PAGE-CONTEXT.md) og [leveranserapport](docs/releases/0.9.0.md). Kontroller med ekte WPML, RegiNor og TEC Pro på staging gjenstår for den nye integrasjonen.
 
 ## Nytt i 0.8.7
 
@@ -44,7 +50,7 @@ Easter-egget har en adaptiv konsertscene med alle ti assistenter. Klikk på figu
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp utgivelsens `salsanor-assistent-v0.8.7.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp testpakkens `salsanor-assistent-v0.9.0.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
 
 RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 

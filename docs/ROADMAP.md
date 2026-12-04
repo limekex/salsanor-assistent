@@ -1,6 +1,6 @@
 # Roadmap for SalsaNor-assistenten
 
-**Oppdatert 4. desember 2026.** Utgangspunkt: plugin 0.8.7 og Rive v1.18. Dette er en utviklingsplan; funksjonene nedenfor er ikke implementert eller aktivert gjennom planleggingen.
+**Oppdatert 4. desember 2026.** Utgangspunkt: plugin 0.8.7 og Rive v1.18. Sidekontekst-grunnlaget i #3 er implementert i testversjon 0.9.0; [kontrakt og åpne stagingkontroller](PAGE-CONTEXT.md) følger leveransen. Øvrige funksjoner nedenfor er planlagte.
 
 Målet er en SalsaNor-vert som hjelper besøkende fra nysgjerrighet til kursvalg og den første dansekvelden, og deretter gir dem flere måter å oppleve musikken og miljøet på.
 

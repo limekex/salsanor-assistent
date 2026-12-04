@@ -49,6 +49,8 @@ with zipfile.ZipFile(archive) as z:
   assert z.read('salsanor-assistent/'+file)==(plugin/file).read_bytes(),file
  for required in ['salsanor-assistent.php','src/faq.php','src/cache.php','src/spanish.php','src/statistics.php','src/events.php','src/questions.php','src/beat.php','assets/beat.js','assets/beat/player.html','assets/beat/player.js','assets/beat/player.css','assets/bubble.js','assets/shortcuts.js','assets/knowledge.js','assets/settings.js','src/seasons.php','assets/rive/SalsaNor-Assistants.riv','assets/rive/runtime.js','assets/rive/rive.wasm','assets/rive/rive_fallback.wasm','assets/rive/LICENSE-rive-wasm.txt','assets/rive/LICENSE-rive-runtime.txt']:
   assert f'salsanor-assistent/{required}' in z.namelist(),required
+for required in ['src/context.php','src/context-settings.php','assets/context.js']:
+  assert f'salsanor-assistent/{required}' in z.namelist(),required
 checksum=hashlib.sha256(archive.read_bytes()).hexdigest()
 archive.with_suffix('.zip.sha256').write_text(f'{checksum}  {archive.name}\n')
 print(archive,archive.stat().st_size,'bytes')
