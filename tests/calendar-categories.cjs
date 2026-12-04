@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await page.waitForFunction(n=>document.querySelectorAll('[data-events-results] article').length===n,sample.items.length);
    assert.equal(await categories.locator('option').count(),1+Object.values(data.categories).length);assert.ok(!(await status.innerText()).includes('kunne ikke'));
    for(const item of sample.items)assert.ok(await page.locator('[data-events-results]').getByRole('heading',{name:item.title,exact:true}).count()>0);
-   assert.equal(await page.locator('[data-events-results] a').filter({hasText:'Se arrangement'}).count(),3);
+   assert.deepEqual(await page.locator('[data-events-results] h3 a').evaluateAll(links=>links.map(a=>({title:a.textContent,url:a.href}))),sample.items.map(({title,url})=>({title,url})));
    if(shape!=='empty'){
     const id=String(Object.values(data.categories)[0].id);await categories.selectOption(id);await form.locator('button').click();await page.waitForFunction(n=>document.querySelectorAll('[data-events-results] article').length===n,sample.items.length);assert.equal(lastCategory,id);assert.equal(await categories.inputValue(),id);
    }

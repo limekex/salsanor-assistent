@@ -1,14 +1,16 @@
+import { beginLoading } from './loading.js?v=0.8.7';
 export function connectBeat(panel, { strings, emit, close }) {
     const form = panel.querySelector('[data-beat-form]');
     if (!form) return { cancel() {}, show() {} };
     const status = panel.querySelector('[data-beat-status]'), player = panel.querySelector('[data-beat-player]');
     const machine = form.elements.machine, instrument = form.elements.instrument, program = form.elements.program;
-    let catalog, request, frame, mounted;
+    let catalog, request, frame, mounted, playerDone, playerTimeout;
     const norm = text => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
     const currentMachine = () => catalog?.machines.find(item => item.id === machine.value);
     const currentInstrument = () => currentMachine()?.instruments.find(item => item.id === instrument.value);
     const currentProgram = () => currentInstrument()?.programs.find(item => item.key === program.value);
     function stop() {
+        playerDone?.(); playerDone = undefined; clearTimeout(playerTimeout);
         if (frame) {
             const retiring = frame;
             frame = undefined; mounted = undefined;
@@ -40,15 +42,16 @@ export function connectBeat(panel, { strings, emit, close }) {
     }
     async function show(view, options = {}) {
         if (view !== 'rhythm') return;
-        cancel(); form.hidden=true;status.textContent=strings.loading;
+        cancel(); form.hidden=true;
         const controller=request=new AbortController();
+        const done = beginLoading(status, strings.loading, controller.signal, form);
         try {
             const response=await fetch(panel.dataset.rhythmsUrl,{method:'POST',signal:controller.signal,cache:'no-store',credentials:'same-origin'});
             if(!response.ok)throw new Error('Catalog unavailable');
             const data=await response.json();if(controller.signal.aborted)return;
             catalog=data;fill(machine,data.machines);instruments();selectPhrase(options.query);form.hidden=false;
             status.textContent=data.stale?strings.beatStale:strings.beatHint;
-        } catch {if(!controller.signal.aborted)status.textContent=strings.beatError;}
+        } catch {if(!controller.signal.aborted)status.textContent=strings.beatError;} finally {done();}
     }
     machine.addEventListener('change',()=>{stop();instruments();status.textContent=strings.beatHint;});
     instrument.addEventListener('change',()=>{stop();programs();status.textContent=strings.beatHint;});
@@ -59,15 +62,16 @@ export function connectBeat(panel, { strings, emit, close }) {
         const bpm=Number(form.elements.bpm.value);if(!Number.isInteger(bpm)||bpm<60||bpm>200)return;
         frame=document.createElement('iframe');frame.title=`SalsaNor Beat · ${p.title}`;
         frame.setAttribute('sandbox','allow-scripts allow-popups');frame.setAttribute('allow','autoplay');frame.referrerPolicy='no-referrer';
-        const url=new URL('./beat/player.html?v=0.8.6',import.meta.url);
+        const url=new URL('./beat/player.html?v=0.8.7',import.meta.url);
         mounted={instrument:i.id,program:p.title,bpm};
         url.hash=encodeURIComponent(JSON.stringify({machine:m.id,instrument:i.id,title:p.title,bpm,lang:panel.lang}));
-        frame.src=url;status.textContent=strings.loading;player.append(frame);
+        frame.src=url; playerDone=beginLoading(status, strings.loading, undefined, player); player.append(frame);
+        playerTimeout=setTimeout(()=>{stop();status.textContent=strings.beatError;},30000);
     });
     window.addEventListener('message',event=>{
         if(!frame||event.source!==frame.contentWindow||event.data?.type!=='salsanor-beat')return;
         switch(event.data.state){
-            case 'ready':status.textContent=strings.beatPlay;break;
+            case 'ready':playerDone?.();playerDone=undefined;clearTimeout(playerTimeout);status.textContent=strings.beatPlay;break;
             case 'playing':emit('rhythm_started',mounted);break;
             case 'stopped':emit('rhythm_stopped');break;
             case 'error':status.textContent=strings.beatError;stop();break;

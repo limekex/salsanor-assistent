@@ -2,13 +2,13 @@
 
 Gjelder fra versjon 0.6.3. Pluginen kan oppdatere innhold i en lastet assistent, men kan ikke erstatte gammel HTML eller JavaScript som leveres før WordPress blir kjørt. Innloggede administratorer og anonyme besøkende kan derfor se ulike versjoner når sidecache eller CDN har gamle kopier.
 
-## Ved installering av 0.7.1
+## Ved installering av 0.8.7
 
 1. Installer den versjonerte ZIP-filen og besøk innstillingssiden. Pluginen ber LiteSpeed tømme nettstedets cache én gang når versjonen endres. Dette omfatter også LiteSpeeds genererte CSS/JS. Kontroller at tømmingen gjennomføres; ved behov bruk LiteSpeeds egen tømming av sidecache og optimaliserte filer.
 2. Tøm Cloudflares cache for sidene som inneholder assistenten, samt eventuelle optimaliserte assistentfiler. Dette gjøres i Cloudflare eller nettstedets eksisterende integrasjon. Pluginen har ingen Cloudflare-nøkkel og utfører ikke en egen Cloudflare-tømming.
 3. Lag eller kontroller en Cloudflare-regel som omgår cache for `/wp-json/salsanor-assistent/v1/` og underliggende ruter. Hvis nettstedet bruker vanlig WordPress REST-URL med `?rest_route=/salsanor-assistent/v1/...`, må den formen også omfattes. Kontroller regelrekkefølgen, slik at en generell regel for HTML/API ikke overstyrer unntaket.
 4. Behold versjonsparametrene `ver` og `v` i cache-nøkkelen for pluginens JS, CSS, Rive og bilder. Respekter originens cache-headere for REST-svar. Kontroller at eventuell utsettelse eller sammenslåing av JavaScript ikke forsinker eller bryter modulene.
-5. Prøv forsiden, kurs og FAQ i et privat vindu. Hent ny side; en allerede åpen fane beholder lastet programkode til den lastes på nytt. Kontroller at rot-elementet `#salsanor-assistent` har `data-version="0.7.1"`. Et REST-svar skal vise `X-SalsaNor-Assistant-Version: 0.7.1` og `no-store`, og skal ikke være en CDN-cachetreffrespons.
+5. Prøv forsiden, kurs og FAQ i et privat vindu. Hent ny side; en allerede åpen fane beholder lastet programkode til den lastes på nytt. Kontroller at rot-elementet `#salsanor-assistent` har `data-version="0.8.7"`. Et REST-svar skal vise `X-SalsaNor-Assistant-Version: 0.8.7` og `no-store`, og skal ikke være en CDN-cachetreffrespons.
 
 Det er normalt at statiske versjonerte filer er cachet. Hele nettstedets cache trenger ikke slås av.
 

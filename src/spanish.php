@@ -4,6 +4,7 @@ namespace SalsaNor\Assistant;
 
 /** Built-in Spanish UI; WPML String Translation can override each source string. */
 const SPANISH = [
+    'About course sorting' => 'Sobre el orden de los cursos',
     'Show courses running now' => 'Mostrar cursos en marcha',
     'Unchecked: upcoming starts first. Checked: ongoing courses first.' => 'Sin marcar: próximos cursos primero. Marcado: cursos en marcha primero.',
     'Ongoing' => 'En curso',

@@ -56,7 +56,7 @@ const origin=process.env.SALSA_PHASE_B_SITE||'http://127.0.0.1:9418';
   assert.ok(!requests.some(u=>u.startsWith('https://beat.salsanor.no/')),'No external widget before request');
   const form=root.locator('[data-beat-form]');await form.locator('[name="machine"]').selectOption('salsa');await form.locator('[name="instrument"]').selectOption('clave');await form.locator('[name="program"]').selectOption({label:'Rumba Clave'});
   await form.locator('[name="bpm"]').fill('90');await form.locator('button').click();
-  const player=page.frameLocator('[data-beat-player] iframe'),play=player.getByRole('button',{name:'Spill',exact:true});
+  const player=page.frameLocator('[data-beat-player] iframe:not([hidden])'),play=player.getByRole('button',{name:'Spill',exact:true});
   await play.waitFor({timeout:30000});assert.equal(audio.filter(x=>x.state==='source-start').length,0,'No audio autoplays');
   await play.click();await player.getByRole('button',{name:'Stopp',exact:true}).waitFor();await page.waitForTimeout(1100);
   assert.ok(audio.some(x=>x.state==='source-start'),'Real widget schedules audio');

@@ -1,3 +1,4 @@
+import { beginLoading } from './loading.js?v=0.8.7';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
 export function connectKnowledge(panel, { strings, navigate, emit, courseCard }) {
     const ask = panel.querySelector('[data-ask]');
@@ -41,7 +42,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         select.value = [...select.options].some(o => o.value === selected) ? selected : '';
     }
     function question(item) {
-        const article = node('article');
+        const article = node('article'); article.className = 'sa-result-summary';
         const link = anchor(item.title, item.url); link.dataset.faqId = item.id;
         article.append(link);
         if (item.excerpt) article.append(node('p', item.excerpt + ' …'));
@@ -51,7 +52,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     function answer(item) {
         const article = node('article');
         const heading = node('h3', item.title); heading.tabIndex = -1;
-        if (item.norwegian) { article.lang = 'nb'; article.append(node('p', strings.norwegian)); }
+        if (item.norwegian) { article.lang = 'nb'; article.append(node('small', strings.norwegian)); }
         const body = node('div'); body.className = 'sa-answer';
         // Only the server's allowlisted public FAQ HTML reaches this field; never visitor input.
         body.innerHTML = item.html;
@@ -95,7 +96,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         if (result.articles?.length) {
             faqResults.append(node('h3', strings.articles));
             for (const item of result.articles) {
-                const article = node('article');article.append(anchor(item.title,item.url));
+                const article = node('article');article.className = 'sa-result-summary';article.append(anchor(item.title,item.url));
                 if (item.excerpt) article.append(node('p',item.excerpt+' …'));faqResults.append(article);
             }
         }
@@ -103,13 +104,13 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         if (actions.length) {
             if (result.type !== 'actions') faqResults.append(node('h3',strings.relatedActions));
             for (const action of actions) {
-                const article = node('article'); article.append(actionLink(action)); faqResults.append(article);
+                const article = node('article'); article.className = 'sa-result-summary'; article.append(actionLink(action)); faqResults.append(article);
             }
         }
     }
     async function browse(page = 1) {
         const controller = begin(); faqPage = page;
-        faqMore.hidden = true; faqStatus.textContent = strings.loading;
+        faqMore.hidden = true; const done = beginLoading(faqStatus, strings.loading, controller.signal, faqResults, page > 1 ? faqMore : undefined);
         if (page === 1) faqResults.replaceChildren();
         try {
             const data = await read(url(panel.dataset.faqUrl, { topic: topic.value, page }), controller);
@@ -118,10 +119,10 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
             faqResults.append(...data.items.map(question));
             faqMore.hidden = !data.more;
             faqStatus.textContent = data.limited ? strings.limited : (faqResults.children.length ? strings.count.replace('%d', faqResults.children.length) : strings.noMatch);
-        } catch { if (current(controller)) faqStatus.textContent = strings.faqError; }
+        } catch { if (current(controller)) { faqPage = Math.max(1, page - 1); faqStatus.textContent = strings.faqError; } } finally { done(); }
     }
     async function askQuestion(phrase, scope, status, measure = false) {
-        const controller = begin(); status.textContent = strings.loading;
+        const controller = begin(); const done = beginLoading(status, strings.loading, controller.signal, status === faqStatus ? faqResults : undefined);
         try {
             const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure });
             if (!current(controller)) return;
@@ -133,12 +134,12 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
             if (result.type === 'actions' && result.actions.length === 1 && result.actions[0].view) {
                 navigate(result.actions[0].view, result.actions[0]);
             } else navigate('faq', { result, query: phrase, scope });
-        } catch { if (current(controller)) status.textContent = strings.faqError; }
+        } catch { if (current(controller)) status.textContent = strings.faqError; } finally { done(); }
     }
     panel.addEventListener('click', async event => {
         const link = event.target.closest('a[data-faq-id]');
         if (!link || !normalClick(event)) return;
-        event.preventDefault(); const controller = begin(); faqStatus.textContent = strings.loading; faqMore.hidden = true;
+        event.preventDefault(); const controller = begin(); const done = beginLoading(faqStatus, strings.loading, controller.signal, faqResults); faqMore.hidden = true;
         // Support both plain and pretty WordPress REST URLs.
         const endpoint = url(panel.dataset.faqUrl);
         if (endpoint.searchParams.has('rest_route')) endpoint.searchParams.set('rest_route', endpoint.searchParams.get('rest_route') + '/' + link.dataset.faqId);
@@ -149,7 +150,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         } catch {
             if (!current(controller)) return;
             faqResults.replaceChildren(); faqStatus.textContent = strings.faqError;
-        }
+        } finally { done(); }
     });
     ask.addEventListener('submit', event => {
         event.preventDefault();
@@ -165,12 +166,14 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     topic.addEventListener('change', () => { search.elements.query.value = ''; void browse(); });
     faqMore.addEventListener('click', () => void browse(faqPage + 1));
     function date(value, zone, timed = false) {
-        return new Intl.DateTimeFormat(panel.lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone,
+        return new Intl.DateTimeFormat(panel.lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: zone,
             ...(timed ? { hour: '2-digit', minute: '2-digit' } : {}) }).format(new Date(value));
     }
     function eventCard(item) {
-        const article = node('article'); article.append(node('h3', item.title));
-        if (item.norwegian) { article.lang = 'nb'; article.append(node('p', strings.norwegian)); }
+        const article = node('article'); article.className = 'sa-result sa-event-result';
+        const title = node('h3'); const link = anchor(item.title, item.url);
+        title.append(link); article.append(title);
+        if (item.norwegian) { article.lang = 'nb'; article.append(node('small', strings.norwegian)); }
         if (item.type === 'course_period') article.append(node('strong', strings.coursePeriod));
         let when;
         if (item.all_day) {
@@ -178,12 +181,16 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
             if (item.last_date !== item.start_date) when += ' – ' + date(item.last_date + 'T12:00:00Z', 'UTC');
             when += ' · ' + strings.allDay;
         } else {
-            when = date(item.start, item.timezone, true) + ' – ' + date(item.end, item.timezone, true);
+            const day = value => new Intl.DateTimeFormat('en-CA', { timeZone: item.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
+            const end = day(item.start) === day(item.end)
+                ? new Intl.DateTimeFormat(panel.lang, { timeZone: item.timezone, hour: '2-digit', minute: '2-digit' }).format(new Date(item.end))
+                : date(item.end, item.timezone, true);
+            when = date(item.start, item.timezone, true) + ' – ' + end;
             if (item.timezone !== 'Europe/Oslo') when += ' · ' + item.timezone;
         }
         article.append(node('p', when), node('p', [item.venue, item.city].filter(Boolean).join(' · ')));
         if (item.cancelled) article.append(node('p', strings.cancelled));
-        article.append(anchor(item.action, item.url)); return article;
+        return article;
     }
     function customDates() {
         const custom = eventForm.elements.window.value === 'custom';
@@ -207,7 +214,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
                 Object.assign(eventParams, { from, to: new Date(end).toISOString().slice(0, 10) });
             } else eventParams.window = window;
         }
-        eventStatus.textContent = strings.loading;
+        const done = beginLoading(eventStatus, strings.loading, controller.signal, eventResults, page > 1 ? eventMore : undefined);
         try {
             const data = await read(url(panel.dataset.eventsUrl, { ...eventParams, page }), controller);
             if (!current(controller)) return;
@@ -215,7 +222,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
             eventResults.append(...data.items.map(eventCard)); eventMore.hidden = !data.more;
             eventStatus.textContent = data.limited ? strings.limited : (eventResults.children.length ? strings.count.replace('%d', eventResults.children.length) : strings.noEvents);
             emit('answer_shown', { view: 'events' });
-        } catch (error) { if (current(controller)) eventStatus.textContent = error.status === 400 ? strings.invalidDates : strings.eventError; }
+        } catch (error) { if (current(controller)) { eventPage = Math.max(1, page - 1); eventStatus.textContent = error.status === 400 ? strings.invalidDates : strings.eventError; } } finally { done(); }
     }
     eventForm.addEventListener('submit', event => { event.preventDefault(); void events(1, true); });
     eventMore.addEventListener('click', () => void events(eventPage + 1));
