@@ -61,6 +61,13 @@ function assets(): void
     wp_enqueue_script_module('salsanor-assistent', public_asset('assets/panel.js'), [], VERSION);
 }
 
+function search_button(string $lang, string $caption = 'Search'): void
+{
+    ?><button type="submit" aria-label="<?= esc_attr(label($lang, $caption)) ?>" title="<?= esc_attr(label($lang, $caption)) ?>">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 3 22 12 3 21 6 12 3 3Z M6 12H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button><?php
+}
+
 function search_field(string $lang, string $name, string $caption, bool $statistics): void
 {
     $id = 'sa-search-' . $name;
@@ -68,9 +75,7 @@ function search_field(string $lang, string $name, string $caption, bool $statist
     <div class="sa-search-field">
         <textarea id="<?= esc_attr($id) ?>" name="<?= esc_attr($name) ?>" rows="2" maxlength="200" <?= $name === 'question' ? 'required' : '' ?>
             aria-describedby="<?= esc_attr($id) ?>-notice" autocomplete="off"></textarea>
-        <button type="submit" aria-label="<?= esc_attr(label($lang, 'Find help')) ?>" title="<?= esc_attr(label($lang, 'Find help')) ?>">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 3 22 12 3 21 6 12 3 3Z M6 12H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        </button>
+        <?php search_button($lang, 'Find help'); ?>
     </div>
     <small class="sa-search-notice" id="<?= esc_attr($id) ?>-notice"><?= esc_html(label($lang, $statistics ? 'Searches help improve the answers. Avoid personal information.' : 'Please do not include names, email addresses or other personal information.')) ?></small>
     <?php
@@ -158,10 +163,10 @@ function render_panel(): string
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
                 <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
                     data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
-                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.8.6') ?>" alt="" decoding="async"
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.8.7') ?>" alt="" decoding="async"
                         width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
                     <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
-                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.8.6') ?>"<?php endif; ?>>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.8.7') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>
@@ -172,12 +177,16 @@ function render_panel(): string
             <header class="sa-header">
                 <span class="sa-portrait"></span>
                 <h2 id="salsanor-assistent-title"><?= esc_html(label($lang, 'SalsaNor help')) ?></h2>
-                <a class="sa-close" href="#salsanor-assistent-launcher" data-close><?= esc_html(label($lang, 'Close')) ?></a>
+                <div class="sa-header-actions">
+                    <button type="button" data-shortcuts-open class="<?= esc_attr($settings['shortcuts_enabled'] ? shortcuts_button_classes($settings['shortcuts_selector'] ?: '.AppMenu') : '') ?>" hidden aria-label="<?= esc_attr(label($lang, 'Show shortcuts')) ?>" title="<?= esc_attr(label($lang, 'Show shortcuts')) ?>">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    </button>
+                    <a class="sa-close" href="#salsanor-assistent-launcher" data-close><?= esc_html(label($lang, 'Close')) ?></a>
+                </div>
             </header>
             <div class="sa-body">
                 <div class="sa-tools">
                     <button type="button" data-back hidden><?= esc_html(label($lang, 'Back')) ?></button>
-                    <button type="button" data-shortcuts-open class="<?= esc_attr($settings['shortcuts_enabled'] ? shortcuts_button_classes($settings['shortcuts_selector'] ?: '.AppMenu') : '') ?>" hidden><?= esc_html(label($lang, 'Show shortcuts')) ?></button>
                     <button type="button" data-mascot-sound aria-pressed="false" hidden><?= esc_html(label($lang, 'Mascot sound')) ?></button>
                 </div>
                 <p data-shortcuts-status role="status"></p>
@@ -238,8 +247,11 @@ function render_panel(): string
                             <label><?= esc_html(label($lang, 'From date')) ?><input name="from" type="date"></label>
                             <label><?= esc_html(label($lang, 'Through date')) ?><input name="through" type="date"></label>
                         </div>
-                        <label><?= esc_html(label($lang, 'Category')) ?><select name="category"><option value=""><?= esc_html(label($lang, 'All categories')) ?></option></select></label>
-                        <button type="submit"><?= esc_html(label($lang, 'Search')) ?></button>
+                        <label for="sa-event-category"><?= esc_html(label($lang, 'Category')) ?></label>
+                        <div class="sa-search-field sa-search-select">
+                            <select name="category" id="sa-event-category"><option value=""><?= esc_html(label($lang, 'All categories')) ?></option></select>
+                            <?php search_button($lang); ?>
+                        </div>
                     </form>
                     <p data-events-status role="status"></p>
                     <div data-events-results></div>
@@ -252,9 +264,11 @@ function render_panel(): string
                 <section data-view="courses" hidden>
                     <h2 tabindex="-1"><?= esc_html(label($lang, 'Courses in Oslo')) ?></h2>
                     <form data-filters>
-                        <label><?= esc_html(label($lang, 'Search by course or date')) ?>
-                            <input name="q" type="search" maxlength="200">
-                        </label>
+                        <label for="sa-course-query"><?= esc_html(label($lang, 'Search by course or date')) ?></label>
+                        <div class="sa-search-field">
+                            <input id="sa-course-query" name="q" type="search" maxlength="200">
+                            <?php search_button($lang); ?>
+                        </div>
                         <details class="sa-filters">
                             <summary><?= esc_html(label($lang, 'Filters')) ?></summary>
                             <label><?= esc_html(label($lang, 'Level')) ?>
@@ -278,12 +292,16 @@ function render_panel(): string
                                 <select name="period"><option value=""><?= esc_html(label($lang, 'All terms')) ?></option></select>
                             </label>
                         </details>
-                        <label class="sa-checkbox">
-                            <input type="checkbox" name="show_ongoing" value="1" aria-describedby="sa-ongoing-help">
-                            <span><?= esc_html(label($lang, 'Show courses running now')) ?></span>
-                        </label>
-                        <small id="sa-ongoing-help" class="sa-search-notice"><?= esc_html(label($lang, 'Unchecked: upcoming starts first. Checked: ongoing courses first.')) ?></small>
-                        <button type="submit"><?= esc_html(label($lang, 'Search')) ?></button>
+                        <div class="sa-sorting">
+                            <label class="sa-checkbox">
+                                <input type="checkbox" name="show_ongoing" value="1" aria-describedby="sa-ongoing-help">
+                                <span><?= esc_html(label($lang, 'Show courses running now')) ?></span>
+                            </label>
+                            <button type="button" data-sorting-help aria-expanded="false" aria-controls="sa-ongoing-help" aria-label="<?= esc_attr(label($lang, 'About course sorting')) ?>">
+                                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg>
+                            </button>
+                            <p id="sa-ongoing-help" class="sa-help-popover" hidden><?= esc_html(label($lang, 'Unchecked: upcoming starts first. Checked: ongoing courses first.')) ?></p>
+                        </div>
                     </form>
                     <p data-course-status role="status"></p>
                     <div data-cards></div>

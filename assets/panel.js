@@ -1,9 +1,11 @@
-import { connectBeat } from './beat.js?v=0.8.6';
-import { connectBubble } from './bubble.js?v=0.8.6';
-import { connectShortcuts } from './shortcuts.js?v=0.8.6';
-import { connectKnowledge } from './knowledge.js?v=0.8.6';
-import { connectMascot } from './mascot.js?v=0.8.6';
-import { connectOrchestra } from './orchestra/modal.js?v=0.8.6';
+import { beginLoading } from './loading.js?v=0.8.7';
+import { connectPopover } from './popover.js?v=0.8.7';
+import { connectBeat } from './beat.js?v=0.8.7';
+import { connectBubble } from './bubble.js?v=0.8.7';
+import { connectShortcuts } from './shortcuts.js?v=0.8.7';
+import { connectKnowledge } from './knowledge.js?v=0.8.7';
+import { connectMascot } from './mascot.js?v=0.8.7';
+import { connectOrchestra } from './orchestra/modal.js?v=0.8.7';
 
 const root = document.querySelector('#salsanor-assistent');
 if (root) enhance(root);
@@ -24,6 +26,7 @@ function enhance(panel) {
     const memberStatus = panel.querySelector('[data-member-status]');
     const products = panel.querySelector('[data-products]');
     const views = [...panel.querySelectorAll('[data-view]')];
+    const closePopover = connectPopover(panel);
     const history = [];
     let view = 'home';
     let request;
@@ -66,6 +69,7 @@ function enhance(panel) {
     }
 
     function cancel() {
+        closePopover();
         knowledge.cancel();
         beat.cancel();
         request?.abort();
@@ -98,39 +102,46 @@ function enhance(panel) {
     }
 
     function date(value, timeZone, times = false) {
-        const options = { day: 'numeric', month: 'long', year: 'numeric', timeZone };
+        const options = { day: 'numeric', month: 'short', year: 'numeric', timeZone };
         if (times) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
         return new Intl.DateTimeFormat(panel.lang, options).format(new Date(value));
     }
 
     function card(item) {
-        const article = element('article');
+        const article = element('article'); article.className = 'sa-result';
         article.append(element('h3', item.title));
-        if (item.ongoing) {
-            const badge = element('span', strings.ongoing); badge.className = 'sa-course-ongoing'; article.append(badge);
+        const detail = item.actions.find(action => action.kind === 'details');
+        if (detail) {
+            const info = link('', detail.url); info.className = 'sa-result-info';
+            info.setAttribute('aria-label', `${detail.label} · ${item.title}`); info.title = detail.label;
+            info.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg>';
+            article.append(info);
         }
-        if (item.level) article.append(element('p', item.level));
         const session = item.next_session;
         if (session) {
-            const when = element('time', date(session.starts_at, session.timezone));
-            when.dateTime = session.starts_at;
-            const row = element('p');
-            row.append(when, ` · ${session.start_time}–${session.end_time}`);
-            article.append(row, element('p', [item.venue, item.room, item.address].filter(Boolean).join(' · ')));
+            const when = element('time', date(session.starts_at, session.timezone)); when.dateTime = session.starts_at;
+            const row = element('p'); row.className = 'sa-result-meta';
+            row.append(when, ` · ${session.start_time}–${session.end_time}`); article.append(row);
         }
-        const status = element('p', item.status_label);
+        const level = item.level && !item.title.toLocaleLowerCase().includes(item.level.toLocaleLowerCase()) ? item.level : '';
+        const place = element('p', [level, item.venue].filter(Boolean).join(' · ')); place.className = 'sa-result-meta';
+        place.title = [item.venue, item.room, item.address].filter(Boolean).join(' · '); article.append(place);
+        const footer = element('div'); footer.className = 'sa-result-footer';
+        const status = element('span', item.status_label);
+        if (item.ongoing) {
+            const badge = element('span', strings.ongoing); badge.className = 'sa-course-ongoing';
+            status.prepend(badge, ' · ');
+        }
         if (item.started && item.ongoing === undefined) status.append(' · ', strings.started);
         if (item.opens_at) status.append(' · ', strings.opens, ' ', date(item.opens_at, session?.timezone || 'Europe/Oslo', true));
-        article.append(status);
-        for (const action of item.actions) {
+        footer.append(status);
+        for (const action of item.actions.filter(action => action !== detail)) {
             const anchor = link(action.label, action.url);
-            if (action.kind === 'registration') {
-                anchor.setAttribute('aria-label', `${action.label} · ${item.title}`);
-                if (action.letsreg) anchor.dataset.rnlLetsreg = item.id;
-            }
-            article.append(anchor);
+            anchor.setAttribute('aria-label', `${action.label} · ${item.title}`);
+            if (action.kind === 'registration' && action.letsreg) anchor.dataset.rnlLetsreg = item.id;
+            footer.append(anchor);
         }
-        return article;
+        article.append(footer); return article;
     }
 
     function showCourses(limit) {
@@ -152,7 +163,7 @@ function enhance(panel) {
             shown = 0;
         }
         more.hidden = true;
-        courseStatus.textContent = strings.loading;
+        const done = beginLoading(courseStatus, strings.loading, current.signal, cards, page > 1 ? more : undefined);
         try {
             const params = new URLSearchParams(submittedFilters);
             params.set('page', page);
@@ -168,7 +179,7 @@ function enhance(panel) {
             if (current.signal.aborted) return;
             courseStatus.textContent = strings.courseError;
             if (coursePage) more.hidden = shown >= coursePage.total;
-        }
+        } finally { done(); }
     }
 
     async function loadMembership() {
@@ -176,7 +187,7 @@ function enhance(panel) {
         const current = new AbortController();
         request = current;
         products.replaceChildren();
-        memberStatus.textContent = strings.loading;
+        const done = beginLoading(memberStatus, strings.loading, current.signal, products);
         try {
             const result = await read(panel.dataset.navigation, [], current.signal);
             if (current.signal.aborted || !dialog.open) return;
@@ -199,7 +210,7 @@ function enhance(panel) {
             emit('answer_shown', { view: 'membership' });
         } catch {
             if (!current.signal.aborted) memberStatus.textContent = strings.memberError;
-        }
+        } finally { done(); }
     }
 
     function show(next, focus = true, options = {}) {

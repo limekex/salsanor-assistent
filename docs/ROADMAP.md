@@ -1,6 +1,6 @@
 # Roadmap for SalsaNor-assistenten
 
-**Oppdatert 4. desember 2026.** Utgangspunkt: publisert plugin 0.8.6 og Rive v1.18. Dette er en utviklingsplan; funksjonene nedenfor er ikke implementert eller aktivert gjennom planleggingen.
+**Oppdatert 4. desember 2026.** Utgangspunkt: plugin 0.8.7 og Rive v1.18. Dette er en utviklingsplan; funksjonene nedenfor er ikke implementert eller aktivert gjennom planleggingen.
 
 Målet er en SalsaNor-vert som hjelper besøkende fra nysgjerrighet til kursvalg og den første dansekvelden, og deretter gir dem flere måter å oppleve musikken og miljøet på.
 
@@ -10,7 +10,7 @@ Samlet fremdrift følges i [roadmap-issue #14](https://github.com/limekex/salsan
 
 Den opprinnelige A–C-planen dekker navigasjon, RegiNor-kurs, FAQ/kalender og Beat. Koden er levert, og senere arbeid har lagt til ti assistenter, sesongprops, et adaptivt orkester, tre språk, størrelsesvalg og søkestatistikk. Se [README](../README.md) og [releasegjennomgangen for 0.8.6](releases/0.8.6.md).
 
-Faktisk produksjonsgodkjenning av hele kombinasjonen Avada, WPML, TEC Pro, RegiNor, mobilnettlesere og cache er ikke dokumentert som fullført. [#2](https://github.com/limekex/salsanor-assistent/issues/2) samler de gjenstående stagingkontrollene. Disse kan gå parallelt med ny utvikling og skal være avklart før bred aktivering av de nye funksjonene.
+Brukeren har godkjent stagingkontrollene i [#2](https://github.com/limekex/salsanor-assistent/issues/2). [Rapporten fra 4. desember 2026](releases/0.8.7.md) skiller brukerens manuelle godkjenning fra lokale tester av de siste UI-justeringene og oppgir dokumentasjonsbegrensningene. Nye funksjoner må fortsatt oppfylle egne akseptansekriterier før bred aktivering.
 
 ## Milepæler
 
@@ -76,7 +76,7 @@ Første pilot foreslås med minst **45 sekunder på synlig side** og **maksimalt
 | [#12 Figurpersonlighet og gjesteopptredener](https://github.com/limekex/salsanor-assistent/issues/12) | P3 | Senere | #4, #9 |
 | [#13 QR-vert og undervisningsvisning](https://github.com/limekex/salsanor-assistent/issues/13) | P3 | Senere | #3, #4, #8, #9 |
 
-Start med **#3 → #4 → grunnmålingen i #5 → #6**, mens #2 gjennomføres på staging. Dette gir en nyttig første pilot før kursveileder, nye animasjoner eller språkmodell er nødvendig.
+Start med **#3 → #4 → grunnmålingen i #5 → #6**, med brukerens staginggodkjenning i #2 som dokumentert utgangspunkt. Dette gir en nyttig første pilot før kursveileder, nye animasjoner eller språkmodell er nødvendig.
 
 ## Felles ferdigkrav
 

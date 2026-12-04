@@ -50,7 +50,7 @@ const out = 'verification/phase-b';
         assert.ok(!content.includes('Avlyst dans') && !content.includes('Skjult dans'));
         assert.ok(content.includes('America/New_York'));
         const allDay = panel.locator('[data-events-results] article').filter({ has: page.getByRole('heading', { name: 'Heldagsfestival' }) });
-        assert.match(await allDay.innerText(), /5\. desember 2026 – 7\. desember 2026 · Hele dagen/);
+        assert.match(await allDay.innerText(), /5\. des\. 2026 – 7\. des\. 2026 · Hele dagen/);
         assert.ok(!/00:00|23:59/.test(await allDay.innerText()));
         await page.screenshot({ path: `${out}/calendar-mobile.png` });
         checks.push('Oslo weekend, custom inclusive UI dates, all-day label, foreign timezone and cancellation');

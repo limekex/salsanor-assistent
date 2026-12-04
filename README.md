@@ -4,6 +4,10 @@ WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor
 
 Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Først kommer sidebevisst hjelp og valgfrie invitasjoner, deretter kursveiledning, rytmeøvelser og kildebasert AI. Dette er planlagte funksjoner.
 
+## Nytt i 0.8.7
+
+Kompakte kurs- og arrangementstreff, hamburgerikon ved Lukk og søkeknapper inne i søke-/filterfeltene. Kurssorteringens forklaring ligger i en tastaturbetjent popover. Venteindikatoren erstatter søkeikonet inne i feltet, uten ny rad; «Vis flere» får indikator i knappen. De ryddes ved feil/avbrudd. Rive v1.18 er beholdt. Se [release og brukerens rapporterte staginggodkjenning](docs/releases/0.8.7.md).
+
 ## Nytt i 0.8.6
 
 Rettet en fullskjermfeil ved rask avbrytelse: knappen låses ikke lenger, og et forsinket nettlesersvar kan ikke åpne fullskjerm igjen etter Escape. Orkesterdialogene har unike ID-er slik at skjermleseren får riktig navn også ved flere visninger på samme side. Rive v1.18 med de tydelige runde ansiktsuttrykkene er beholdt.
@@ -40,7 +44,7 @@ Easter-egget har en adaptiv konsertscene med alle ti assistenter. Klikk på figu
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp utgivelsens `salsanor-assistent-v0.8.6.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp utgivelsens `salsanor-assistent-v0.8.7.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
 
 RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 
@@ -125,7 +129,7 @@ Assistenten følger aktivt besøksspråk på bokmål, engelsk og spansk, inklude
 
 ## Rive-assistentene
 
-Versjon 0.8.6 bruker Rive-eksport v1.18 i den lokale `assets/rive/SalsaNor-Assistants.riv`, med ti figurartboards og to sceneartboards. Valget under **Innstillinger → SalsaNor-assistent → Assistent** styrer hvilken som lastes. Runtime 2.55.1 og WASM følger pluginen; figuren trenger ingen ekstern CDN.
+Versjon 0.8.7 bruker Rive-eksport v1.18 i den lokale `assets/rive/SalsaNor-Assistants.riv`, med ti figurartboards og to sceneartboards. Valget under **Innstillinger → SalsaNor-assistent → Assistent** styrer hvilken som lastes. Runtime 2.55.1 og WASM følger pluginen; figuren trenger ingen ekstern CDN.
 
 Alle ti figurer har ti sesongvalg med de manuelt justerte plasseringene fra Rive. PNG-grunnbilder og komplette WebP-sesongbilder følger de samme plasseringene.
 
@@ -180,11 +184,11 @@ Panelet sender `CustomEvent` på `#salsanor-assistent`:
 
 ## Verifisering
 
-Releasen kan bygges direkte fra dette repoet med `npm ci` og `npm run build:release`. ZIP og SHA-256-fil legges i `dist/`. `npm run test:release-regressions` prøver fullskjermavbrytelse og dialognavn i en egen lokal testserver; `npm run test:release-build` kontrollerer pakkeutelatelser, versjonssperrer og reproduksjon i en midlertidig kopi. Se [gjennomgangen for 0.8.6](docs/releases/0.8.6.md) for testomfang og begrensninger. Rive v1.18 kan redigeres videre fra `design/rive/SalsaNor-Orchestra-v1.18.rev`.
+Releasen kan bygges direkte fra dette repoet med `npm ci` og `npm run build:release`. ZIP og SHA-256-fil legges i `dist/`. `npm run test:release-regressions` prøver fullskjermavbrytelse og dialognavn i en egen lokal testserver; `npm run test:release-build` kontrollerer pakkeutelatelser, versjonssperrer og reproduksjon i en midlertidig kopi. Se [gjennomgangen for 0.8.7](docs/releases/0.8.7.md) for testomfang, manuell godkjenning og begrensninger. Rive v1.18 kan redigeres videre fra `design/rive/SalsaNor-Orchestra-v1.18.rev`.
 
 Fra repoets rot: `npm ci`, `npm run build:rive`, `npm run test:seasons` og `npm run test:rive`. Nettlesertesten starter sin egen lokale HTTP-server. Orkestertesten kjøres med `node tools/verify-orchestra.cjs` fra repoets rot, med forhåndsvisningsserveren på port 9417. Den dekker alle ti sesonger, 44 anslag, demping, alle åpnemåter, normal hjelp, fokus, lukking, mobil og redusert bevegelse. Kontaktgeometrien kontrolleres separat med `python3 tools/verify-audio-contact.py` via Rive MCP. Den bruker Chrome på macOS; sett `CHROMIUM` til en annen installert Chromium-binær ved behov. Testene krever ikke WordPress og endrer ingen nettside.
 
-Rive-filen, data binding, musefølge, sesongbytter, figurvalg, redusert bevegelse, opprydding og lastefeil er prøvd i lokal Chrome. PHP-syntaks og dato-/overlappsregler er kontrollert. `node tools/verify-responsive.cjs` kontrollerer den faktiske åpneren ved sju vindusstørrelser fra 320 til 3840 CSS-piksler, pikseltetthet 1 og 2, alle hjørner, store kantavstander og notens tastatur-/berøringsbruk. Versjon 0.5.0 er prøvd i en isolert lokal WordPress-installasjon og er ikke installert på produksjon. Leveranse B har automatiserte PHP- og nettlesertester; faktisk Avada, WPML, TEC Pro og RegiNor må fortsatt kontrolleres på staging. De eksisterende WordPress-testene nedenfor beholdes for denne kontrollen.
+Rive-filen, data binding, musefølge, sesongbytter, figurvalg, redusert bevegelse, opprydding og lastefeil er prøvd i lokal Chrome. PHP-syntaks og dato-/overlappsregler er kontrollert. `node tools/verify-responsive.cjs` kontrollerer den faktiske åpneren ved sju vindusstørrelser fra 320 til 3840 CSS-piksler, pikseltetthet 1 og 2, alle hjørner, store kantavstander og notens tastatur-/berøringsbruk. Versjon 0.5.0 er prøvd i en isolert lokal WordPress-installasjon og er ikke installert på produksjon. Leveranse B har automatiserte PHP- og nettlesertester. Brukerens manuelle godkjenning av integrasjonene er dokumentert 4. desember 2026 i [stagingrapporten](docs/releases/0.8.7.md#manuell-godkjenning-rapportert-av-bruker). De eksisterende WordPress-testene nedenfor beholdes for denne kontrollen.
 
 
 Kjør i en ny, lokal WordPress-installasjon med RegiNor Lite og aktivert assistent. `wp eval-file tests/seed.php` oppretter syntetiske kurs og skriver ut ID-en for en side med to forekomster av kortkoden. Sett testmiljøets språk til norsk. For gjentakbare grenser kan en midlertidig MU-plugin bruke følgende filtre i det lokale testmiljøet. Fjern den etter testen.

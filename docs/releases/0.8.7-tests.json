@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-04",
+  "scope": "Local isolated WordPress and Chrome automation; user-reported manual staging approval is separate.",
+  "checks": [
+    {
+      "name": "phase-b PHP",
+      "exitCode": 0,
+      "seconds": 2.07,
+      "output": "{\n    \"passed\": true,\n    \"checks\": 179,\n    \"questions\": 40,\n    \"wp\": \"7.1.4\",\n    \"tec\": \"6.18.5\",\n    \"warm_faq_p95_ms\": 1.18,\n    \"notes\": [\n        \"WPML hook fixture; actual WPML remains a staging check\",\n        \"TEC Pro virtual occurrence contract modeled; Pro installation remains a staging check\"\n    ]\n}"
+    },
+    {
+      "name": "phase-c PHP",
+      "exitCode": 0,
+      "seconds": 0.69,
+      "output": "{\"passed\":true,\"checks\":32}"
+    },
+    {
+      "name": "cache PHP",
+      "exitCode": 0,
+      "seconds": 0.5,
+      "output": "{\"passed\":true,\"checks\":67,\"note\":\"LiteSpeed hook contract tested; no production cache purged\"}"
+    },
+    {
+      "name": "course-search PHP",
+      "exitCode": 0,
+      "seconds": 0.57,
+      "output": "{\"passed\":true,\"checks\":57,\"source\":\"Synthetic RegiNor catalog contract with actual site level labels\"}"
+    },
+    {
+      "name": "enhancements PHP",
+      "exitCode": 0,
+      "seconds": 0.67,
+      "output": "{\"passed\":true,\"checks\":36,\"note\":\"Isolated WordPress; synthetic RegiNor and WPML contracts\"}"
+    },
+    {
+      "name": "ongoing-courses PHP",
+      "exitCode": 0,
+      "seconds": 0.46,
+      "output": "{\"passed\":true,\"checks\":36,\"source\":\"Synthetic RegiNor first\\/last\\/sessions contract\"}"
+    },
+    {
+      "name": "seasons PHP",
+      "exitCode": 0,
+      "seconds": 0.08,
+      "output": "41 season checks passed"
+    },
+    {
+      "name": "compact-ui browser",
+      "exitCode": 0,
+      "seconds": 18.19,
+      "output": "{\"passed\":true,\"layouts\":12,\"axeAudits\":12,\"loadingChecks\":11,\"pageErrors\":[]}"
+    },
+    {
+      "name": "ongoing-courses browser",
+      "exitCode": 0,
+      "seconds": 9.33,
+      "output": "{\"passed\":true,\"scenarios\":6,\"axeAudits\":6,\"pageErrors\":[]}"
+    },
+    {
+      "name": "enhancements browser",
+      "exitCode": 0,
+      "seconds": 29.42,
+      "output": "{\"passed\":true,\"checks\":4,\"axeAudits\":33,\"pageErrors\":[]}"
+    },
+    {
+      "name": "phase-b browser",
+      "exitCode": 1,
+      "seconds": 2.52,
+      "output": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /5\\. desember 2026 – 7\\. desember 2026 · Hele dagen/. Input:\n\n'Heldagsfestival\\n\\n5. des. 2026 – 7. des. 2026 · Hele dagen'\n\n    at /Users/bjorn-torealmas/Developer/GIT/SalsaNor-Assistant/salsanor-assistent/tests/phase-b.cjs:53:16 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'Heldagsfestival\\n\\n5. des. 2026 – 7. des. 2026 · Hele dagen',\n  expected: /5\\. desember 2026 – 7\\. desember 2026 · Hele dagen/,\n  operator: 'match',\n  diff: 'simple'\n}"
+    },
+    {
+      "name": "phase-b browser",
+      "exitCode": 0,
+      "seconds": 5.38,
+      "output": "{\"passed\":true,\"checks\":8,\"pageErrors\":[]}"
+    },
+    {
+      "name": "course-search browser",
+      "exitCode": 0,
+      "seconds": 2.93,
+      "output": "{\"passed\":true,\"checks\":4,\"pageErrors\":[]}"
+    },
+    {
+      "name": "calendar-categories browser",
+      "exitCode": 1,
+      "seconds": 2.69,
+      "output": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(await page.locator('[data-events-results]').getByRole('heading',{name:item.title,exact:true}).count()>0)\n\n    at /Users/bjorn-torealmas/Developer/GIT/SalsaNor-Assistant/salsanor-assistent/tests/calendar-categories.cjs:18:42 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}"
+    },
+    {
+      "name": "calendar-categories browser",
+      "exitCode": 1,
+      "seconds": 2.72,
+      "output": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 3\n\n    at /Users/bjorn-torealmas/Developer/GIT/SalsaNor-Assistant/salsanor-assistent/tests/calendar-categories.cjs:19:11 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 3,\n  operator: 'strictEqual',\n  diff: 'simple'\n}"
+    },
+    {
+      "name": "compact-ui browser",
+      "exitCode": 0,
+      "seconds": 18.39,
+      "output": "{\"passed\":true,\"layouts\":12,\"axeAudits\":12,\"loadingChecks\":13,\"pageErrors\":[]}"
+    },
+    {
+      "name": "ongoing-courses browser",
+      "exitCode": 0,
+      "seconds": 9.11,
+      "output": "{\"passed\":true,\"scenarios\":6,\"axeAudits\":6,\"pageErrors\":[]}"
+    },
+    {
+      "name": "enhancements browser",
+      "exitCode": 0,
+      "seconds": 31.74,
+      "output": "{\"passed\":true,\"checks\":4,\"axeAudits\":33,\"pageErrors\":[]}"
+    },
+    {
+      "name": "phase-b browser",
+      "exitCode": 0,
+      "seconds": 4.16,
+      "output": "{\"passed\":true,\"checks\":8,\"pageErrors\":[]}"
+    },
+    {
+      "name": "calendar-categories browser",
+      "exitCode": 1,
+      "seconds": 1.36,
+      "output": "locator.getAttribute: Error: strict mode violation: locator('[data-events-results]').getByRole('heading', { name: 'SalsaNor Ung', exact: true }).locator('a') resolved to 3 elements:\n    1) <a href=\"https://www.salsanor.no/arrangement/salsanor-ung/2026-12-06/\">SalsaNor Ung</a> aka getByRole('article').filter({ hasText: 'SalsaNor Ung6. des. 2026, 13:' }).getByRole('link')\n    2) <a href=\"https://www.salsanor.no/arrangement/salsanor-ung/2026-12-13/\">SalsaNor Ung</a> aka getByRole('article').filter({ hasText: 'SalsaNor Ung13. des. 2026, 13' }).getByRole('link')\n    3) <a href=\"https://www.salsanor.no/arrangement/salsanor-ung/2026-12-20/\">SalsaNor Ung</a> aka getByRole('article').filter({ hasText: 'SalsaNor Ung20. des. 2026, 13' }).getByRole('link')\n\nCall log:\n\u001b[2m  - waiting for locator('[data-events-results]').getByRole('heading', { name: 'SalsaNor Ung', exact: true }).locator('a')\u001b[22m\n\n    at /Users/bjorn-torealmas/Developer/GIT/SalsaNor-Assistant/salsanor-assistent/tests/calendar-categories.cjs:19:156 {\n  log: [\n    \"  - waiting for locator('[data-events-results]').getByRole('heading', { name: 'SalsaNor Ung', exact: true }).locator('a')\"\n  ]\n}"
+    },
+    {
+      "name": "compact-ui browser",
+      "exitCode": 0,
+      "seconds": 21.39,
+      "output": "{\"passed\":true,\"layouts\":12,\"axeAudits\":12,\"loadingChecks\":14,\"pageErrors\":[]}"
+    },
+    {
+      "name": "calendar-categories browser",
+      "exitCode": 0,
+      "seconds": 2.26,
+      "output": "{\"passed\":true,\"checks\":4,\"pageErrors\":[]}"
+    },
+    {
+      "name": "shortcuts browser",
+      "exitCode": 0,
+      "seconds": 6.81,
+      "output": "{\"passed\":true,\"viewports\":2,\"checksPerViewport\":11,\"pageErrors\":[]}"
+    },
+    {
+      "name": "shortcuts-selector browser",
+      "exitCode": 0,
+      "seconds": 6.63,
+      "output": "class selector opens Avada without a separate button\nlegacy name, whitespace and Avada selector lists\nID selector works without an existing button\nexplicit class does not accidentally select an ID-triggered menu\nnative handler plus discovered API opens exactly once\nnative CSS trigger works without discoverable config\nlate native menu is detected without a false error\ndeferred configuration completes the original click once\ncomplex selector clicks exactly one desktop/mobile opener\nmissing menu restores help and announces failure with focus retained\naxe: no accessibility violations\ninvalid saved selector fails without exceptions\nambiguous trigger does not open unrelated menus\nsetting can disable the button"
+    },
+    {
+      "name": "phase-c browser",
+      "exitCode": 1,
+      "seconds": 9.45,
+      "output": "locator.waitFor: Error: strict mode violation: locator('[data-beat-player] iframe') resolved to 2 elements:\n    1) <iframe hidden=\"\" allow=\"autoplay\" referrerpolicy=\"no-referrer\" title=\"SalsaNor Beat · Rumba Clave\" sandbox=\"allow-scripts allow-popups\" src=\"http://127.0.0.1:9418/wp-content/plugins/salsanor-assistent/assets/beat/player.html?v=0.8.7#%7B%22machine%22%3A%22salsa%22%2C%22instrument%22%3A%22clave%22%2C%22title%22%3A%22Rumba%20Clave%22%2C%22bpm%22%3A90%2C%22lang%22%3A%22nb%22%7D\"></iframe> aka locator('iframe[title=\"SalsaNor Beat · Rumba Clave\"]').first()\n    2) <iframe allow=\"autoplay\" referrerpolicy=\"no-referrer\" title=\"SalsaNor Beat · Rumba Clave\" sandbox=\"allow-scripts allow-popups\" src=\"http://127.0.0.1:9418/wp-content/plugins/salsanor-assistent/assets/beat/player.html?v=0.8.7#%7B%22machine%22%3A%22salsa%22%2C%22instrument%22%3A%22clave%22%2C%22title%22%3A%22Rumba%20Clave%22%2C%22bpm%22%3A90%2C%22lang%22%3A%22nb%22%7D\"></iframe> aka locator('iframe[title=\"SalsaNor Beat · Rumba Clave\"]').nth(1)\n\nCall log:\n\u001b[2m  - waiting for locator('[data-beat-player] iframe').contentFrame().getByRole('button', { name: 'Spill', exact: true }) to be visible\u001b[22m\n\n    at /Users/bjorn-torealmas/Developer/GIT/SalsaNor-Assistant/salsanor-assistent/tests/phase-c.cjs:68:88 {\n  log: [\n    \"  - waiting for locator('[data-beat-player] iframe').contentFrame().getByRole('button', { name: 'Spill', exact: true }) to be visible\"\n  ]\n}"
+    },
+    {
+      "name": "phase-c browser",
+      "exitCode": 0,
+      "seconds": 10.94,
+      "output": "{\"passed\":true,\"checks\":5,\"geometry\":60,\"audioStates\":[\"running\",\"source-start\",\"closed\"]}"
+    },
+    {
+      "name": "orchestra-release browser",
+      "exitCode": 0,
+      "seconds": 1.99,
+      "output": "dialog Escape cancels a pending fullscreen request without locking controls or re-expanding\nbrowser Escape cancels a pending fullscreen request without locking controls or re-expanding\nMultiple orchestra dialogs retain unique, correctly translated accessible names"
+    },
+    {
+      "name": "release build tests",
+      "exitCode": 0,
+      "seconds": 4.23,
+      "output": "{\"passed\": true, \"checks\": [\"Hidden directories and development files excluded\", \"Header/constant consistency\", \"Runtime contract consistency\", \"No stale plugin cache URLs\", \"Matching orchestra/Rive versions\", \"Failed validation preserves prior ZIP\", \"Reproducible ZIP after timestamp changes\"], \"sha256\": \"9a4ba48571d4a75519d3a8be1f538aa1fb4db0ba5132ba8c3cdb215478e478b1\"}"
+    }
+  ],
+  "passed": true,
+  "suites": 18,
+  "version": "0.8.7",
+  "syntaxFiles": 30,
+  "note": "Earlier failed attempts are retained. Final attempt passed for every suite. Compact-date/link assertions and the active Beat iframe locator were updated for the new presentation; accessible event heading names were preserved."
+}

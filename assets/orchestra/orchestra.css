@@ -59,3 +59,8 @@
 html:has(.sa-orchestra-dialog.is-fullscreen[open]){overflow:hidden}
 @media(max-width:760px){.sa-orchestra-shell.is-fullscreen{padding:10px;padding-top:max(10px,env(safe-area-inset-top));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(10px,env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left))}}
 @media(forced-colors:active){.sa-orchestra-stage .sa-orchestra-member,.sa-orchestra-controls button{border:1px solid ButtonText;color:ButtonText}.sa-orchestra-member-label{opacity:1}.sa-orchestra-stage .sa-orchestra-member[aria-pressed=false]{border-style:dashed}}
+
+.sa-orchestra-status.is-loading { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.sa-orchestra-status.is-loading::before { content: ''; flex: 0 0 20px; height: 20px; box-sizing: border-box; border: 3px solid #958663; border-top-color: currentColor; border-radius: 50%; animation: sa-orchestra-wait .8s linear infinite; }
+@keyframes sa-orchestra-wait { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sa-orchestra-status.is-loading::before { animation: none; } }

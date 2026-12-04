@@ -1,5 +1,5 @@
-import { seasons } from '../season-catalog.js?v=0.8.6';
-import { createScene } from './scene.js?v=0.8.6';
+import { seasons } from '../season-catalog.js?v=0.8.7';
+import { createScene } from './scene.js?v=0.8.7';
 
 const words = {
     nb: { play: 'Spill sammen', stop: 'Stopp', volume: 'Lydnivå', pause: 'Pause bevegelser', resume: 'Fortsett bevegelser', loading: 'Gjør orkesteret klart …', ready: 'Velg instrumenter på scenen, og trykk Spill sammen.', playing: 'Orkesteret spiller.', stopped: 'Orkesteret har tatt en pause.', muted: 'Alle instrumentene er dempet.', error: 'Orkesteret kunne ikke startes. Lukk og prøv igjen.', still: 'Figurene vises som stillbilder.', scene: 'Instrumenter i orkesteret', on: 'med', off: 'dempet' },
@@ -47,11 +47,11 @@ export function createPlayer(host, { language = 'nb', season = '', assetUrl = ne
     const infoTitle = el('h3', '', help.title); infoTitle.id = 'sa-orchestra-info-title-' + id; infoTitle.tabIndex = -1;
     const infoClose = el('button', 'sa-orchestra-info-close', '×'); infoClose.type = 'button'; infoClose.setAttribute('aria-label', help.close);
     info.append(infoTitle, el('p', '', help.mix), el('p', '', help.controls), infoClose);
-    const status = el('p', 'sa-orchestra-status', t.loading); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    const status = el('p', 'sa-orchestra-status is-visible is-loading', t.loading); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
     stage.append(artwork, info, controls, status);
     const viewport = el('div', 'sa-orchestra-viewport'); viewport.append(stage);
     host.replaceChildren(viewport);
-    function announce(message, visible = false) { status.classList.toggle('is-visible', visible); status.textContent = message; }
+    function announce(message, visible = false) { status.classList.toggle('is-loading', message === t.loading); status.classList.toggle('is-visible', visible || message === t.loading); status.textContent = message; }
     function showInfo(show, focus = false) {
         info.hidden = !show; infoButton.setAttribute('aria-expanded', String(show));
         if (show) infoTitle.focus({ preventScroll: true });
@@ -117,7 +117,7 @@ export function createPlayer(host, { language = 'nb', season = '', assetUrl = ne
         currentSeason = Object.hasOwn(seasons, next) ? next : '';
         scene?.setSeason(currentSeason);
         for (const rig of rigs.values()) {
-            rig.still.src = new URL(currentSeason ? `../figures/seasonal/${rig.member.artboard}-${currentSeason}.webp?v=0.8.6` : `../figures/SalsaNor-${rig.member.artboard}-A-pose.png?v=0.8.6`, import.meta.url);
+            rig.still.src = new URL(currentSeason ? `../figures/seasonal/${rig.member.artboard}-${currentSeason}.webp?v=0.8.7` : `../figures/SalsaNor-${rig.member.artboard}-A-pose.png?v=0.8.7`, import.meta.url);
         }
         lastDraw = 0;
     }
