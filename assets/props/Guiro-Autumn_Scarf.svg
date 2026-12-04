@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="560" height="940" viewBox="0 0 560 940">
+  <defs><linearGradient id="Lens" x1="26%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0" stop-color="#38283C" />
+      <stop offset="0.55" stop-color="#51384B" />
+      <stop offset="1" stop-color="#9B5261" />
+    </linearGradient>
+    <linearGradient id="Hat" x1="0%" y1="13%" x2="82%" y2="91%">
+      <stop offset="0" stop-color="#FA6B54" />
+      <stop offset="0.55" stop-color="#E74E45" />
+      <stop offset="1" stop-color="#BF3943" />
+    </linearGradient>
+  </defs><g id="Canvas_Scale" transform="matrix(0.5 0 0 0.5 0 140)" opacity="1"><g id="Guiro" transform="matrix(1 0 0 1 548 1102)" opacity="1">
+    <g id="Upper_Body" transform="matrix(1 0 0 1 0 -162)" opacity="1">
+      <g id="Seasonal_Props" transform="matrix(1 0 0 1 0 0)" opacity="1"><g id="Autumn_Scarf" opacity="1" transform="matrix(0.7193875909 0 0 1.845739365 0 275)"><g id="Autumn_Scarf_Art" inkscape:label="Autumn Scarf Art" transform="matrix(1.65 0 0 1.65 0 -365)" opacity="1">
+          <path d="M-108 -11Q-56.16 2 0 4Q64.8 8 108 -8L107 8Q50.76 26 -3 19Q-70.2 17 -110 4L-108 -11Z" fill="#C6583D" stroke="#793D30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-103 -5Q-3 21 102 0" fill="none" stroke="#F3A74A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-100 -1Q-109 10 -114 28Q-117 40 -128 47L-140 43Q-128 31 -128 17Q-125 -4 -108 -9L-100 -1Z" fill="#D86A3F" stroke="#763C31" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-104 3Q-104 17 -91 31Q-87 38 -86 47L-100 48Q-103 35 -112 28Q-122 12 -118 1L-104 3Z" fill="#F0A344" stroke="#763C31" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-99 48 -98 52" fill="none" stroke="#8E4931" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-95 48 -94 52" fill="none" stroke="#8E4931" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-91 48 -90 52" fill="none" stroke="#8E4931" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-118 0C-118 4.97 -113.08 9 -107 9C-100.92 9 -96 4.97 -96 0C-96 -4.97 -100.92 -9 -107 -9C-113.08 -9 -118 -4.97 -118 -0Z" fill="#E18549" stroke="#844936" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g></g></g>
+  </g>
+</g></svg>

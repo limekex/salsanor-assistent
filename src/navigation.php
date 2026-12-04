@@ -23,10 +23,19 @@ function defaults(): array
         'enabled' => true,
         'audience' => 'everyone',
         'figure' => 'Guiro',
+        'seasons' => [],
         'corner' => 'bottom-right',
         'offset_x' => 16,
         'offset_y' => 16,
+        'size_desktop' => 100,
+        'size_mobile' => 100,
+        'label_gap' => 0,
+        'shortcuts_enabled' => true,
+        'shortcuts_selector' => '.AppMenu',
+        'shortcuts_replace' => true,
+        'search_statistics' => false,
         'pages' => [],
+        'faq_aliases' => [],
         'memberships' => [
             ['type' => 'regular', 'year' => 2027, 'rule_nb' => '', 'rule_en' => '',
                 'from' => '2026-12-01', 'until' => '2028-01-01', 'confirmed' => '2026-12-01',
@@ -45,6 +54,17 @@ function options(): array
     return wp_parse_args(get_option(OPTION, []), defaults());
 }
 
+/** Put simple class triggers in the initial HTML so Avada can bind them at load. */
+function shortcuts_button_classes(string $selector): string
+{
+    $selector = trim($selector);
+    if (preg_match('/^[A-Za-z_][A-Za-z0-9_-]*$/D', $selector)) return $selector;
+    if (preg_match('/^(?:\.[A-Za-z_][A-Za-z0-9_-]*)+$/D', $selector)) {
+        return str_replace('.', ' ', substr($selector, 1));
+    }
+    return '';
+}
+
 function https_url(string $url): string
 {
     $parts = wp_parse_url($url);
@@ -55,17 +75,20 @@ function https_url(string $url): string
 
 function landing(string $key, string $lang): array
 {
+    if ($key === 'rhythm') return ['url' => 'https://beat.salsanor.no/', 'norwegian' => false];
     $base = 'https://www.salsanor.no';
     $about = '/en/about-salsanor-building-the-joy-of-dance-in-norway-since-1999/';
     $paths = [
         'courses' => ['nb' => '/kurs/', 'en' => '/en/course/'],
         'membership' => ['nb' => '/om-oss/medlemskap-hos-salsanor/', 'en' => $about . 'become-a-member-of-salsanor-benefits-discounts-and-a-dance-network/'],
         'contact' => ['nb' => '/om-oss/kontakt-oss/', 'en' => $about . 'contact-us/'],
+        'faq' => ['nb' => '/om-oss/faq/', 'en' => '/om-oss/faq/'],
+        'events' => ['nb' => '/kalender/', 'en' => '/kalender/'],
     ];
     $pages = options()['pages'][$key] ?? [];
     $target = site_language($lang);
     $id = (int) ($pages[$lang] ?? 0);
-    $otherLang = $lang === 'en' ? 'nb' : 'en';
+    $otherLang = $lang === 'nb' ? 'en' : 'nb';
     $otherId = (int) ($pages[$otherLang] ?? 0);
     $permalink = static function (int $pageId, string $code): string {
         if (!$pageId || get_post_type($pageId) !== 'page' || get_post_status($pageId) !== 'publish' || get_post_field('post_password', $pageId) !== '') {
@@ -79,16 +102,18 @@ function landing(string $key, string $lang): array
     if ($url = $permalink($id, $target)) {
         return ['url' => $url, 'norwegian' => false];
     }
-    if ($otherId && has_filter('wpml_object_id')) {
-        $translation = (int) apply_filters('wpml_object_id', $otherId, 'page', false, $target);
-        if ($translation !== $otherId && ($url = $permalink($translation, $target))) {
+    foreach (array_diff(array_keys(LANGUAGES), [$lang]) as $sourceLang) {
+        $sourceId = (int) ($pages[$sourceLang] ?? 0);
+        if (!$sourceId || !has_filter('wpml_object_id')) continue;
+        $translation = (int) apply_filters('wpml_object_id', $sourceId, 'page', false, $target);
+        if ($translation !== $sourceId && ($url = $permalink($translation, $target))) {
             return ['url' => $url, 'norwegian' => false];
         }
     }
-    if ($lang === 'en' && ($url = $permalink($otherId, site_language('nb')))) {
+    if ($lang !== 'nb' && ($url = $permalink($otherId, site_language('nb')))) {
         return ['url' => $url, 'norwegian' => true];
     }
-    return ['url' => $base . $paths[$key][$lang], 'norwegian' => false];
+    return ['url' => $base . ($paths[$key][$lang] ?? $paths[$key]['nb']), 'norwegian' => $lang === 'es' || ($lang === 'en' && in_array($key, ['faq', 'events'], true))];
 }
 
 function navigation(string $lang, ?\DateTimeImmutable $now = null): array
@@ -117,9 +142,9 @@ function navigation(string $lang, ?\DateTimeImmutable $now = null): array
             continue;
         }
         $ung = $product['type'] === 'ung';
-        $rule = $product['rule_' . $lang];
+        $rule = $product['rule_' . $lang] ?? '';
         $norwegian = false;
-        if ($lang === 'en' && $rule === '' && $product['rule_nb'] !== '') {
+        if ($lang !== 'nb' && $rule === '' && $product['rule_nb'] !== '') {
             $rule = (string) apply_filters('wpml_translate_single_string', $product['rule_nb'], STRING_CONTEXT, rule_name($product), site_language($lang));
             $norwegian = $rule === $product['rule_nb'];
         }
@@ -143,6 +168,10 @@ function navigation(string $lang, ?\DateTimeImmutable $now = null): array
         $contacts[] = ['id' => $key, 'label' => $roles[$key], 'email' => $email, 'url' => 'mailto:' . $email];
     }
 
+    $secondary = [];
+    foreach (['faq' => 'Questions and answers', 'events' => 'Find an event', 'rhythm' => 'Try a rhythm'] as $key => $title) {
+        $secondary[$key] = ['label' => label($lang, $title)] + landing($key, $lang);
+    }
     return ['lang' => $lang, 'now' => $clock->getTimestamp(), 'expires_at' => $expires,
-        'items' => ['primary' => $primary, 'memberships' => $memberships, 'contacts' => $contacts]];
+        'items' => ['primary' => $primary, 'secondary' => $secondary, 'memberships' => $memberships, 'contacts' => $contacts]];
 }

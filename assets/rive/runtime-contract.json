@@ -1,0 +1,315 @@
+{
+  "asset": "SalsaNor-Assistants.riv",
+  "assetVersion": "1.18",
+  "runtime": "@rive-app/webgl2@2.55.1",
+  "artboards": [
+    "Guiro",
+    "Sving",
+    "Conga",
+    "Campana",
+    "Piano",
+    "Kontrabass",
+    "Timbales",
+    "Bongos",
+    "Maracas",
+    "Mikrofon"
+  ],
+  "stateMachine": "Assistant",
+  "viewModel": "SalsaNorAssistant",
+  "autoBind": true,
+  "properties": {
+    "lookX": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        -4,
+        4
+      ]
+    },
+    "lookY": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        -2,
+        2
+      ]
+    },
+    "wave": {
+      "type": "trigger"
+    },
+    "spin": {
+      "type": "trigger"
+    },
+    "playing": {
+      "type": "boolean",
+      "default": false
+    },
+    "propSpring": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propSummer": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propAutumn": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propChristmas": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propHalloween": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propNewYear": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propEaster": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propWinter": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propCongress": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "propNationalDay": {
+      "type": "number",
+      "default": 0,
+      "range": [
+        0,
+        100
+      ]
+    },
+    "concertMode": {
+      "type": "boolean",
+      "default": false
+    },
+    "conducting": {
+      "type": "boolean",
+      "default": false,
+      "scope": "Mikrofon concert choreography; independent of muted counting voice"
+    }
+  },
+  "seasonPolicy": {
+    "timezone": "Europe/Oslo",
+    "startInclusive": true,
+    "endExclusive": true,
+    "yearExplicit": true,
+    "overlapAllowed": false,
+    "defaultsEnabled": false
+  },
+  "audio": {
+    "embeddedInRive": false,
+    "orchestra": "assets/orchestra/ensemble.json",
+    "bpm": 120,
+    "durationSeconds": 4,
+    "clock": "Web Audio output timestamp",
+    "autoplay": false
+  },
+  "bpmSynchronized": {
+    "orchestra": true,
+    "ordinaryAssistant": false
+  },
+  "playingTimeline": {
+    "name": "Play",
+    "fps": 60,
+    "durationFrames": 240,
+    "artboards": [
+      "Guiro",
+      "Sving",
+      "Conga",
+      "Campana",
+      "Piano",
+      "Kontrabass",
+      "Timbales",
+      "Bongos",
+      "Maracas",
+      "Mikrofon"
+    ]
+  },
+  "artboardSizes": {
+    "Guiro": [
+      560,
+      940
+    ],
+    "Sving": [
+      720,
+      760
+    ],
+    "Conga": [
+      720,
+      760
+    ],
+    "Campana": [
+      720,
+      760
+    ],
+    "Piano": [
+      720,
+      760
+    ],
+    "Kontrabass": [
+      720,
+      760
+    ],
+    "Timbales": [
+      720,
+      760
+    ],
+    "Bongos": [
+      720,
+      760
+    ],
+    "Maracas": [
+      720,
+      760
+    ],
+    "Mikrofon": [
+      720,
+      760
+    ]
+  },
+  "pluginVersion": "0.8.6",
+  "orchestraScene": {
+    "artboards": [
+      "Orchestra_Wide",
+      "Orchestra_Portrait"
+    ],
+    "layout": "assets/orchestra/stage/layout.json",
+    "breakpointCSSPixels": 760,
+    "renderer": "one canvas; native scenery and placement transforms, manually clocked source artboards",
+    "defaultMuted": [
+      "Mikrofon"
+    ],
+    "maxGain": 0.34,
+    "integrationNotes": "stage/faces-v1.18.md",
+    "animations": {
+      "Stage_Idle": {
+        "seconds": 48,
+        "kind": "lights, curtains and irregular footlights"
+      },
+      "Speaker_Rest": {
+        "seconds": 1
+      },
+      "Speaker_Rumble": {
+        "seconds": 4,
+        "clock": "same audible phase as musicians"
+      }
+    },
+    "sha256": "dfe2b8052ff62f44b8b1cd9bc2668d03fb36f5cf4b3de37678d148e0acc4e126",
+    "choreography": {
+      "active": "Concert_Groove",
+      "rest": "Concert_Rest",
+      "seconds": 4,
+      "fps": 60,
+      "blendSeconds": 0.22,
+      "clock": "same audible audio phase as Play",
+      "guard": "concertMode && playing; Mikrofon uses concertMode && conducting",
+      "reducedMotion": "freeze all choreography",
+      "standaloneDefault": "inactive"
+    },
+    "fullscreen": {
+      "container": "inner dialog shell",
+      "fallback": "fill browser viewport",
+      "layout": "wide when available width/artwork height >= 1.2; otherwise portrait",
+      "fit": "contain scene and controls; allow scrolling on exceptionally short viewports",
+      "preserves": [
+        "audio context",
+        "scheduled start",
+        "source artboards",
+        "instrument selection",
+        "volume",
+        "season",
+        "motion pause"
+      ]
+    },
+    "controls": {
+      "location": "HTML control strip inside the stage base, below the artwork",
+      "transport": "one start/stop button",
+      "motion": "pause visuals without stopping sound",
+      "volume": "labeled range with percentage value text",
+      "info": "localized disclosure with heading focus, close button and Escape",
+      "languages": [
+        "nb",
+        "en",
+        "es"
+      ],
+      "minimumTargetCSSPixels": 44
+    },
+    "transportOpacity": {
+      "type": "number",
+      "default": 100,
+      "pluginValue": 0,
+      "binding": "Transport_Button opacity on both native stage artboards",
+      "purpose": "hide native button backing when HTML transport is used"
+    },
+    "facialInteraction": {
+      "animation": "Concert_Concern",
+      "neutralSeconds": 0,
+      "concernSeconds": 1,
+      "fps": 60,
+      "sourceArtboards": 10,
+      "faces": 13,
+      "visibleGazeNodes": 26,
+      "gazeProperties": [
+        "lookX",
+        "lookY"
+      ],
+      "gazeRange": "ellipse x*x/16 + y*y/4 <= 1",
+      "proximityCSSPixels": 130,
+      "proximityOrigin": "edge of active HTML Stop button",
+      "enabledWhile": "gaze in idle and playing; concern only while playing with info closed",
+      "smoothingPerSecond": 10,
+      "touch": "no hover target",
+      "reducedMotion": "freeze visuals; no pointer-driven changes",
+      "microphoneMouth": "Rounded expression inherits the original mouth-parent amplitude and counting timing",
+      "roundEyes": 26,
+      "roundMouths": 13,
+      "drawing": "Crossfade original eye/mouth shapes into parametric round shapes in their existing animated parents; hidden in Design and neutral pose"
+    }
+  }
+}

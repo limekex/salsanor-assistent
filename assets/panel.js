@@ -1,4 +1,9 @@
-import { connectMascot } from './mascot.js';
+import { connectBeat } from './beat.js?v=0.8.6';
+import { connectBubble } from './bubble.js?v=0.8.6';
+import { connectShortcuts } from './shortcuts.js?v=0.8.6';
+import { connectKnowledge } from './knowledge.js?v=0.8.6';
+import { connectMascot } from './mascot.js?v=0.8.6';
+import { connectOrchestra } from './orchestra/modal.js?v=0.8.6';
 
 const root = document.querySelector('#salsanor-assistent');
 if (root) enhance(root);
@@ -9,7 +14,7 @@ function enhance(panel) {
     const strings = JSON.parse(panel.dataset.strings);
     const fallback = panel.querySelector('.sa-fallback');
     const figure = panel.querySelector('[data-figure]');
-    const portrait = panel.querySelector('.sa-portrait');
+
     const back = panel.querySelector('[data-back]');
     const filters = panel.querySelector('[data-filters]');
     const ask = panel.querySelector('[data-ask]');
@@ -47,7 +52,7 @@ function enhance(panel) {
         for (const [key, value] of params) {
             if (value) endpoint.searchParams.set(key, value);
         }
-        const options = { signal, cache: 'no-store', credentials: 'same-origin' };
+        const options = { method: 'POST', signal, cache: 'no-store', credentials: 'same-origin' };
         const phrase = endpoint.searchParams.get('q');
         if (phrase) {
             endpoint.searchParams.delete('q');
@@ -61,6 +66,8 @@ function enhance(panel) {
     }
 
     function cancel() {
+        knowledge.cancel();
+        beat.cancel();
         request?.abort();
         request = undefined;
         clearTimeout(expiryTimer);
@@ -99,6 +106,9 @@ function enhance(panel) {
     function card(item) {
         const article = element('article');
         article.append(element('h3', item.title));
+        if (item.ongoing) {
+            const badge = element('span', strings.ongoing); badge.className = 'sa-course-ongoing'; article.append(badge);
+        }
         if (item.level) article.append(element('p', item.level));
         const session = item.next_session;
         if (session) {
@@ -109,7 +119,7 @@ function enhance(panel) {
             article.append(row, element('p', [item.venue, item.room, item.address].filter(Boolean).join(' · ')));
         }
         const status = element('p', item.status_label);
-        if (item.started) status.append(' · ', strings.started);
+        if (item.started && item.ongoing === undefined) status.append(' · ', strings.started);
         if (item.opens_at) status.append(' · ', strings.opens, ' ', date(item.opens_at, session?.timezone || 'Europe/Oslo', true));
         article.append(status);
         for (const action of item.actions) {
@@ -192,7 +202,7 @@ function enhance(panel) {
         }
     }
 
-    function show(next, focus = true) {
+    function show(next, focus = true, options = {}) {
         cancel();
         view = next;
         panel.dataset.active = next;
@@ -203,7 +213,13 @@ function enhance(panel) {
         if (focus) (selected.querySelector('h2, a') || launcher).focus({ preventScroll: true });
         if (next === 'courses') void loadCourses(1, true);
         if (next === 'membership') void loadMembership();
-        if (next === 'contact') emit('answer_shown', { view: 'contact' });
+        if (next === 'contact') {
+            emit('answer_shown', { view: 'contact' });
+            if (options.recipient) panel.querySelector(`[data-recipient="${options.recipient}"] a`)?.focus();
+        }
+        knowledge.show(next, options);
+        void beat.show(next, options);
+        bubble.layout();
     }
 
     async function copy(button) {
@@ -241,13 +257,23 @@ function enhance(panel) {
     // Escape transformed or clipped theme containers when embedded by shortcode.
     document.body.append(panel);
     dialog.append(fallback.querySelector('.sa-panel'));
+    const bubble = connectBubble(panel, dialog, figure);
+    const beat = connectBeat(panel, { strings, emit, close });
+    connectShortcuts(panel, close, open);
+    const knowledge = connectKnowledge(panel, { strings, emit, courseCard: card, navigate(next, options = {}) {
+        if (next !== view) history.push(view);
+        if (next === 'courses' && options.query) filters.elements.q.value = options.query;
+        show(next, true, options);
+    } });
     connectMascot(panel);
+    const orchestra = connectOrchestra(panel);
+    panel.addEventListener('assistant_disabled', () => { close(); orchestra?.close(); });
     ask.hidden = false;
 
     function open() {
         if (dialog.open) return;
-        if (figure) portrait.append(figure);
         dialog.showModal();
+        bubble.open();
         opened = true;
         launcher.setAttribute('aria-expanded', 'true');
         show('home');
@@ -282,9 +308,7 @@ function enhance(panel) {
 
     function onBackdrop(event) {
         if (event.target !== dialog) return false;
-        const box = dialog.getBoundingClientRect();
-        return event.clientX < box.left || event.clientX > box.right
-            || event.clientY < box.top || event.clientY > box.bottom;
+        return true;
     }
     let startedOnBackdrop = false;
     dialog.addEventListener('pointerdown', (event) => { startedOnBackdrop = onBackdrop(event); });
@@ -295,7 +319,7 @@ function enhance(panel) {
 
     dialog.addEventListener('keydown', (event) => {
         if (event.key !== 'Tab') return;
-        const controls = [...dialog.querySelectorAll('a[href], button:enabled, input:enabled, select:enabled, summary')]
+        const controls = [...dialog.querySelectorAll('a[href], button:enabled, input:enabled, textarea:enabled, select:enabled, iframe, summary, [tabindex="0"]')]
             .filter((control) => control.checkVisibility ? control.checkVisibility() : control.getClientRects().length);
         const first = controls[0], last = controls.at(-1);
         if (event.shiftKey && document.activeElement === first) {
@@ -330,36 +354,11 @@ function enhance(panel) {
             else void loadCourses(coursePage.page + 1);
         }
     });
-    ask.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const phrase = ask.elements.question.value.trim();
-        const query = phrase.toLocaleLowerCase(panel.lang);
-        const trondheim = /trondheim/.test(query);
-        const contact = trondheim || /kontakt|contact|e-post|email/.test(query);
-        const member = /medlem|member|^ung$/.test(query);
-        const course = /kurs|course|salsa|intro|registr|meld/.test(query);
-        const status = ask.querySelector('[data-ask-status]');
-        if (!contact && !member && !course) {
-            status.textContent = strings.askHelp;
-            return;
-        }
-        status.textContent = '';
-        history.push('home');
-        if (contact) {
-            show('contact');
-            const id = trondheim ? 'trondheim' : /oslo|kurs|course/.test(query) ? 'oslo' : 'norway';
-            panel.querySelector(`[data-recipient="${id}"] a`).focus();
-        } else if (member) {
-            show('membership');
-        } else {
-            filters.elements.q.value = phrase;
-            show('courses');
-        }
-    });
     filters.addEventListener('submit', (event) => {
         event.preventDefault();
         void loadCourses(1, true);
     });
+    filters.elements.show_ongoing.addEventListener('change', () => void loadCourses(1, true));
     // Refresh a persistent panel when returning to a backgrounded page.
     document.addEventListener('visibilitychange', () => {
         if (document.hidden || !dialog.open) return;

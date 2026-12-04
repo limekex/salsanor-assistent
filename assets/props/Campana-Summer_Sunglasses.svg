@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="720" height="760" viewBox="0 0 720 760">
+  <defs>
+    <linearGradient id="Logo" x1="25%" y1="0%" x2="67%" y2="100%">
+      <stop offset="0" stop-color="#FFE15A" />
+      <stop offset="0.41" stop-color="#FFC742" />
+      <stop offset="0.68" stop-color="#FFAB56" />
+      <stop offset="1" stop-color="#F57777" />
+    </linearGradient>
+    <linearGradient id="Sun" x1="37%" y1="4%" x2="72%" y2="98%">
+      <stop offset="0" stop-color="#FFDF56" />
+      <stop offset="1" stop-color="#FFB645" />
+    </linearGradient>
+    <linearGradient id="Wood" x1="0%" y1="42%" x2="100%" y2="55%">
+      <stop offset="0" stop-color="#844320" />
+      <stop offset="0.19" stop-color="#AE6029" />
+      <stop offset="0.49" stop-color="#E99541" />
+      <stop offset="0.72" stop-color="#F1A648" />
+      <stop offset="1" stop-color="#B5652B" />
+    </linearGradient>
+    <linearGradient id="WoodLimb" x1="25%" y1="11%" x2="89%" y2="97%">
+      <stop offset="0" stop-color="#D88B40" />
+      <stop offset="0.55" stop-color="#C47732" />
+      <stop offset="1" stop-color="#925022" />
+    </linearGradient>
+    <linearGradient id="CoralLip" x1="0%" y1="45%" x2="100%" y2="55%">
+      <stop offset="0" stop-color="#FFB171" />
+      <stop offset="0.42" stop-color="#FF8C64" />
+      <stop offset="1" stop-color="#F47474" />
+    </linearGradient>
+    <linearGradient id="Skin" x1="20%" y1="4%" x2="79%" y2="97%">
+      <stop offset="0" stop-color="#FFF0BF" />
+      <stop offset="0.55" stop-color="#FFD486" />
+      <stop offset="1" stop-color="#F4BC68" />
+    </linearGradient>
+    <linearGradient id="Metal" x1="0%" y1="25%" x2="94%" y2="90%">
+      <stop offset="0" stop-color="#AD805C" />
+      <stop offset="0.4" stop-color="#AB7956" />
+      <stop offset="0.76" stop-color="#8A604A" />
+      <stop offset="1" stop-color="#895A41" />
+    </linearGradient>
+    <linearGradient id="Side" x1="100%" y1="2%" x2="13%" y2="89%">
+      <stop offset="0" stop-color="#79513F" />
+      <stop offset="1" stop-color="#5B3E35" />
+    </linearGradient>
+    <linearGradient id="Cavity" x1="30%" y1="0%" x2="52%" y2="100%">
+      <stop offset="0" stop-color="#382723" />
+      <stop offset="0.63" stop-color="#4C302B" />
+      <stop offset="1" stop-color="#7B442C" />
+    </linearGradient>
+    <linearGradient id="Pole" x1="10%" y1="0%" x2="92%" y2="39%">
+      <stop offset="0" stop-color="#FFE0A0" />
+      <stop offset="0.52" stop-color="#F4B960" />
+      <stop offset="1" stop-color="#D0883F" />
+    </linearGradient>
+    <linearGradient id="Lens" x1="26%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0" stop-color="#38283C" />
+      <stop offset="0.55" stop-color="#51384B" />
+      <stop offset="1" stop-color="#9B5261" />
+    </linearGradient>
+    <linearGradient id="Hat" x1="0%" y1="13%" x2="82%" y2="91%">
+      <stop offset="0" stop-color="#FA6B54" />
+      <stop offset="0.55" stop-color="#E74E45" />
+      <stop offset="1" stop-color="#BF3943" />
+    </linearGradient>
+  </defs>
+  <g id="Campana" inkscape:label="Campana" transform="matrix(1.26 0 0 1.26 42 132)" opacity="1">
+    <g id="Body_Rig" inkscape:label="Body Rig" transform="matrix(1 0 0 1 251 244)" opacity="1">
+      <g id="Seasonal_Props" inkscape:label="Seasonal Props" transform="matrix(1 0 0 1 -251 -244)" opacity="1">
+      <g id="Summer_Sunglasses" inkscape:label="Summer Sunglasses" opacity="1" transform="matrix(1.1 0 0 1.09 -22.5 -5)">
+        <g id="Summer_Sunglasses_Art" inkscape:label="Summer Sunglasses Art" transform="matrix(0.94 0 0 0.94 254 110)" opacity="1">
+          <path d="M-86 -7Q-81 -18 -69 -11M68 -11Q81 -20 86 -12" fill="none" stroke="#4C2936" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-77 -14Q-62 -22 -30 -18Q-17 -16 -12 -10Q0 -15 12 -10Q24 -21 55 -20Q72 -21 78 -15L77 -7Q73 -5 72 4Q69 29 46 29Q21 30 15 8Q12 -3 6 -4Q1 -7 -6 -4Q-12 -1 -15 10Q-20 31 -43 31Q-69 32 -73 7Q-74 -3 -80 -6L-77 -14Z" fill="#F4B551" stroke="#4C2936" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-66 -8Q-50 -15 -28 -11Q-18 -9 -18 -4Q-20 16 -30 22Q-41 28 -53 24Q-66 21 -67 4Q-69 -4 -66 -8Z" fill="url(#Lens)" />
+          <path d="M20 -5Q25 -15 51 -14Q66 -15 69 -9Q71 4 63 16Q55 29 39 23Q23 20 20 4V-5Z" fill="url(#Lens)" />
+          <path d="M-57 -9 -45 -11 -62 10Q-65 5 -64 0L-57 -9ZM-37 -11H-31L-51 15L-37 -11ZM37 -10 48 -12 26 12 24 5 37 -10Z" fill="#A47D7E" />
+          <path d="M-75 -9C-75 -8.12 -74.1 -7.4 -73 -7.4C-71.9 -7.4 -71 -8.12 -71 -9C-71 -9.88 -71.9 -10.6 -73 -10.6C-74.1 -10.6 -75 -9.88 -75 -9Z" fill="#FFF1CE" />
+          <path d="M71 -10C71 -9.12 71.9 -8.4 73 -8.4C74.1 -8.4 75 -9.12 75 -10C75 -10.88 74.1 -11.6 73 -11.6C71.9 -11.6 71 -10.88 71 -10Z" fill="#FFF1CE" />
+        </g>
+      </g>
+      </g>
+  </g>
+    </g>
+</svg>

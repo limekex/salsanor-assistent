@@ -156,9 +156,9 @@ async function verifyBrowser(browser) {
     await page.evaluate(() => { document.body.style.zoom = ''; });
     await page.setViewportSize({ width: 320, height: 640 });
 
-    const find = panel.locator('[data-ask] input');
+    const find = panel.locator('[data-ask] textarea');
     await find.fill('Salsa Intro 13. februar');
-    await find.press('Enter');
+    await panel.locator('[data-ask] button[type="submit"]').click();
     await panel.getByRole('heading', { name: 'Salsa Intro' }).waitFor();
     assert.equal(await panel.locator('[data-cards] article').count(), 1);
     assert.ok((await panel.getByRole('link', { name: 'Meld meg på · Salsa Intro' }).getAttribute('href')).endsWith('/sintro1302'));
@@ -172,7 +172,7 @@ async function verifyBrowser(browser) {
     await panel.getByRole('button', { name: 'Tilbake' }).click();
     for (const [query, key] of [['Kontakt Oslo om kurs', 'oslo'], ['Trondheim', 'trondheim'], ['Kontakt', 'norway']]) {
         await find.fill(query);
-        await find.press('Enter');
+        await panel.locator('[data-ask] button[type="submit"]').click();
         const recipient = panel.locator(`[data-recipient="${key}"] a`);
         assert.ok(await recipient.evaluate((node) => node === document.activeElement));
         for (const email of Object.values(emails)) {

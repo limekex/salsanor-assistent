@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="560" height="940" viewBox="0 0 560 940">
+  <defs><linearGradient id="Lens" x1="26%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0" stop-color="#38283C" />
+      <stop offset="0.55" stop-color="#51384B" />
+      <stop offset="1" stop-color="#9B5261" />
+    </linearGradient>
+    <linearGradient id="Hat" x1="0%" y1="13%" x2="82%" y2="91%">
+      <stop offset="0" stop-color="#FA6B54" />
+      <stop offset="0.55" stop-color="#E74E45" />
+      <stop offset="1" stop-color="#BF3943" />
+    </linearGradient>
+  </defs><g id="Canvas_Scale" transform="matrix(0.5 0 0 0.5 0 140)" opacity="1"><g id="Guiro" transform="matrix(1 0 0 1 548 1102)" opacity="1">
+    <g id="Upper_Body" transform="matrix(1 0 0 1 0 -162)" opacity="1">
+      <g id="Seasonal_Props" transform="matrix(1 0 0 1 0 0)" opacity="1"><g id="Christmas_Santa_Hat" opacity="1" transform="matrix(1.833858923 -0.4572323827 0.4588822294 1.840476096 499 809)"><g id="Christmas_Santa_Hat_Art" inkscape:label="Christmas Santa Hat Art" transform="matrix(2.5 -1.110223025e-16 -1.110223025e-16 2.5 -25 -850)" opacity="1">
+          <path d="M-70 -3C-64 -27 -40 -54 -9 -67Q16 -81 32 -72C48 -66 55 -45 66 -32Q73 -23 81 -18L71 -6Q48 -12 35 -36Q23 -3 4 6L-70 -3Z" fill="url(#Hat)" stroke="#733844" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-50 -13C-42 -34 -16 -54 4 -62Q21 -68 29 -64Q6 -59 -13 -43Q-32 -30 -40 -12L-50 -13Z" fill="#FD8262" />
+          <path d="M23 -12Q35 -35 32 -48Q44 -28 57 -18L67 -12L71 -6Q49 -13 35 -36Q31 -15 25 -8L23 -12Z" fill="#BD3A40" />
+          <path d="M-75 -8Q-70 -16 -53 -15Q-14 -17 14 -14Q34 -14 41 -8Q48 -1 45 8Q42 15 30 16Q8 12 -20 12Q-49 13 -68 16Q-80 16 -80 7Q-81 0 -75 -8Z" fill="#FFF0D8" stroke="#80584F" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-75 7Q-57 3 -41 5Q-22 8 -3 6Q24 5 42 5Q41 15 31 15Q9 11 -19 11L-67 15Q-77 15 -75 7Z" fill="#EBD6BD" />
+          <path d="M70 -16Q70 -23 77 -22Q83 -27 87 -21Q94 -21 95 -14Q101 -8 95 -3Q94 5 85 6Q80 11 75 5Q65 5 66 -2Q60 -9 70 -16Z" fill="#FFF1D9" stroke="#80584F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g></g></g>
+  </g>
+</g></svg>

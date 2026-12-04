@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="720" height="760" viewBox="0 0 720 760">
+  <defs>
+    <linearGradient id="Logo" x1="25%" y1="0%" x2="67%" y2="100%">
+      <stop offset="0" stop-color="#FFE15A" />
+      <stop offset="0.41" stop-color="#FFC742" />
+      <stop offset="0.68" stop-color="#FFAB56" />
+      <stop offset="1" stop-color="#F57777" />
+    </linearGradient>
+    <linearGradient id="Sun" x1="37%" y1="4%" x2="72%" y2="98%">
+      <stop offset="0" stop-color="#FFDF56" />
+      <stop offset="1" stop-color="#FFB645" />
+    </linearGradient>
+    <linearGradient id="Wood" x1="0%" y1="42%" x2="100%" y2="55%">
+      <stop offset="0" stop-color="#844320" />
+      <stop offset="0.19" stop-color="#AE6029" />
+      <stop offset="0.49" stop-color="#E99541" />
+      <stop offset="0.72" stop-color="#F1A648" />
+      <stop offset="1" stop-color="#B5652B" />
+    </linearGradient>
+    <linearGradient id="WoodLimb" x1="25%" y1="11%" x2="89%" y2="97%">
+      <stop offset="0" stop-color="#D88B40" />
+      <stop offset="0.55" stop-color="#C47732" />
+      <stop offset="1" stop-color="#925022" />
+    </linearGradient>
+    <linearGradient id="CoralLip" x1="0%" y1="45%" x2="100%" y2="55%">
+      <stop offset="0" stop-color="#FFB171" />
+      <stop offset="0.42" stop-color="#FF8C64" />
+      <stop offset="1" stop-color="#F47474" />
+    </linearGradient>
+    <linearGradient id="Skin" x1="20%" y1="4%" x2="79%" y2="97%">
+      <stop offset="0" stop-color="#FFF0BF" />
+      <stop offset="0.55" stop-color="#FFD486" />
+      <stop offset="1" stop-color="#F4BC68" />
+    </linearGradient>
+    <linearGradient id="Metal" x1="0%" y1="25%" x2="94%" y2="90%">
+      <stop offset="0" stop-color="#AD805C" />
+      <stop offset="0.4" stop-color="#AB7956" />
+      <stop offset="0.76" stop-color="#8A604A" />
+      <stop offset="1" stop-color="#895A41" />
+    </linearGradient>
+    <linearGradient id="Side" x1="100%" y1="2%" x2="13%" y2="89%">
+      <stop offset="0" stop-color="#79513F" />
+      <stop offset="1" stop-color="#5B3E35" />
+    </linearGradient>
+    <linearGradient id="Cavity" x1="30%" y1="0%" x2="52%" y2="100%">
+      <stop offset="0" stop-color="#382723" />
+      <stop offset="0.63" stop-color="#4C302B" />
+      <stop offset="1" stop-color="#7B442C" />
+    </linearGradient>
+    <linearGradient id="Pole" x1="10%" y1="0%" x2="92%" y2="39%">
+      <stop offset="0" stop-color="#FFE0A0" />
+      <stop offset="0.52" stop-color="#F4B960" />
+      <stop offset="1" stop-color="#D0883F" />
+    </linearGradient>
+    <linearGradient id="Lens" x1="26%" y1="0%" x2="68%" y2="100%">
+      <stop offset="0" stop-color="#38283C" />
+      <stop offset="0.55" stop-color="#51384B" />
+      <stop offset="1" stop-color="#9B5261" />
+    </linearGradient>
+    <linearGradient id="Hat" x1="0%" y1="13%" x2="82%" y2="91%">
+      <stop offset="0" stop-color="#FA6B54" />
+      <stop offset="0.55" stop-color="#E74E45" />
+      <stop offset="1" stop-color="#BF3943" />
+    </linearGradient>
+  <mask id="sa-arms-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="760" style="mask-type:luminance"><rect width="720" height="760" fill="white" /><g inkscape:label="Right Arm" transform="matrix(1.26 0 0 1.26 228.48 370.14)" opacity="1">
+        <g inkscape:label="Right Upper Arm" transform="matrix(1 0 0 1 0 0)" opacity="1">
+          <path d="M3 -8Q9 -9 12 -1Q9 15 -4 29L-33 69Q-42 80 -52 72Q-57 66 -51 55L-22 12Q-9 -5 3 -8Z" fill="black" stroke="black" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <g inkscape:label="Right Forearm" transform="matrix(1 0 0 1 -42 63)" opacity="1">
+            <path d="M9 -12Q11 -8 8 -2L-23 48Q-28 56 -39 61Q-45 60 -46 53L-36 38L-10 -5Q-5 -14 -1 -17L9 -12Z" fill="black" />
+            <path d="M-45 53 -37 39 -9 -7" fill="none" stroke="black" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M-39 61Q-29 58 -23 48L7 2" fill="none" stroke="black" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <g inkscape:label="Right Hand" transform="matrix(1 0 0 1 -36 52)" opacity="1">
+              <path d="M1 -4Q8 3 10 10Q10 19 -1 30L-18 47Q-23 50 -26 47Q-28 45 -24 40Q-33 48 -37 43Q-40 40 -34 33Q-41 38 -43 33Q-44 30 -36 21L-26 9Q-36 13 -39 9Q-41 5 -33 1L-18 -6Q-8 -12 1 -4Z" fill="black" stroke="black" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M-34 33 -20 17M-24 40 -11 24M-26 9Q-18 8 -12 1" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </g>
+        </g>
+      </g>
+      <g inkscape:label="Left Arm" transform="matrix(-1.26 -0 0 1.26 488.04 370.14)" opacity="1">
+        <g inkscape:label="Left Upper Arm" transform="matrix(1 0 0 1 0 0)" opacity="1">
+          <path d="M3 -8Q9 -9 12 -1Q9 15 -4 29L-33 69Q-42 80 -52 72Q-57 66 -51 55L-22 12Q-9 -5 3 -8Z" fill="black" stroke="black" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <g inkscape:label="Left Forearm" transform="matrix(1 0 0 1 -42 63)" opacity="1">
+            <path d="M9 -12Q11 -8 8 -2L-23 48Q-28 56 -39 61Q-45 60 -46 53L-36 38L-10 -5Q-5 -14 -1 -17L9 -12Z" fill="black" />
+            <path d="M-45 53 -37 39 -9 -7" fill="none" stroke="black" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M-39 61Q-29 58 -23 48L7 2" fill="none" stroke="black" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <g inkscape:label="Left Hand" transform="matrix(1 0 0 1 -36 52)" opacity="1">
+              <path d="M7 -4Q-3 -10 -13 -4Q-23 -2 -25 8Q-26 20 -18 28Q-10 35 1 28Q11 21 13 10L7 -4Z" fill="black" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <g inkscape:label="Beater" transform="matrix(1 0 0 1 -9 15)" opacity="1">
+                <path d="M21 58 -29 -82Q-32 -91 -43 -87Q-53 -82 -49 -71L11 61Q14 67 20 64Q23 63 21 58Z" fill="black" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M-43 -78Q-41 -84 -37 -83Q-30 -76 -28 -66L8 40L-45 -71L-43 -78Z" fill="black" />
+                <path d="M-44 -76 -30 -41" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g inkscape:label="Grip Fingers" transform="matrix(1 0 0 1 -9 14)" opacity="1">
+                <path d="M17 -15Q10 -26 1 -19Q-4 -17 -5 -11Q-11 -15 -16 -9Q-21 -3 -15 3Q-15 10 -11 14Q-9 21 -1 20Q8 21 13 14Q24 10 23 1Q25 -10 17 -15Z" fill="black" stroke="black" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M-11 -8Q-1 -11 6 -3M-13 3Q-4 -3 5 4M-10 13Q-2 6 5 11" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      </mask></defs>
+  <g data-rive-foreground="true" mask="url(#sa-arms-mask)"><g id="Campana" inkscape:label="Campana" transform="matrix(1.26 0 0 1.26 42 132)" opacity="1">
+    <g id="Body_Rig" inkscape:label="Body Rig" transform="matrix(1 0 0 1 251 244)" opacity="1">
+      <g id="Seasonal_Props" inkscape:label="Seasonal Props" transform="matrix(1 0 0 1 -251 -244)" opacity="1">
+      <g id="Autumn_Scarf" inkscape:label="Autumn Scarf" opacity="1" transform="matrix(1.084118143 0.2560287247 -0.2298406285 0.9732282802 37.5 -65)">
+        <g id="Autumn_Scarf_Art" inkscape:label="Autumn Scarf Art" transform="matrix(0.95 -2.775557562e-17 0 0.95 251 204)" opacity="1">
+          <path d="M-120 -11Q-62.4 2 0 4Q72 8 120 -8L119 8Q56.4 26 -3 19Q-78 17 -122 4L-120 -11Z" fill="#C6583D" stroke="#793D30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-115 -5Q-3 21 114 0" fill="none" stroke="#F3A74A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-112 -1Q-121 10 -126 28Q-129 40 -140 47L-152 43Q-140 31 -140 17Q-137 -4 -120 -9L-112 -1Z" fill="#D86A3F" stroke="#763C31" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-116 3Q-116 17 -103 31Q-99 38 -98 47L-112 48Q-115 35 -124 28Q-134 12 -130 1L-116 3Z" fill="#F0A344" stroke="#763C31" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-111 48 -110 52" fill="none" stroke="#8E4931" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-107 48 -106 52" fill="none" stroke="#8E4931" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-103 48 -102 52" fill="none" stroke="#8E4931" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M-130 0C-130 4.97 -125.08 9 -119 9C-112.92 9 -108 4.97 -108 0C-108 -4.97 -112.92 -9 -119 -9C-125.08 -9 -130 -4.97 -130 -0Z" fill="#E18549" stroke="#844936" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </g>
+      </g>
+  </g>
+    </g>
+</g></svg>

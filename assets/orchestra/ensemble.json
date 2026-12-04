@@ -1,0 +1,2097 @@
+{
+  "version": "1.18",
+  "status": "integrated",
+  "integratedIntoPlugin": true,
+  "bpm": 120,
+  "beats": 8,
+  "durationSeconds": 4,
+  "sampleRate": 44100,
+  "keyNote": 0,
+  "maxGain": 0.34,
+  "muteCombinationPeakBound": 2.549896240234375,
+  "members": [
+    {
+      "id": "Guiro",
+      "artboard": "Guiro",
+      "name": "Güiro",
+      "pattern": "Güiro Son",
+      "loopId": "guiro-guiro-son",
+      "wav": "audio/guiro-guiro-son-120bpm.wav",
+      "sha256": "4bfa9c773a3219ec3dd90a38c7fb3fc3cbb495ff3062b56ce34fe06c517c6e8b",
+      "events": [
+        {
+          "index": 0,
+          "sample": "guiro-0",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0
+        },
+        {
+          "index": 2,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5
+        },
+        {
+          "index": 3,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 33075,
+          "timeSeconds": 0.75
+        },
+        {
+          "index": 0,
+          "sample": "guiro-0",
+          "velocity": 1.0,
+          "frame": 44100,
+          "timeSeconds": 1.0
+        },
+        {
+          "index": 2,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 66150,
+          "timeSeconds": 1.5
+        },
+        {
+          "index": 3,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75
+        },
+        {
+          "index": 0,
+          "sample": "guiro-0",
+          "velocity": 1.0,
+          "frame": 88200,
+          "timeSeconds": 2.0
+        },
+        {
+          "index": 2,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 110250,
+          "timeSeconds": 2.5
+        },
+        {
+          "index": 3,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75
+        },
+        {
+          "index": 0,
+          "sample": "guiro-0",
+          "velocity": 1.0,
+          "frame": 132300,
+          "timeSeconds": 3.0
+        },
+        {
+          "index": 2,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 154350,
+          "timeSeconds": 3.5
+        },
+        {
+          "index": 3,
+          "sample": "guiro-1",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "existing-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 12
+    },
+    {
+      "id": "Sving",
+      "artboard": "Sving",
+      "name": "Sving",
+      "pattern": "Son Clave",
+      "loopId": "sving-son-clave",
+      "wav": "audio/sving-son-clave-120bpm.wav",
+      "sha256": "ba8cf70327c53f8aaffb782d9118d42c5632c6a6113c1dc6e66647ac8b629574",
+      "events": [
+        {
+          "index": 2,
+          "sample": "clave-0",
+          "velocity": 1.0,
+          "timeSeconds": 0.5,
+          "frame": 22050
+        },
+        {
+          "index": 4,
+          "sample": "clave-0",
+          "velocity": 1.0,
+          "timeSeconds": 1.0,
+          "frame": 44100
+        },
+        {
+          "index": 8,
+          "sample": "clave-0",
+          "velocity": 1.0,
+          "timeSeconds": 2.0,
+          "frame": 88200
+        },
+        {
+          "index": 11,
+          "sample": "clave-0",
+          "velocity": 1.0,
+          "timeSeconds": 2.75,
+          "frame": 121275
+        },
+        {
+          "index": 14,
+          "sample": "clave-0",
+          "velocity": 1.0,
+          "timeSeconds": 3.5,
+          "frame": 154350
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "existing-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 5
+    },
+    {
+      "id": "Conga",
+      "artboard": "Conga",
+      "name": "Conga",
+      "pattern": "Tumbao",
+      "loopId": "conga-tumbao",
+      "wav": "audio/conga-tumbao-120bpm.wav",
+      "sha256": "5ab139d004a35afecd175847f1eb0e8619fdbe2af99147ab1f29f2ec6ca87765",
+      "events": [
+        {
+          "index": 0,
+          "sample": "congas-0",
+          "velocity": 0.6,
+          "frame": 0,
+          "timeSeconds": 0.0
+        },
+        {
+          "index": 1,
+          "sample": "congas-1",
+          "velocity": 0.6,
+          "frame": 11025,
+          "timeSeconds": 0.25
+        },
+        {
+          "index": 2,
+          "sample": "congas-2",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5
+        },
+        {
+          "index": 3,
+          "sample": "congas-1",
+          "velocity": 0.6,
+          "frame": 33075,
+          "timeSeconds": 0.75
+        },
+        {
+          "index": 4,
+          "sample": "congas-0",
+          "velocity": 0.6,
+          "frame": 44100,
+          "timeSeconds": 1.0
+        },
+        {
+          "index": 5,
+          "sample": "congas-1",
+          "velocity": 0.6,
+          "frame": 55125,
+          "timeSeconds": 1.25
+        },
+        {
+          "index": 6,
+          "sample": "congas-3",
+          "velocity": 1.0,
+          "frame": 66150,
+          "timeSeconds": 1.5
+        },
+        {
+          "index": 7,
+          "sample": "congas-3",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75
+        },
+        {
+          "index": 0,
+          "sample": "congas-0",
+          "velocity": 0.6,
+          "frame": 88200,
+          "timeSeconds": 2.0
+        },
+        {
+          "index": 1,
+          "sample": "congas-1",
+          "velocity": 0.6,
+          "frame": 99225,
+          "timeSeconds": 2.25
+        },
+        {
+          "index": 2,
+          "sample": "congas-2",
+          "velocity": 1.0,
+          "frame": 110250,
+          "timeSeconds": 2.5
+        },
+        {
+          "index": 3,
+          "sample": "congas-1",
+          "velocity": 0.6,
+          "frame": 121275,
+          "timeSeconds": 2.75
+        },
+        {
+          "index": 4,
+          "sample": "congas-0",
+          "velocity": 0.6,
+          "frame": 132300,
+          "timeSeconds": 3.0
+        },
+        {
+          "index": 5,
+          "sample": "congas-1",
+          "velocity": 0.6,
+          "frame": 143325,
+          "timeSeconds": 3.25
+        },
+        {
+          "index": 6,
+          "sample": "congas-3",
+          "velocity": 1.0,
+          "frame": 154350,
+          "timeSeconds": 3.5
+        },
+        {
+          "index": 7,
+          "sample": "congas-3",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "existing-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 16
+    },
+    {
+      "id": "Campana",
+      "artboard": "Campana",
+      "name": "Campana",
+      "pattern": "Complex Cowbell",
+      "loopId": "campana-complex-cowbell",
+      "wav": "audio/campana-complex-cowbell-120bpm.wav",
+      "sha256": "a72546293a11101326b1f549fa2b8ebd868ab54653a4265a16e1a0d90380c751",
+      "events": [
+        {
+          "index": 0,
+          "sample": "cowbell-0",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0
+        },
+        {
+          "index": 2,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 22050,
+          "timeSeconds": 0.5
+        },
+        {
+          "index": 4,
+          "sample": "cowbell-0",
+          "velocity": 1.0,
+          "frame": 44100,
+          "timeSeconds": 1.0
+        },
+        {
+          "index": 6,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 66150,
+          "timeSeconds": 1.5
+        },
+        {
+          "index": 7,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 77175,
+          "timeSeconds": 1.75
+        },
+        {
+          "index": 8,
+          "sample": "cowbell-0",
+          "velocity": 1.0,
+          "frame": 88200,
+          "timeSeconds": 2.0
+        },
+        {
+          "index": 10,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 110250,
+          "timeSeconds": 2.5
+        },
+        {
+          "index": 11,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 121275,
+          "timeSeconds": 2.75
+        },
+        {
+          "index": 12,
+          "sample": "cowbell-0",
+          "velocity": 1.0,
+          "frame": 132300,
+          "timeSeconds": 3.0
+        },
+        {
+          "index": 14,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 154350,
+          "timeSeconds": 3.5
+        },
+        {
+          "index": 15,
+          "sample": "cowbell-0",
+          "velocity": 0.2,
+          "frame": 165375,
+          "timeSeconds": 3.75
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "existing-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 11
+    },
+    {
+      "id": "Piano",
+      "artboard": "Piano",
+      "name": "Piano",
+      "pattern": "Montuno I-IV-V-IV",
+      "loopId": "piano-00-montuno-i-iv-v-iv",
+      "wav": "audio/piano-00-montuno-i-iv-v-iv-120bpm.wav",
+      "sha256": "11c164c0f907453711f873147e870e314462f03c92cf97ec584a780b20cb895a",
+      "events": [
+        {
+          "index": 0,
+          "absoluteIndex": 0,
+          "sourceNote": 0,
+          "sample": "piano-48",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "pitch": 48,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 0,
+          "sourceNote": 0,
+          "sample": "piano-60",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "pitch": 60,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 1,
+          "sample": "piano-52",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "pitch": 52,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 1,
+          "sample": "piano-64",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "pitch": 64,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 2,
+          "sample": "piano-55",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "pitch": 55,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 2,
+          "sample": "piano-67",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "pitch": 67,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 3,
+          "absoluteIndex": 3,
+          "sourceNote": 3,
+          "sample": "piano-53",
+          "velocity": 1.0,
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "pitch": 53,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 3,
+          "absoluteIndex": 3,
+          "sourceNote": 3,
+          "sample": "piano-65",
+          "velocity": 1.0,
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "pitch": 65,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 5,
+          "sourceNote": 4,
+          "sample": "piano-57",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "pitch": 57,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 5,
+          "sourceNote": 4,
+          "sample": "piano-69",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "pitch": 69,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 5,
+          "sourceNote": 5,
+          "sample": "piano-60",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "pitch": 60,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 5,
+          "sourceNote": 5,
+          "sample": "piano-72",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "pitch": 72,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 7,
+          "absoluteIndex": 7,
+          "sourceNote": 6,
+          "sample": "piano-55",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0,
+          "pitch": 55,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 7,
+          "absoluteIndex": 7,
+          "sourceNote": 6,
+          "sample": "piano-67",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0,
+          "pitch": 67,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 9,
+          "absoluteIndex": 9,
+          "sourceNote": 7,
+          "sample": "piano-59",
+          "velocity": 1.0,
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "pitch": 59,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 9,
+          "absoluteIndex": 9,
+          "sourceNote": 7,
+          "sample": "piano-71",
+          "velocity": 1.0,
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "pitch": 71,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 9,
+          "absoluteIndex": 9,
+          "sourceNote": 8,
+          "sample": "piano-62",
+          "velocity": 1.0,
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "pitch": 62,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 9,
+          "absoluteIndex": 9,
+          "sourceNote": 8,
+          "sample": "piano-74",
+          "velocity": 1.0,
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "pitch": 74,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 11,
+          "absoluteIndex": 11,
+          "sourceNote": 9,
+          "sample": "piano-53",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "pitch": 53,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 11,
+          "absoluteIndex": 11,
+          "sourceNote": 9,
+          "sample": "piano-65",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "pitch": 65,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 13,
+          "absoluteIndex": 13,
+          "sourceNote": 10,
+          "sample": "piano-57",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "pitch": 57,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 13,
+          "absoluteIndex": 13,
+          "sourceNote": 10,
+          "sample": "piano-69",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "pitch": 69,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 13,
+          "absoluteIndex": 13,
+          "sourceNote": 11,
+          "sample": "piano-60",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "pitch": 60,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 13,
+          "absoluteIndex": 13,
+          "sourceNote": 11,
+          "sample": "piano-72",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "pitch": 72,
+          "hand": "right",
+          "tonicOctave": false
+        },
+        {
+          "index": 15,
+          "absoluteIndex": 15,
+          "sourceNote": 12,
+          "sample": "piano-48",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0,
+          "pitch": 48,
+          "hand": "left",
+          "tonicOctave": false
+        },
+        {
+          "index": 15,
+          "absoluteIndex": 15,
+          "sourceNote": 12,
+          "sample": "piano-60",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0,
+          "pitch": 60,
+          "hand": "right",
+          "tonicOctave": false
+        }
+      ],
+      "animationCues": [
+        {
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "samples": [
+            "piano-48",
+            "piano-60"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "samples": [
+            "piano-52",
+            "piano-64",
+            "piano-55",
+            "piano-67"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "samples": [
+            "piano-53",
+            "piano-65"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "samples": [
+            "piano-57",
+            "piano-69",
+            "piano-60",
+            "piano-72"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0,
+          "samples": [
+            "piano-55",
+            "piano-67"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "samples": [
+            "piano-59",
+            "piano-71",
+            "piano-62",
+            "piano-74"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "samples": [
+            "piano-53",
+            "piano-65"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "samples": [
+            "piano-57",
+            "piano-69",
+            "piano-60",
+            "piano-72"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0,
+          "samples": [
+            "piano-48",
+            "piano-60"
+          ],
+          "hands": [
+            "left",
+            "right"
+          ],
+          "counts": [],
+          "velocity": 1.0
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "prepared-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 9
+    },
+    {
+      "id": "Kontrabass",
+      "artboard": "Kontrabass",
+      "name": "Kontrabass",
+      "pattern": "Tumbao I-IV-V-IV",
+      "loopId": "kontrabass-00-tumbao-i-iv-v-iv",
+      "wav": "audio/kontrabass-00-tumbao-i-iv-v-iv-120bpm.wav",
+      "sha256": "035b45f7d487579fd90e796cfdcc2925bfcc583a6075a39c37cb95ff9bf9bf03",
+      "events": [
+        {
+          "index": 3,
+          "absoluteIndex": 3,
+          "sourceNote": 0,
+          "sample": "bass-41",
+          "velocity": 1.0,
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "pitch": 41,
+          "hand": null,
+          "tonicOctave": false
+        },
+        {
+          "index": 6,
+          "absoluteIndex": 6,
+          "sourceNote": 1,
+          "sample": "bass-43",
+          "velocity": 1.0,
+          "frame": 66150,
+          "timeSeconds": 1.5,
+          "animationFrame": 90.0,
+          "pitch": 43,
+          "hand": null,
+          "tonicOctave": false
+        },
+        {
+          "index": 11,
+          "absoluteIndex": 11,
+          "sourceNote": 2,
+          "sample": "bass-41",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "pitch": 41,
+          "hand": null,
+          "tonicOctave": false
+        },
+        {
+          "index": 14,
+          "absoluteIndex": 14,
+          "sourceNote": 3,
+          "sample": "bass-36",
+          "velocity": 1.0,
+          "frame": 154350,
+          "timeSeconds": 3.5,
+          "animationFrame": 210.0,
+          "pitch": 36,
+          "hand": null,
+          "tonicOctave": false
+        }
+      ],
+      "animationCues": [
+        {
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "samples": [
+            "bass-41"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 66150,
+          "timeSeconds": 1.5,
+          "animationFrame": 90.0,
+          "samples": [
+            "bass-43"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "samples": [
+            "bass-41"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 154350,
+          "timeSeconds": 3.5,
+          "animationFrame": 210.0,
+          "samples": [
+            "bass-36"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "prepared-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 4
+    },
+    {
+      "id": "Timbales",
+      "artboard": "Timbales",
+      "name": "Timbales",
+      "pattern": "Cáscara",
+      "loopId": "timbales-00-cascara",
+      "wav": "audio/timbales-00-cascara-120bpm.wav",
+      "sha256": "01f4a1edcde1c0fcaee66ff7205d77f91ae53c818e496f3130cf05a50fcda0fe",
+      "events": [
+        {
+          "index": 0,
+          "absoluteIndex": 0,
+          "sourceNote": 0,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 1,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0
+        },
+        {
+          "index": 4,
+          "absoluteIndex": 4,
+          "sourceNote": 2,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 5,
+          "sourceNote": 3,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0
+        },
+        {
+          "index": 7,
+          "absoluteIndex": 7,
+          "sourceNote": 4,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0
+        },
+        {
+          "index": 8,
+          "absoluteIndex": 8,
+          "sourceNote": 5,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0
+        },
+        {
+          "index": 10,
+          "absoluteIndex": 10,
+          "sourceNote": 6,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0
+        },
+        {
+          "index": 11,
+          "absoluteIndex": 11,
+          "sourceNote": 7,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0
+        },
+        {
+          "index": 13,
+          "absoluteIndex": 13,
+          "sourceNote": 8,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0
+        },
+        {
+          "index": 15,
+          "absoluteIndex": 15,
+          "sourceNote": 9,
+          "sample": "timbales-0",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0
+        }
+      ],
+      "animationCues": [
+        {
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0,
+          "samples": [
+            "timbales-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "prepared-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 10
+    },
+    {
+      "id": "Bongos",
+      "artboard": "Bongos",
+      "name": "Bongos",
+      "pattern": "Martillo",
+      "loopId": "bongos-00-martillo",
+      "wav": "audio/bongos-00-martillo-120bpm.wav",
+      "sha256": "e65f56108ddbd0cf6958e4a56e65bbba57352ee228dc9d3798b335cdafe536f7",
+      "events": [
+        {
+          "index": 0,
+          "absoluteIndex": 0,
+          "sourceNote": 0,
+          "sample": "bongos-0",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 1,
+          "sourceNote": 1,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 11025,
+          "timeSeconds": 0.25,
+          "animationFrame": 15.0
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 2,
+          "sample": "bongos-3",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0
+        },
+        {
+          "index": 3,
+          "absoluteIndex": 3,
+          "sourceNote": 3,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0
+        },
+        {
+          "index": 4,
+          "absoluteIndex": 4,
+          "sourceNote": 4,
+          "sample": "bongos-0",
+          "velocity": 1.0,
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 5,
+          "sourceNote": 5,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0
+        },
+        {
+          "index": 6,
+          "absoluteIndex": 6,
+          "sourceNote": 6,
+          "sample": "bongos-2",
+          "velocity": 1.0,
+          "frame": 66150,
+          "timeSeconds": 1.5,
+          "animationFrame": 90.0
+        },
+        {
+          "index": 7,
+          "absoluteIndex": 7,
+          "sourceNote": 7,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 8,
+          "sourceNote": 0,
+          "sample": "bongos-0",
+          "velocity": 1.0,
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 9,
+          "sourceNote": 1,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 10,
+          "sourceNote": 2,
+          "sample": "bongos-3",
+          "velocity": 1.0,
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0
+        },
+        {
+          "index": 3,
+          "absoluteIndex": 11,
+          "sourceNote": 3,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0
+        },
+        {
+          "index": 4,
+          "absoluteIndex": 12,
+          "sourceNote": 4,
+          "sample": "bongos-0",
+          "velocity": 1.0,
+          "frame": 132300,
+          "timeSeconds": 3.0,
+          "animationFrame": 180.0
+        },
+        {
+          "index": 5,
+          "absoluteIndex": 13,
+          "sourceNote": 5,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0
+        },
+        {
+          "index": 6,
+          "absoluteIndex": 14,
+          "sourceNote": 6,
+          "sample": "bongos-2",
+          "velocity": 1.0,
+          "frame": 154350,
+          "timeSeconds": 3.5,
+          "animationFrame": 210.0
+        },
+        {
+          "index": 7,
+          "absoluteIndex": 15,
+          "sourceNote": 7,
+          "sample": "bongos-1",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0
+        }
+      ],
+      "animationCues": [
+        {
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "samples": [
+            "bongos-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 11025,
+          "timeSeconds": 0.25,
+          "animationFrame": 15.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "samples": [
+            "bongos-3"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0,
+          "samples": [
+            "bongos-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 66150,
+          "timeSeconds": 1.5,
+          "animationFrame": 90.0,
+          "samples": [
+            "bongos-2"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0,
+          "samples": [
+            "bongos-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0,
+          "samples": [
+            "bongos-3"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 132300,
+          "timeSeconds": 3.0,
+          "animationFrame": 180.0,
+          "samples": [
+            "bongos-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 154350,
+          "timeSeconds": 3.5,
+          "animationFrame": 210.0,
+          "samples": [
+            "bongos-2"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0,
+          "samples": [
+            "bongos-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "prepared-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 16
+    },
+    {
+      "id": "Maracas",
+      "artboard": "Maracas",
+      "name": "Maracas",
+      "pattern": "Maracas",
+      "loopId": "maracas-00-maracas",
+      "wav": "audio/maracas-00-maracas-120bpm.wav",
+      "sha256": "9fdceb517f1efc7eb88d8d1d0ca5e938de0c17729fd86005ac3eafa4827c6772",
+      "events": [
+        {
+          "index": 0,
+          "absoluteIndex": 0,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 1,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 11025,
+          "timeSeconds": 0.25,
+          "animationFrame": 15.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 2,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 3,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 4,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 5,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 6,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 66150,
+          "timeSeconds": 1.5,
+          "animationFrame": 90.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 7,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 8,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 9,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 10,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 11,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 12,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 132300,
+          "timeSeconds": 3.0,
+          "animationFrame": 180.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 13,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0
+        },
+        {
+          "index": 0,
+          "absoluteIndex": 14,
+          "sourceNote": 0,
+          "sample": "maracas-0",
+          "velocity": 1.0,
+          "frame": 154350,
+          "timeSeconds": 3.5,
+          "animationFrame": 210.0
+        },
+        {
+          "index": 1,
+          "absoluteIndex": 15,
+          "sourceNote": 1,
+          "sample": "maracas-1",
+          "velocity": 1.0,
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0
+        }
+      ],
+      "animationCues": [
+        {
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 11025,
+          "timeSeconds": 0.25,
+          "animationFrame": 15.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 33075,
+          "timeSeconds": 0.75,
+          "animationFrame": 45.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 55125,
+          "timeSeconds": 1.25,
+          "animationFrame": 75.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 66150,
+          "timeSeconds": 1.5,
+          "animationFrame": 90.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 77175,
+          "timeSeconds": 1.75,
+          "animationFrame": 105.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 99225,
+          "timeSeconds": 2.25,
+          "animationFrame": 135.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 121275,
+          "timeSeconds": 2.75,
+          "animationFrame": 165.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 132300,
+          "timeSeconds": 3.0,
+          "animationFrame": 180.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 143325,
+          "timeSeconds": 3.25,
+          "animationFrame": 195.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 154350,
+          "timeSeconds": 3.5,
+          "animationFrame": 210.0,
+          "samples": [
+            "maracas-0"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        },
+        {
+          "frame": 165375,
+          "timeSeconds": 3.75,
+          "animationFrame": 225.0,
+          "samples": [
+            "maracas-1"
+          ],
+          "hands": [],
+          "counts": [],
+          "velocity": 1.0
+        }
+      ],
+      "defaultMuted": false,
+      "origin": "prepared-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 16
+    },
+    {
+      "id": "Mikrofon",
+      "artboard": "Mikrofon",
+      "name": "Mikrofon",
+      "pattern": "1,2,3,5,6,7",
+      "loopId": "mikrofon-02-1-2-3-5-6-7",
+      "wav": "audio/mikrofon-02-1-2-3-5-6-7-120bpm.wav",
+      "sha256": "244dc32c5bd80ac425a2929a8b772839a1a80f0ccd3fad41dee34f09b597b27d",
+      "events": [
+        {
+          "index": 0,
+          "absoluteIndex": 0,
+          "sourceNote": 0,
+          "sample": "instructor-0",
+          "velocity": 1.0,
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "count": 1
+        },
+        {
+          "index": 2,
+          "absoluteIndex": 2,
+          "sourceNote": 1,
+          "sample": "instructor-1",
+          "velocity": 1.0,
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "count": 2
+        },
+        {
+          "index": 4,
+          "absoluteIndex": 4,
+          "sourceNote": 2,
+          "sample": "instructor-2",
+          "velocity": 1.0,
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0,
+          "count": 3
+        },
+        {
+          "index": 8,
+          "absoluteIndex": 8,
+          "sourceNote": 3,
+          "sample": "instructor-4",
+          "velocity": 1.0,
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0,
+          "count": 5
+        },
+        {
+          "index": 10,
+          "absoluteIndex": 10,
+          "sourceNote": 4,
+          "sample": "instructor-5",
+          "velocity": 1.0,
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0,
+          "count": 6
+        },
+        {
+          "index": 12,
+          "absoluteIndex": 12,
+          "sourceNote": 5,
+          "sample": "instructor-6",
+          "velocity": 1.0,
+          "frame": 132300,
+          "timeSeconds": 3.0,
+          "animationFrame": 180.0,
+          "count": 7
+        }
+      ],
+      "animationCues": [
+        {
+          "frame": 0,
+          "timeSeconds": 0.0,
+          "animationFrame": 0.0,
+          "samples": [
+            "instructor-0"
+          ],
+          "hands": [],
+          "counts": [
+            1
+          ],
+          "velocity": 1.0
+        },
+        {
+          "frame": 22050,
+          "timeSeconds": 0.5,
+          "animationFrame": 30.0,
+          "samples": [
+            "instructor-1"
+          ],
+          "hands": [],
+          "counts": [
+            2
+          ],
+          "velocity": 1.0
+        },
+        {
+          "frame": 44100,
+          "timeSeconds": 1.0,
+          "animationFrame": 60.0,
+          "samples": [
+            "instructor-2"
+          ],
+          "hands": [],
+          "counts": [
+            3
+          ],
+          "velocity": 1.0
+        },
+        {
+          "frame": 88200,
+          "timeSeconds": 2.0,
+          "animationFrame": 120.0,
+          "samples": [
+            "instructor-4"
+          ],
+          "hands": [],
+          "counts": [
+            5
+          ],
+          "velocity": 1.0
+        },
+        {
+          "frame": 110250,
+          "timeSeconds": 2.5,
+          "animationFrame": 150.0,
+          "samples": [
+            "instructor-5"
+          ],
+          "hands": [],
+          "counts": [
+            6
+          ],
+          "velocity": 1.0
+        },
+        {
+          "frame": 132300,
+          "timeSeconds": 3.0,
+          "animationFrame": 180.0,
+          "samples": [
+            "instructor-6"
+          ],
+          "hands": [],
+          "counts": [
+            7
+          ],
+          "velocity": 1.0
+        }
+      ],
+      "defaultMuted": true,
+      "origin": "prepared-selection",
+      "animationSyncVerified": true,
+      "animationCueCount": 6
+    }
+  ],
+  "stageAudioClockIntegrated": true,
+  "riveSha256": "dfe2b8052ff62f44b8b1cd9bc2668d03fb36f5cf4b3de37678d148e0acc4e126",
+  "choreography": {
+    "animation": "Concert_Groove",
+    "restAnimation": "Concert_Rest",
+    "durationSeconds": 4,
+    "clock": "audible audio output",
+    "conductor": "Mikrofon",
+    "conductsWhileVoiceMuted": true
+  }
+}

@@ -9,8 +9,12 @@
     --sa-bottom: env(safe-area-inset-bottom, 0px);
     --sa-left: env(safe-area-inset-left, 0px);
     --sa-right: env(safe-area-inset-right, 0px);
-    --sa-x: clamp(0px, var(--sa-offset-x, 16px), calc(100vw - 6rem - var(--sa-left) - var(--sa-right)));
-    --sa-y: clamp(0px, var(--sa-offset-y, 16px), calc(100dvh - 8rem - var(--sa-top) - var(--sa-bottom)));
+    --sa-figure-height: min(clamp(9rem, 9vw, 16rem), 34dvh);
+    --sa-figure-width: calc(var(--sa-figure-height) * .9);
+    --sa-launcher-gap: clamp(calc(var(--sa-figure-height) * -.4), var(--sa-label-gap, 0px), 120px);
+    --sa-launcher-space: max(0px, var(--sa-launcher-gap));
+    --sa-x: clamp(0px, var(--sa-offset-x, 16px), calc(100vw - var(--sa-figure-width) - var(--sa-left) - var(--sa-right)));
+    --sa-y: clamp(0px, var(--sa-offset-y, 16px), calc(100dvh - var(--sa-figure-height) - 3.3rem - var(--sa-launcher-space) - var(--sa-top) - var(--sa-bottom)));
     position: fixed;
     z-index: 99990;
     right: calc(var(--sa-right) + var(--sa-x));
@@ -45,7 +49,7 @@
     min-width: 58px;
     max-width: 100%;
     min-height: 44px;
-    padding: 0;
+    padding: 0 0 max(0px, calc(-1 * var(--sa-launcher-gap)));
     border: 0;
     border-radius: .8rem;
     background: transparent;
@@ -54,10 +58,15 @@
     text-decoration: none;
     cursor: pointer;
 }
-.sa .sa-launcher[aria-expanded="true"], .sa:has(.sa-fallback:target) .sa-launcher { visibility: hidden; }
+.sa:not(.sa-shortcuts-open) .sa-launcher[aria-expanded="true"], .sa:has(.sa-fallback:target) .sa-launcher { visibility: hidden; }
 .sa .sa-launcher-label {
+    position: relative;
     display: block;
-    min-width: 100%;
+    margin-top: var(--sa-launcher-gap);
+    min-width: 4.4rem;
+    width: max-content;
+    max-width: 100%;
+    align-self: center;
     overflow-wrap: anywhere;
     padding: .26rem .75rem;
     border: 2px solid #fff;
@@ -69,10 +78,15 @@
     text-align: center;
 }
 .sa .sa-launcher:hover .sa-launcher-label { background: var(--sa-red-dark); }
-.sa .sa-figure { display: block; width: 4.15rem; height: 4.9rem; }
+.sa .sa-figure { position: relative; display: block; width: var(--sa-figure-width); height: var(--sa-figure-height); }
 .sa .sa-launcher .sa-figure { filter: drop-shadow(0 2px 2px #3411192e); }
 .sa .sa-figure img, .sa .sa-figure canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
-.sa .sa-figure:has(img[hidden]):not(:has(canvas)) { display: none; }
+.sa .sa-figure canvas, .sa .sa-figure [data-mascot-prop] { position: absolute; inset: 0; }
+.sa .sa-figure[data-animated="true"] img { visibility: hidden; }
+.sa .sa-figure:has([data-mascot-prop][data-composite]:not([hidden])) [data-mascot-still] { visibility: hidden; }
+.sa .sa-figure:has([data-mascot-still][hidden]):not(:has(canvas)) { display: none; }
+.sa .sa-figure[role="button"] { cursor: pointer; border-radius: .5rem; }
+.sa .sa-figure[role="button"]:focus-visible { outline: 2px solid var(--sa-red); outline-offset: 3px; }
 
 .sa .sa-dialog, .sa .sa-fallback .sa-panel {
     width: min(30rem, calc(100% - 2rem));
@@ -114,6 +128,27 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 .sa p[role="status"]:empty { margin: 0; }
 .sa .sa-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sa .sa-tools > button { margin-bottom: .75rem; }
+.sa .sa-search-field { position: relative; margin-block: .3rem; }
+.sa .sa-search-field textarea { box-sizing: border-box; display: block; width: 100%; min-height: 4.2em; height: 4.2em; max-height: 10em; resize: vertical; font: inherit; line-height: 1.4; padding: .6em 54px .6em .7em; border: 1px solid #957f80; border-radius: .7rem; color: var(--sa-ink); background: white; }
+.sa .sa-search-field > button { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; min-width: 44px; padding: 10px; display: grid; place-items: center; border-radius: .55rem; }
+.sa .sa-search-notice { display: block; font-size: .75rem; line-height: 1.4; color: var(--sa-ink); }
+.sa :is(button,a,input,textarea,select):focus-visible { outline: 3px solid #235ba8; outline-offset: 3px; }
+.sa .sa-panel > [data-orchestra-open] {
+    position: absolute; right: 5px; bottom: 5px; z-index: 2; margin: 0;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 6px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #7b6e67;
+    font: 400 13px/1 system-ui, sans-serif;
+}
+.sa .sa-panel > [data-orchestra-open]:hover,
+.sa .sa-panel > [data-orchestra-open]:focus-visible { color: var(--sa-red-dark); background: #f4efeb; }
+@media (pointer: coarse) {
+    .sa .sa-panel > [data-orchestra-open] { min-width: 44px; min-height: 44px; }
+}
 .sa nav, .sa .sa-links { display: grid; gap: .55rem; }
 .sa a.sa-action {
     display: flex;
@@ -157,6 +192,10 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 .sa form[data-ask] { margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--sa-line); }
 .sa .sa-filters { margin-block: .35rem .55rem; }
 .sa .sa-filters summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
+.sa form label.sa-checkbox { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.sa .sa-checkbox input { flex: none; width: 22px; height: 22px; min-height: 22px; margin: 0; accent-color: var(--sa-red); }
+.sa [data-filters] > button { margin-top: .6rem; }
+.sa .sa-course-ongoing { display: inline-block; padding: .15rem .5rem; border-radius: .35rem; font-size: .85rem; font-weight: 700; color: var(--sa-red-dark); background: #fbf1ed; }
 .sa article, .sa .sa-contact {
     margin-block: .6rem;
     padding: .8rem .9rem;
@@ -170,7 +209,7 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 .sa .sa-contact a { padding-block: .5rem; }
 .sa .sa-links { margin-block: .6rem; }
 @media (max-width: 600px) {
-    .sa .sa-launcher .sa-figure { width: 3.6rem; height: 4.15rem; }
+    .sa { --sa-figure-height: min(7rem, 30dvh); }
     .sa .sa-dialog, .sa .sa-fallback .sa-panel {
         width: 100%;
         max-height: calc(100dvh - var(--sa-top) - .6rem);
@@ -182,3 +221,51 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
     }
     .sa .sa-body { padding-block: .85rem max(1rem, var(--sa-bottom)); }
 }
+
+.sa .sa-secondary { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: .7rem; gap: .5rem; }
+.sa .sa-secondary a { display: flex; align-items: center; min-height: 44px; font-size: .85rem; padding-block: .3rem; }
+.sa .sa-topic { display: block; margin-block: .7rem; font-weight: 600; }
+.sa [data-faq-results] small { display: block; }
+.sa .sa-answer p, .sa .sa-answer ul, .sa .sa-answer ol { margin-block: .65rem; }
+.sa .sa-answer a { display: inline; padding: 0; margin: 0; }
+.sa [data-events-results] p { overflow-wrap: anywhere; }
+
+/* The adjustable figure keeps the same proportions on the page and above the modal backdrop. */
+.sa { --sa-figure-height: min(calc(clamp(9rem, 9vw, 16rem) * var(--sa-scale-desktop, 1)), 40dvh); }
+.sa:not(.sa-shortcuts-open) .sa-launcher[aria-expanded="true"] { width: var(--sa-figure-width); height: calc(var(--sa-figure-height) + 2rem + var(--sa-launcher-space)); }
+.sa .sa-dialog {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: hidden;
+}
+.sa .sa-dialog .sa-panel {
+    position: absolute; width: min(30rem, calc(100vw - 2rem));
+    border: 1px solid var(--sa-line); border-radius: 1.25rem; background: var(--sa-paper);
+    box-shadow: 0 16px 65px #210e1738; overflow: visible;
+}
+.sa .sa-dialog .sa-header { border-radius: 1.2rem 1.2rem 0 0; }
+.sa .sa-dialog .sa-body { border-radius: 0 0 1.2rem 1.2rem; padding-bottom: 3rem; }
+.sa input, .sa select, .sa textarea { font-size: max(16px, 1rem); }
+.sa .sa-dialog .sa-panel::after {
+    content: ""; position: absolute; width: 16px; height: 16px; background: var(--sa-paper);
+    transform: rotate(45deg); pointer-events: none;
+}
+.sa .sa-panel[data-tail="right"]::after { right: -9px; top: var(--sa-tail-y, 50%); border-top: 1px solid var(--sa-line); border-right: 1px solid var(--sa-line); }
+.sa .sa-panel[data-tail="left"]::after { left: -9px; top: var(--sa-tail-y, 50%); border-bottom: 1px solid var(--sa-line); border-left: 1px solid var(--sa-line); }
+.sa .sa-panel[data-tail="bottom"]::after { bottom: -9px; left: var(--sa-tail-x, 75%); border-bottom: 1px solid var(--sa-line); border-right: 1px solid var(--sa-line); }
+.sa .sa-panel[data-tail="top"]::after { top: -9px; left: var(--sa-tail-x, 75%); background: #fbf1ed; border-top: 1px solid var(--sa-line); border-left: 1px solid var(--sa-line); }
+.sa .sa-dialog-figure {
+    --sa-figure-width: calc(var(--sa-figure-height) * .9);
+    position: absolute; right: calc(var(--sa-right) + var(--sa-x)); bottom: calc(var(--sa-bottom) + var(--sa-y) + 2rem + var(--sa-launcher-space));
+    width: var(--sa-figure-width); height: var(--sa-figure-height); filter: drop-shadow(0 3px 4px #34111940);
+}
+.sa[data-corner$="left"] .sa-dialog-figure { left: calc(var(--sa-left) + var(--sa-x)); right: auto; }
+.sa[data-corner^="top"] .sa-dialog-figure { top: calc(var(--sa-top) + var(--sa-y)); bottom: auto; }
+.sa .sa-dialog-figure.sa-compact-figure { --sa-figure-height: min(calc(7rem * var(--sa-scale-mobile, 1)), 120px, 22dvh); bottom: 8px; right: 12px; }
+.sa[data-corner$="left"] .sa-dialog-figure.sa-compact-figure { left: 12px; right: auto; }
+.sa[data-corner^="top"] .sa-dialog-figure.sa-compact-figure { top: 8px; bottom: auto; }
+.sa [data-beat-player] iframe { display: block; width: 100%; height: 165px; border: 1px solid var(--sa-line); border-radius: .7rem; margin-top: .8rem; }
+.sa [data-faq-results] > h3 { margin-top: 1rem; }
+.sa [data-faq-results] article > p { font-size: .94rem; line-height: 1.45; }
+.sa-replaced-shortcut { visibility: hidden !important; pointer-events: none !important; }
+.sa.sa-shortcuts-open { z-index: var(--sa-shortcuts-z, 100000); }
+@media (max-width: 600px) { .sa { --sa-figure-height: min(calc(7rem * var(--sa-scale-mobile, 1)), 36dvh); } }
