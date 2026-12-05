@@ -63,19 +63,20 @@
             field.hidden = key !== 'page_id' && !((type === 'course' && ['period_id','group_id'].includes(key)) || (type === 'event' && key === 'occurrence_id'));
             field.querySelector('input').disabled = field.hidden;
         }
+        rows.salsanorLookups?.sync(row);
     }
     rows.querySelectorAll('[data-context-rule]').forEach(fields);
     document.querySelector('[data-add-context]').addEventListener('click', () => {
         if (rows.children.length >= 100) return;
         const clone = document.querySelector('[data-context-template]').content.cloneNode(true);
-        clone.querySelectorAll('[name]').forEach(input => {input.name = input.name.replace('__INDEX__', next);}); next++;
-        const row = clone.querySelector('[data-context-rule]'); rows.append(clone); fields(row); row.querySelector('input').focus();
+        clone.querySelectorAll('[name], [id], [for]').forEach(element => {for(const name of ['name','id','for']) if(element.hasAttribute(name)) element.setAttribute(name,element.getAttribute(name).replace('__INDEX__',next));}); next++;
+        const row = clone.querySelector('[data-context-rule]'); rows.append(clone); fields(row); row.querySelector('[data-context-search], input:not([type="hidden"])').focus();
     });
     rows.addEventListener('change', event => {if(event.target.matches('[data-rule-key="type"]')) fields(event.target.closest('[data-context-rule]'));});
     rows.addEventListener('click', event => {
         const button = event.target.closest('[data-remove-context]'); if(!button) return;
-        const row = button.closest('[data-context-rule]'), focus = row.nextElementSibling?.querySelector('input') || row.previousElementSibling?.querySelector('input') || document.querySelector('[data-add-context]');
-        row.remove(); focus.focus();
+        const row = button.closest('[data-context-rule]'), focus = row.nextElementSibling?.querySelector('input:not([type="hidden"])') || row.previousElementSibling?.querySelector('input:not([type="hidden"])') || document.querySelector('[data-add-context]');
+        rows.salsanorLookups?.dispose(row); row.remove(); focus.focus();
     });
     form.addEventListener('submit', async event => {
         event.preventDefault(); request?.abort(); const controller = request = new AbortController();

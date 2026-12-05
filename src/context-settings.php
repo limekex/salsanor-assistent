@@ -32,9 +32,10 @@ function context_rule_fields(array $row, string $index, string $lang): void
             <?php choices(CONTEXT_TYPES, $row['type'] ?? 'exclude', $lang); ?>
         </select></label>
         <?php foreach (['page_id' => 'Page or content ID', 'period_id' => 'RegiNor period ID', 'group_id' => 'RegiNor group ID', 'occurrence_id' => 'TEC occurrence ID'] as $key => $title): ?>
-            <label class="sa-field" data-context-field="<?= esc_attr($key) ?>"><?= esc_html(label($lang, $title)) ?>
-                <input type="number" min="1" step="1" data-rule-key="<?= esc_attr($key) ?>" name="<?= esc_attr(OPTION . '[context_rules][' . $index . '][' . $key . ']') ?>" value="<?= !empty($row[$key]) ? (int) $row[$key] : '' ?>">
-            </label>
+            <div class="sa-field sa-context-picker" data-context-field="<?= esc_attr($key) ?>">
+                <label for="<?= esc_attr('sa-context-' . $index . '-' . $key) ?>"><?= esc_html(label($lang, $title)) ?></label>
+                <input id="<?= esc_attr('sa-context-' . $index . '-' . $key) ?>" type="number" min="1" step="1" data-rule-key="<?= esc_attr($key) ?>" name="<?= esc_attr(OPTION . '[context_rules][' . $index . '][' . $key . ']') ?>" value="<?= !empty($row[$key]) ? (int) $row[$key] : '' ?>">
+            </div>
         <?php endforeach; ?>
         </div>
         <button type="button" class="button" data-remove-context><?= esc_html(label($lang, 'Remove mapping')) ?></button>
@@ -45,7 +46,9 @@ function context_settings(array $settings, string $lang): void
 {
     ?><p><?= esc_html(label($lang, 'Public pages are detected automatically. Add a mapping to override a page or use general help there. Translations inherit the mapping unless they have their own.')) ?></p>
     <p><?= esc_html(label($lang, 'Course details require both period and group. Events require a concrete occurrence, not a recurring parent. Unpublished or unavailable sources always give general help.')) ?></p>
-    <div data-context-rules><?php foreach ($settings['context_rules'] as $index => $row) context_rule_fields($row, (string) $index, $lang); ?></div>
+    <div data-context-rules data-lookup-url="<?= esc_url(rest_url(REST . '/context/lookup')) ?>" data-nonce="<?= esc_attr(wp_create_nonce('wp_rest')) ?>"
+        data-lookup-text="<?= esc_attr(wp_json_encode(array_combine(['placeholder', 'loading', 'empty', 'error', 'choose', 'count', 'more', 'missing'], array_map(static fn ($text) => label($lang, $text),
+            ['Search by ID or name', 'Loading …', 'No results', 'Could not load choices. Try again.', 'Choose a result or clear the field.', '{count} results. Use arrow keys and Enter to choose.', 'First 20 results. Refine your search.', 'Saved ID is currently unavailable.'])))) ?>"><?php foreach ($settings['context_rules'] as $index => $row) context_rule_fields($row, (string) $index, $lang); ?></div>
     <template data-context-template><?php context_rule_fields([], '__INDEX__', $lang); ?></template>
     <button type="button" class="button" data-add-context><?= esc_html(label($lang, 'Add page mapping')) ?></button>
     <?php

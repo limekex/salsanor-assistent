@@ -62,9 +62,29 @@ try {
     cx(context_api(['url'=>$article,'lang'=>'nb','reference'=>['post_id'=>$nb['courses']]])->get_status()===400,'Client IDs cannot bypass resolver');
     cx(context_api(['url'=>$article,'lang'=>'nb'],'context','GET')->get_status()===404,'No GET context');
     wp_set_current_user(0);cx(context_api(['url'=>$article,'lang'=>'nb'],'context/preview')->get_status()===401,'Anonymous preview denied');
+    cx(context_api(['field'=>'page_id','query'=>'Context'],'context/lookup')->get_status()===401,'Anonymous lookup denied');
     $admin=get_users(['role'=>'administrator','number'=>1])[0];wp_set_current_user($admin->ID);
     cx(context_api(['url'=>$article,'lang'=>'nb','rules'=>[['page_id'=>$nb['article'],'type'=>'exclude']]],'context/preview')->get_data()['source']==='excluded','Authorized unsaved preview');
     cx(options()['context_rules']===[],'Preview never persists settings');
+    $lookup=static fn(array $body)=>context_api($body,'context/lookup');
+    foreach(['nb','en','es'] as $lang)foreach(['home','courses','membership','unknown','faq','article']as$kind){
+        $id=$GLOBALS['sa_context_pages'][$lang][$kind];
+        foreach([['query'=>(string)$id],['query'=>"Context $kind $lang"],['id'=>$id]]as$search){
+            $response=$lookup(['field'=>'page_id']+$search);$items=$response->get_data()['items'];
+            cx(in_array($id,array_column($items,'id'),true),'Picker finds public ID/title across content types and languages');
+            cx(!str_contains(json_encode($items),'synthetic@example.org'),'Picker does not expose content');
+        }
+    }
+    $items=$lookup(['field'=>'period_id','query'=>'Vår'])->get_data()['items'];cx(array_column($items,'id')===[11,22],'Same period titles retain IDs');
+    $items=$lookup(['field'=>'group_id','query'=>'Salsa','period_id'=>22])->get_data()['items'];cx(array_column($items,'id')===[202]&&$items[0]['period']['id']===22,'Group search constrained by selected period');
+    cx($lookup(['field'=>'group_id','id'=>303])->get_data()['items']===[],'Hidden groups never offered');
+    cx($lookup(['field'=>'group_id','id'=>202])->get_data()['items'][0]['period']['id']===22,'Group hydration includes period identity');
+    foreach(['draft','private','publish']as$status){wp_update_post(['ID'=>$nb['unknown'],'post_status'=>$status,'post_password'=>$status==='publish'?'test':'']);cx($lookup(['field'=>'page_id','id'=>$nb['unknown']])->get_data()['items']===[],'Lookup excludes protected objects');}wp_update_post(['ID'=>$nb['unknown'],'post_status'=>'publish','post_password'=>'']);
+    foreach([['field'=>'user_id'],['field'=>'page_id','query'=>str_repeat('x',101)],['field'=>'page_id','id'=>-1]]as$invalid)cx($lookup($invalid)->get_status()===400,'Invalid lookup request rejected');
+    $GLOBALS['sa_context_fail']=true;cx($lookup(['field'=>'period_id'])->get_status()===503,'Missing catalog reports lookup failure');$GLOBALS['sa_context_fail']=false;
+    for($i=0;$i<23;$i++){$id=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'Picker pagination '.$i]);$created[]=$id;}
+    $r=$lookup(['field'=>'page_id','query'=>'Picker pagination']);cx(count($r->get_data()['items'])===20&&$r->get_data()['more'],'Bounded choices signal refinement');
+    cx($lookup(['field'=>'page_id','id'=>$id])->get_data()['items'][0]['id']===$id,'Saved ID beyond first result window resolves');
     $invalid=sanitize_settings(['_section'=>'context','context_rules'=>[['page_id'=>$nb['unknown'],'type'=>'course','period_id'=>11,'group_id'=>'-1']]]);cx($invalid['context_rules']===[],'Invalid configuration preserves old value');
     $valid=validate_context_rules([['page_id'=>$nb['unknown'],'type'=>'course','period_id'=>'11','group_id'=>'101']]);cx($valid[0]['group_id']===101,'IDs normalized');
     try{validate_context_rules([$valid[0],$valid[0]]);cx(false,'Duplicate rules rejected');}catch(InvalidArgumentException){cx(true,'Duplicate rules rejected');}
@@ -73,6 +93,7 @@ try {
     $capture=static function($args)use(&$queries){$queries[]=$args;return$args;};add_filter('tribe_repository_events_query_args',$capture);
     foreach($events as $event){if($event->post_password||get_post_meta($event->ID,'_EventHideFromUpcoming',true))continue;$r=context_read(get_permalink($event->ID));if($r['type']==='event'){cx($r['reference']['event_id']===$event->ID,'Actual TEC event identity');cx(str_starts_with($r['reference']['occurrence_key'],$event->ID.':'),'Occurrence key includes time');$found++;}}
     remove_filter('tribe_repository_events_query_args',$capture);cx($found>=2,'At least two real TEC events');cx((bool)array_filter($queries,static fn($q)=>isset($q['name'],$q['lang'])&&array_key_exists('hide_subsequent_recurrences',$q)&&$q['hide_subsequent_recurrences']===false),'Read filters applied to actual TEC query');
+    foreach($events as $event){if($event->post_password||get_post_meta($event->ID,'_EventHideFromUpcoming',true))continue;foreach([['query'=>$event->post_title],['id'=>$event->ID]]as$search){$items=$lookup(['field'=>'occurrence_id']+$search)->get_data()['items'];cx(in_array($event->ID,array_column($items,'id'),true),'TEC choices by title and ID');cx((bool)preg_match('/[0-9]{4}-[0-9]{2}-[0-9]{2}/',$items[0]['description']??''),'TEC choices include date');}}
     // Decorated Pro virtual occurrences: separate keys even with one parent/title.
     $parent=$events[0];$event=tribe_get_event($parent->ID);$virtual=clone$event;$virtual->ID=90000001;$virtual->dates=(object)['start'=>new DateTimeImmutable('2027-01-12T18:00:00+01:00'),'end'=>new DateTimeImmutable('2027-01-12T20:00:00+01:00')];
     $normalize=static fn($id)=>$id===90000001?$parent->ID:$id;add_filter('tec_events_custom_tables_v1_normalize_occurrence_id',$normalize);

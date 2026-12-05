@@ -4,6 +4,12 @@ namespace SalsaNor\Assistant;
 
 /** Built-in Spanish UI; WPML String Translation can override each source string. */
 const SPANISH = [
+    'Search by ID or name' => 'Buscar por ID o nombre',
+    'Could not load choices. Try again.' => 'No se pudieron cargar las opciones. Inténtalo de nuevo.',
+    'Choose a result or clear the field.' => 'Elige un resultado o vacía el campo.',
+    '{count} results. Use arrow keys and Enter to choose.' => '{count} resultados. Usa las flechas y Enter para elegir.',
+    'First 20 results. Refine your search.' => 'Se muestran los primeros 20 resultados. Afina la búsqueda.',
+    'Saved ID is currently unavailable.' => 'El ID guardado no está disponible en este momento.',
     'Page context' => 'Contexto de página',
     'Home' => 'Inicio',
     'Course listing' => 'Lista de cursos',

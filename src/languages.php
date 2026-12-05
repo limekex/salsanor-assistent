@@ -10,6 +10,12 @@ const LANGUAGES = ['nb' => 'Norwegian', 'en' => 'English', 'es' => 'Spanish'];
 // The English source also identifies the string in WPML String Translation.
 const STRING_CONTEXT = 'SalsaNor-assistent';
 const BOKMAL = [
+    'Search by ID or name' => 'Søk på ID eller navn',
+    'Could not load choices. Try again.' => 'Kunne ikke hente valg. Prøv igjen.',
+    'Choose a result or clear the field.' => 'Velg et treff eller tøm feltet.',
+    '{count} results. Use arrow keys and Enter to choose.' => '{count} treff. Bruk piltastene og Enter for å velge.',
+    'First 20 results. Refine your search.' => 'De første 20 treffene vises. Presiser søket.',
+    'Saved ID is currently unavailable.' => 'Lagret ID er ikke tilgjengelig akkurat nå.',
     'Page context' => 'Sidekontekst',
     'Home' => 'Forside',
     'Course listing' => 'Kursoversikt',
