@@ -10,6 +10,7 @@ const LANGUAGES = ['nb' => 'Norwegian', 'en' => 'English', 'es' => 'Spanish'];
 // The English source also identifies the string in WPML String Translation.
 const STRING_CONTEXT = 'SalsaNor-assistent';
 const BOKMAL = [
+    'Show more results' => 'Vis flere treff',
     'Search by ID or name' => 'Søk på ID eller navn',
     'Could not load choices. Try again.' => 'Kunne ikke hente valg. Prøv igjen.',
     'Choose a result or clear the field.' => 'Velg et treff eller tøm feltet.',

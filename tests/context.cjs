@@ -62,6 +62,9 @@ function model(body) {
         checks.push('Source error, expired response and language mismatch clear context');
         mode='short';await page.evaluate(()=>api.refresh());await ready();mode='hold';await page.clock.runFor(2100);assert.equal((await current()).type,'unknown');checks.push('Expiration invalidates before pending replacement');
         mode='normal';await page.evaluate(()=>api.refresh());await ready();
+        mode='hold';await page.evaluate(()=>{window.refreshFinished=false;void api.refresh().then(()=>window.refreshFinished=true);});await page.clock.runFor(11000);
+        assert.equal(await page.evaluate(()=>window.refreshFinished),true,'A stalled request must settle instead of blocking retries forever');
+        const stalledCount=requests.length;mode='normal';await page.clock.runFor(31000);await ready();assert.ok(requests.length>stalledCount);checks.push('Stalled request times out and retries automatically');
         await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));assert.equal((await current()).type,'unknown');
         await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await ready();checks.push('Synthetic bfcache lifecycle clears and revalidates');
         await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});assert.equal((await current()).type,'unknown');

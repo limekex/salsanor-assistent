@@ -48,7 +48,7 @@ function context_settings(array $settings, string $lang): void
     <p><?= esc_html(label($lang, 'Course details require both period and group. Events require a concrete occurrence, not a recurring parent. Unpublished or unavailable sources always give general help.')) ?></p>
     <div data-context-rules data-lookup-url="<?= esc_url(rest_url(REST . '/context/lookup')) ?>" data-nonce="<?= esc_attr(wp_create_nonce('wp_rest')) ?>"
         data-lookup-text="<?= esc_attr(wp_json_encode(array_combine(['placeholder', 'loading', 'empty', 'error', 'choose', 'count', 'more', 'missing'], array_map(static fn ($text) => label($lang, $text),
-            ['Search by ID or name', 'Loading …', 'No results', 'Could not load choices. Try again.', 'Choose a result or clear the field.', '{count} results. Use arrow keys and Enter to choose.', 'First 20 results. Refine your search.', 'Saved ID is currently unavailable.'])))) ?>"><?php foreach ($settings['context_rules'] as $index => $row) context_rule_fields($row, (string) $index, $lang); ?></div>
+            ['Search by ID or name', 'Loading …', 'No results', 'Could not load choices. Try again.', 'Choose a result or clear the field.', '{count} results. Use arrow keys and Enter to choose.', 'Show more results', 'Saved ID is currently unavailable.'])))) ?>"><?php foreach ($settings['context_rules'] as $index => $row) context_rule_fields($row, (string) $index, $lang); ?></div>
     <template data-context-template><?php context_rule_fields([], '__INDEX__', $lang); ?></template>
     <button type="button" class="button" data-add-context><?= esc_html(label($lang, 'Add page mapping')) ?></button>
     <?php

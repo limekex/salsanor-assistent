@@ -1,5 +1,5 @@
 const figures = new Set(['Guiro', 'Sving', 'Conga', 'Campana', 'Piano', 'Kontrabass', 'Timbales', 'Bongos', 'Maracas', 'Mikrofon']);
-import { seasons as seasonCatalog } from '../season-catalog.js?v=0.9.1';
+import { seasons as seasonCatalog } from '../season-catalog.js?v=0.9.2';
 const seasons = Object.fromEntries(Object.entries(seasonCatalog).map(([key, value]) => [key, value.property]));
 const abortError = () => new DOMException('Aborted', 'AbortError');
 

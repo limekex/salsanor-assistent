@@ -4,6 +4,7 @@ namespace SalsaNor\Assistant;
 
 /** Built-in Spanish UI; WPML String Translation can override each source string. */
 const SPANISH = [
+    'Show more results' => 'Mostrar más resultados',
     'Search by ID or name' => 'Buscar por ID o nombre',
     'Could not load choices. Try again.' => 'No se pudieron cargar las opciones. Inténtalo de nuevo.',
     'Choose a result or clear the field.' => 'Elige un resultado o vacía el campo.',

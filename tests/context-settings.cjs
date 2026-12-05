@@ -7,7 +7,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
     try {
         await fs.mkdir(out,{recursive:true});const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
         await page.route(url=>!url.href.startsWith(base+'/'),route=>route.abort());
-        await page.goto(base+'/wp-login.php',{waitUntil:'domcontentloaded'});await page.locator('#user_login').fill(account.user);await page.locator('#user_pass').fill(account.password);await page.locator('#wp-submit').click();await page.waitForURL('**/wp-admin/**',{waitUntil:'domcontentloaded'});
+        await page.goto(base+'/wp-login.php',{waitUntil:'domcontentloaded'});
+        // WordPress moves focus after 200 ms; do not race that script while filling credentials.
+        await page.waitForFunction(()=>document.activeElement?.id==='user_login');
+        await page.locator('#user_login').fill(account.user);await page.locator('#user_pass').fill(account.password);await page.locator('#wp-submit').click();await page.waitForURL('**/wp-admin/**',{waitUntil:'domcontentloaded'});
         await page.goto(base+'/wp-admin/options-general.php?page=salsanor-assistent&tab=context',{waitUntil:'domcontentloaded'});
         const rows=page.locator('[data-context-rule]'),add=page.locator('[data-add-context]'),preview=page.locator('[data-context-preview]'),status=preview.locator('[data-context-status]'),form=page.locator('form[action$="options.php"]');
         const previous=await rows.evaluateAll(rows=>rows.map(row=>Object.fromEntries([...row.querySelectorAll('[data-rule-key]')].map(input=>[input.dataset.ruleKey,input.value]))));
@@ -26,9 +29,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             else await list.getByRole('option').filter({hasText:'#'+id+' ·'}).click();
             assert.equal(await row.locator('[data-rule-key="'+key+'"]').inputValue(),String(id));
         };
-        let lookupError=false, oldLookup;
+        let lookupError=false, oldLookup, holdHydration=false, hydration, failMore=true;const lookupPages=[];
         await page.route(url=>url.searchParams.get('rest_route')==='/salsanor-assistent/v1/context/lookup',async route=>{
             const body=route.request().postDataJSON();
+            if(body.query==='Paged choices'){
+                lookupPages.push(body.page);if(body.page===2&&failMore)return route.fulfill({status:503,json:{error:'retry'}});
+                const items=Array.from({length:23},(_,i)=>({id:9000+i,title:'Identical title',description:'Occurrence '+i}));
+                return route.fulfill({json:{items:items.slice((body.page-1)*20,body.page*20),more:body.page===1,page:body.page}});
+            }
+            if(holdHydration && body.field==='page_id' && body.id===account.faq){hydration=route;return;}
             if(body.query==='old race'){oldLookup=route;return;}
             if(body.query==='new race')return route.fulfill({json:{items:[{id:888,title:'Current result',description:'Page'}],more:false}});
             if(!['period_id','group_id'].includes(body.field))return route.continue();
@@ -56,6 +65,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             assert.ok(oldLookup);await oldLookup.fulfill({json:{items:[{id:777,title:'Old result',description:'Page'}],more:false}});await page.waitForTimeout(100);
             assert.equal(await row.locator('[role="option"]').filter({hasText:'Old result'}).count(),0);await page.locator('h1').click();assert.equal(await search(row,'page_id').getAttribute('aria-expanded'),'false');
             await page.evaluate(()=>window.fetch=window.originalLookupFetch);await choose(row,'page_id',String(account.faq),account.faq);checks.push('Inline loading, unresolved-text validation, stale response rejection and outside close');
+            await search(row,'page_id').fill('Paged choices');const more=row.locator('.sa-context-more').first();await more.waitFor();
+            assert.equal(await row.locator('[role="option"]').count(),20);
+            for(const width of [320,1280]){
+                await page.setViewportSize({width,height:900});const audit=await new AxeBuilder({page}).include('.sa-settings').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+                audits.push({width,paginated:true,violations:audit.violations,incomplete:audit.incomplete.map(x=>x.id)});assert.deepEqual(audit.violations.map(x=>x.id),[]);
+                await page.screenshot({path:out+'/lookup-more-'+width+'.png',fullPage:true});
+            }
+            await search(row,'page_id').press('Tab');assert.equal(await more.evaluate(n=>document.activeElement===n),true);
+            await more.press('Enter');await row.locator('[data-context-field="page_id"] .sa-context-results p').getByText(/Could not load|Kunne ikke/).waitFor();assert.equal(await row.locator('[role="option"]').count(),20);
+            failMore=false;await more.evaluate(n=>{n.click();n.click();});await page.waitForFunction(()=>document.querySelectorAll('[data-context-field="page_id"] [role="option"]').length===23);
+            assert.deepEqual(lookupPages,[1,2,2]);assert.equal(await search(row,'page_id').evaluate(n=>document.activeElement===n),true);
+            await search(row,'page_id').press('Enter');assert.equal(await row.locator('[data-rule-key="page_id"]').inputValue(),'9020');
+            await choose(row,'page_id',String(account.faq),account.faq);checks.push('Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored');
             await row.locator('[data-rule-key="type"]').selectOption('course');assert.equal(await search(row,'group_id').isVisible(),true);assert.equal(await search(row,'occurrence_id').isVisible(),false);
             await choose(row,'group_id','202',202,true);assert.equal(await row.locator('[data-rule-key="period_id"]').inputValue(),'22');assert.match(await search(row,'period_id').inputValue(),/Spring B/);
             await choose(row,'period_id','11',11);assert.equal(await row.locator('[data-rule-key="group_id"]').inputValue(),'');
@@ -71,6 +93,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             await search(row,'occurrence_id').press('ArrowDown');await search(row,'occurrence_id').press('Enter');assert.ok(Number(await row.locator('[data-rule-key="occurrence_id"]').inputValue())>0);checks.push('Actual TEC choice includes occurrence ID and date');
             await row.locator('[data-rule-key="type"]').selectOption('faq');await preview.locator('button').click();await preview.locator('[data-context-result] a').waitFor();assert.equal(await preview.locator('[data-context-result] a').getAttribute('href'),faq.url);
             await save();assert.equal(await rows.first().locator('[data-rule-key="type"]').inputValue(),'faq');await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'));checks.push('Saving stores numeric ID and restores its name on reload');
+            holdHydration=true;await page.reload({waitUntil:'domcontentloaded'});await rows.first().locator('.sa-lookup-busy').waitFor();await page.locator('h1').click();
+            assert.ok(hydration);holdHydration=false;await hydration.fulfill({json:{items:[{id:account.faq,title:'Må jeg ha partner på kurs?',description:'FAQ · NB'}],more:false}}).catch(()=>{});
+            await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'),null,{timeout:2000});checks.push('Clicking elsewhere does not cancel saved-label hydration');
             await rows.first().locator('[data-rule-key="type"]').selectOption('exclude');await preview.locator('[name="url"]').fill(faq.url);await preview.locator('button').click();await status.getByText(/Kun generell hjelp|General help only/).waitFor();
             await page.reload({waitUntil:'domcontentloaded'});assert.equal(await rows.first().locator('[data-rule-key="type"]').inputValue(),'faq');checks.push('Preview does not save unsaved exclusion');
             await add.click();await choose(rows.last(),'page_id',String(account.faq),account.faq);await save();assert.equal(await rows.count(),1);assert.equal(await page.locator('.settings-error').count()>0,true);checks.push('Duplicate mappings rejected without losing previous settings');

@@ -41,11 +41,17 @@ export function connectPageContext(panel) {
         invalidate(); const request = route(); signature = request?.key || ''; retryAt = Infinity;
         if (disposed || document.hidden || !request) return general();
         const token = generation, started = performance.now(), pending = controller = new AbortController();
+        let deadline;
         try {
-            const response = await fetch(panel.dataset.contextUrl, {method:'POST',credentials:'same-origin',cache:'no-store',signal:pending.signal,
-                headers:{'Content-Type':'application/json'},body:JSON.stringify({url:request.url,lang:request.lang})});
-            if (!response.ok) throw Error('Context unavailable');
-            const data = await response.json();
+            const data = await Promise.race([
+                (async () => {
+                    const response = await fetch(panel.dataset.contextUrl, {method:'POST',credentials:'same-origin',cache:'no-store',signal:pending.signal,
+                        headers:{'Content-Type':'application/json'},body:JSON.stringify({url:request.url,lang:request.lang})});
+                    if (!response.ok) throw Error('Context unavailable');
+                    return response.json();
+                })(),
+                new Promise((resolve,reject) => {deadline = setTimeout(() => {pending.abort();reject(Error('Context timeout'));},10000);})
+            ]);
             if (disposed || token !== generation || pending.signal.aborted || route()?.key !== request.key) return current();
             if (data.schema !== 1 || !types.has(data.type) || data.language !== baseLanguage(request.lang)
                 || baseLanguage(data.site_language) !== data.language || !Number.isFinite(data.now) || !Number.isFinite(data.expires_at)
@@ -57,7 +63,7 @@ export function connectPageContext(panel) {
         } catch {
             if (token === generation) { snapshot = undefined; retryAt = performance.now()+30000; }
             return general();
-        } finally { if (token === generation) controller = undefined; }
+        } finally { clearTimeout(deadline); if (token === generation) controller = undefined; }
     }
     const changed = () => { if (!disposed) void refresh(); };
     const pageHidden = () => { invalidate(); retryAt = 0; };

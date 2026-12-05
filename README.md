@@ -4,6 +4,10 @@ WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor
 
 Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Grunnlaget for sidekontekst er implementert i 0.9.0. Sidebevisste handlinger, invitasjoner, kursveiledning, rytmeøvelser og kildebasert AI følger i egne oppgaver.
 
+## Nytt i 0.9.2
+
+Review av sidekonteksten: «Vis flere treff» gjør alle søkeresultater tilgjengelige, også når mange kurs eller arrangementsdatoer har samme navn. Lagrede navn hentes ferdig selv om man klikker et annet sted. Kontekst- og feltoppslag får tidsavbrudd etter ti sekunder; konteksten prøves automatisk igjen. Se [review og kontroller](docs/releases/0.9.2.md).
+
 ## Nytt i 0.9.1
 
 Alle ID-feltene under **Sidekontekst** har dynamisk søk på ID og navn. Side-/innholdssøk fungerer uansett valgt sidetype og viser innholdstype og språk. RegiNor-grupper viser tilhørende periode; gruppevalg fyller perioden, og periodebytte tømmer gruppevalget. TEC-valg viser konkret forekomst-ID og dato. Lagrede valg får navn ved gjenåpning. Søkefeltene har tastaturbetjening, skjermleserstatus og venteindikator inne i feltet. Se [testleveransen](docs/releases/0.9.1.md).
@@ -54,7 +58,7 @@ Easter-egget har en adaptiv konsertscene med alle ti assistenter. Klikk på figu
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp testpakkens `salsanor-assistent-v0.9.1.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.9.2.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
 
 RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 

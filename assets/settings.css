@@ -60,6 +60,8 @@
 .sa-context-results li small { margin-top: .2rem; }
 .sa-context-results li:hover, .sa-context-results li[aria-selected="true"] { background: #e9f3fa; color: #1d2327; outline: 2px solid #2271b1; outline-offset: -2px; }
 .sa-context-results p { margin: .6rem; }
+.sa-settings .sa-context-results .sa-context-more { margin: .5rem; min-height: 44px; }
+.sa-context-results .sa-context-more[hidden] { display: none; }
 .sa-lookup-busy::after { content: ''; position: absolute; bottom: .55rem; right: .65rem; width: .85rem; height: .85rem; border: 2px solid #8c8f94; border-top-color: #2271b1; border-radius: 50%; animation: sa-lookup-spin .8s linear infinite; pointer-events: none; }
 @keyframes sa-lookup-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sa-lookup-busy::after { animation: none; } }
