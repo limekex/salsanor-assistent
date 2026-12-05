@@ -7,7 +7,7 @@ namespace SalsaNor\Assistant;
 const FIGURES = ['Guiro' => 'Güiro', 'Sving' => 'Sving', 'Conga' => 'Conga', 'Campana' => 'Campana', 'Piano' => 'Piano', 'Kontrabass' => 'Kontrabass', 'Timbales' => 'Timbales', 'Bongos' => 'Bongos', 'Maracas' => 'Maracas', 'Mikrofon' => 'Mikrofon'];
 const AUDIENCES = ['everyone' => 'All visitors', 'logged_in' => 'Logged-in users only', 'admins' => 'Administrators only'];
 const CORNERS = ['bottom-right' => 'Bottom right', 'bottom-left' => 'Bottom left', 'top-right' => 'Top right', 'top-left' => 'Top left'];
-const TABS = ['assistant' => 'Assistant', 'pages' => 'Pages and languages', 'contacts' => 'Recipients', 'memberships' => 'Membership products', 'knowledge' => 'Questions and calendar', 'statistics' => 'Search statistics'];
+const TABS = ['assistant' => 'Assistant', 'pages' => 'Pages and languages', 'context' => 'Page context', 'contacts' => 'Recipients', 'memberships' => 'Membership products', 'knowledge' => 'Questions and calendar', 'statistics' => 'Search statistics'];
 const DESTINATIONS = ['courses' => 'Courses', 'membership' => 'Membership', 'contact' => 'Contact', 'faq' => 'Questions and answers', 'events' => 'Calendar'];
 const RECIPIENTS = ['norway' => 'Norway', 'oslo' => 'Oslo courses', 'trondheim' => 'Trondheim'];
 const MAX_OFFSET = 400;
@@ -116,6 +116,10 @@ function sanitize_settings($input): array
         if ($valid) $clean['faq_aliases'] = $aliases;
         else add_settings_error(OPTION, 'aliases_invalid', label(admin_language(), 'Check the synonym format and published FAQ IDs. Previous synonyms were kept.'));
     }
+    if (($section === 'context' || $section === 'all') && isset($input['context_rules'])) {
+        try { $clean['context_rules'] = validate_context_rules($input['context_rules']); }
+        catch (\InvalidArgumentException) { add_settings_error(OPTION, 'context_invalid', label(admin_language(), 'Check page mappings and required IDs. Previous mappings were kept.')); }
+    } elseif ($section === 'context') $clean['context_rules'] = [];
     return $clean;
 }
 
@@ -172,6 +176,7 @@ function settings_page(): void
             match ($tab) {
                 'assistant' => assistant_settings($settings, $lang),
                 'pages' => page_settings($settings, $lang),
+                'context' => context_settings($settings, $lang),
                 'contacts' => contact_settings($settings, $lang),
                 'memberships' => membership_settings($settings, $lang),
                 'knowledge' => knowledge_settings($settings, $lang),
@@ -181,6 +186,7 @@ function settings_page(): void
             ?>
         </form>
         <?php if ($tab === 'knowledge') knowledge_test($lang); ?>
+        <?php if ($tab === 'context') context_preview($lang); ?>
         <?php if ($tab === 'statistics') statistics_report($lang); ?>
     </div>
     <?php

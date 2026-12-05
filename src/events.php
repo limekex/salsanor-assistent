@@ -93,7 +93,7 @@ function events_response(\WP_REST_Request $request, string $lang, string $code):
         // A bounded scan fills pages after excluding cancelled and non-public entries.
         for ($batch = 1; $batch <= 5; $batch++) {
             $repository = tribe_events()->where('status', 'publish')->where('hidden', false)
-                ->set_args(['hide_subsequent_recurrences' => false, 'lang' => $code])
+                ->where_args(['hide_subsequent_recurrences' => false, 'lang' => $code])
                 ->where('date_overlaps', $from->modify('-1 day'), $to)
                 ->order_by('event_date', 'ASC')->per_page(200)->page($batch);
             if ($request['category']) $repository->where('event_category', (int) $request['category']);

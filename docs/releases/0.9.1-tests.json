@@ -1,0 +1,56 @@
+{
+  "version": "0.9.1",
+  "passed": true,
+  "php": {
+    "passed": true,
+    "checks": 346,
+    "wp": "7.1.4",
+    "tec": "6.18.5",
+    "notes": [
+      "Isolated WordPress and actual TEC; synthetic RegiNor/WPML contracts and decorated Pro occurrence objects. Real WPML/TEC Pro staging remains open."
+    ]
+  },
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Page/content lookup by ID and title for every page type, with keyboard selection",
+      "Inline loading, unresolved-text validation, stale response rejection and outside close",
+      "Group selection fills period; changing period clears group and filters choices",
+      "Lookup failure preserves no stale ID; Escape and retry work",
+      "Missing real RegiNor yields general preview even for a selected fixture course",
+      "Actual TEC choice includes occurrence ID and date",
+      "Saving stores numeric ID and restores its name on reload",
+      "Preview does not save unsaved exclusion",
+      "Duplicate mappings rejected without losing previous settings",
+      "Keyboard add/remove focus and clearing all mappings"
+    ],
+    "audits": [
+      {
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 1280,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "build": {
+    "passed": true,
+    "reproducible": true,
+    "sha256": "0ef0297bb11239fa249bb5a4ca950ba345c4fde4ac9737369a0379b8aed2b71a"
+  },
+  "notes": [
+    "Initial browser attempts timed out waiting for unrelated dashboard load resources. The fixture now blocks external requests and waits for DOM/control readiness.",
+    "Browser uses actual WordPress page/FAQ and TEC lookups; RegiNor picker responses are fixtures. PHP validates the public Catalog contract.",
+    "Two axe checks (320/1280 px) and keyboard tests passed. Manual screen-reader and commercial-integration staging checks remain open.",
+    "No production installation."
+  ]
+}
