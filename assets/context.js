@@ -85,5 +85,5 @@ export function connectPageContext(panel) {
         panel.removeEventListener('assistant_disabled',dispose);
     }
     panel.addEventListener('assistant_disabled',dispose);
-    const api = Object.freeze({current,refresh,dispose}); panel.salsanorContext = api; void refresh(); return api;
+    const api = Object.freeze({current,refresh,dispose,request:()=>disposed || document.hidden ? null : (()=>{const r=route();return r ? freeze({url:r.url,lang:r.lang}) : null;})()}); panel.salsanorContext = api; void refresh(); return api;
 }

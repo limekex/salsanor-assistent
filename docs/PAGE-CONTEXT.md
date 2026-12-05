@@ -1,6 +1,6 @@
 # Offentlig sidekontekst – kontrakt 1
 
-Implementert i testversjon 0.9.0 for [#3](https://github.com/limekex/salsanor-assistent/issues/3). Dette er identitetsgrunnlaget for #4. Det endrer ikke menyen, søkeresultater eller annonseringer og bruker ingen AI.
+Implementert i testversjon 0.9.0 for [#3](https://github.com/limekex/salsanor-assistent/issues/3). Dette er identitetsgrunnlaget for #4. Fra 0.10.0 brukes det av [sidehjelpen](CONTEXTUAL-HELP.md), som revaliderer kildene før menyvalg og svar. Det brukes ingen AI.
 
 ## Oppslag og tillitsgrense
 
@@ -16,7 +16,7 @@ TEC bruker `Tribe__Events__Rewrite::parse_request` og repository med `where_args
 
 FAQ er offentlige `avada_faq`, artikler offentlige `post`; vanlige sider kan kobles eksplisitt. Passord, ikke-offentlig posttype/status, feil språk, kildefeil, avpublisering og utløpt katalog gir generell hjelp. Ingen norsk reserveartikkel fremstilles som engelsk/spansk kontekst. Forside kan være statisk eller bloggoversikt.
 
-**Modellen er ingen adgangsbillett eller faktacache.** #4 og senere svar-/handlingsendepunkter må kalle `resolve_page_context` på nytt i aktuell språk-kontekst og deretter lese fakta fra eksisterende adaptere. De må aldri stole på en `reference` innsendt av nettleseren, eller bruke et tidligere arrangementstidspunkt/pris fra en lagret modell. Denne leveransen bruker ennå ikke modellen til svar eller handlinger.
+**Modellen er ingen adgangsbillett eller faktacache.** #4 og senere svar-/handlingsendepunkter må kalle `resolve_page_context` på nytt i aktuell språk-kontekst og deretter lese fakta fra eksisterende adaptere. De må aldri stole på en `reference` innsendt av nettleseren, eller bruke et tidligere arrangementstidspunkt/pris fra en lagret modell. Sidehjelpen i 0.10.0 gjør dette gjennom `context_help` og aksepterer kun en avgrenset URL, aldri en klientreferanse.
 
 ## Svarskjema
 

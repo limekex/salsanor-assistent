@@ -60,7 +60,7 @@
         const type = row.querySelector('[data-rule-key="type"]').value;
         for (const field of row.querySelectorAll('[data-context-field]')) {
             const key = field.dataset.contextField;
-            field.hidden = key !== 'page_id' && !((type === 'course' && ['period_id','group_id'].includes(key)) || (type === 'event' && key === 'occurrence_id'));
+            field.hidden = !['page_id','faq_id'].includes(key) && !((type === 'course' && ['period_id','group_id'].includes(key)) || (type === 'event' && key === 'occurrence_id'));
             field.querySelector('input').disabled = field.hidden;
         }
         rows.salsanorLookups?.sync(row);

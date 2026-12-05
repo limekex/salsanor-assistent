@@ -78,13 +78,7 @@ function course_response(WP_REST_Request $request, string $lang, string $provide
         };
         $catalog = (new Catalog($clock))->read();
         source_read('courses');
-        $page = class_exists(PublicSite::class) && is_callable([PublicSite::class, 'pageId']) ? PublicSite::pageId() : 0;
-        $queryBase = $page ? (string) get_permalink($page) : $fallback['url'];
-        $pretty = $page && class_exists(PublicRoutes::class) && is_callable([PublicRoutes::class, 'enabled'])
-            && is_callable([PublicRoutes::class, 'url']) && PublicRoutes::enabled();
-        $detail = static fn (int $period, int $group): string => $pretty
-            ? PublicRoutes::url($period, $group, $providerLang)
-            : ($page ? add_query_arg('rnl_course', $group, $queryBase) : $fallback['url']);
+        $detail = static fn (int $period, int $group): string => course_detail_url($period, $group, $lang, $providerLang);
         $args = array_intersect_key($request->get_params(), array_flip(['q', 'period', 'level', 'style', 'weekday', 'page', 'show_ongoing']));
         if ($request->get_method() === 'POST') {
             // Course phrases are accepted only in the request body.
@@ -100,6 +94,13 @@ function course_response(WP_REST_Request $request, string $lang, string $provide
         do_action('salsanor_assistent_catalog_error', $error);
         return response(['lang' => $lang, 'items' => [], 'fallback_url' => $fallback['url']], 503);
     }
+}
+
+function course_detail_url(int $period, int $group, string $lang, string $code): string
+{
+    $page = is_callable([PublicSite::class, 'pageId']) ? PublicSite::pageId() : 0;
+    if ($page && is_callable([PublicRoutes::class, 'enabled']) && is_callable([PublicRoutes::class, 'url']) && PublicRoutes::enabled()) return PublicRoutes::url($period, $group, $code);
+    return $page ? add_query_arg(['rnl_period' => $period, 'rnl_course' => $group], get_permalink($page)) : landing('courses', $lang)['url'];
 }
 
 function plain(string $value): string
@@ -250,7 +251,7 @@ function project_courses(array $catalog, array $filters, string $lang, callable 
         if ((isset($filters['period']) && (int) $filters['period'] !== $periodId)
             || (isset($filters['style']) && $filters['style'] !== $style)
             || (isset($filters['level']) && ($filters['level'] === 'beginner'
-                ? !preg_match('/(?:^|\W)(intro|introkurs|nybegynner\w*|beginner\w*|introduction)(?:\W|$)/i', search_text("$title $level"))
+                ? !preg_match('/(?:^|\W)(intro|introkurs|nybegynner\w*|beginner\w*|introduction|principiante\w*|iniciacion)(?:\W|$)/i', search_text("$title $level"))
                 : $filters['level'] !== $level))) {
             continue;
         }
