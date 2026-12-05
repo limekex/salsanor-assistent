@@ -1,0 +1,241 @@
+{
+  "version": "0.10.0",
+  "date": "2026-12-05",
+  "passed": true,
+  "suites": [
+    {
+      "name": "phase-b PHP",
+      "exitCode": 0,
+      "seconds": 1.8,
+      "output": "{\n    \"passed\": true,\n    \"checks\": 179,\n    \"questions\": 40,\n    \"wp\": \"7.1.4\",\n    \"tec\": \"6.18.5\",\n    \"warm_faq_p95_ms\": 1.2,\n    \"notes\": [\n        \"WPML hook fixture; actual WPML remains a staging check\",\n        \"TEC Pro virtual occurrence contract modeled; Pro installation remains a staging check\"\n    ]\n}\n"
+    },
+    {
+      "name": "cache PHP",
+      "exitCode": 0,
+      "seconds": 0.47,
+      "output": "{\"passed\":true,\"checks\":67,\"note\":\"LiteSpeed hook contract tested; no production cache purged\"}\n"
+    },
+    {
+      "name": "phase-c PHP",
+      "exitCode": 0,
+      "seconds": 0.62,
+      "output": "{\"passed\":true,\"checks\":32}\n"
+    },
+    {
+      "name": "enhancements PHP",
+      "exitCode": 0,
+      "seconds": 0.61,
+      "output": "{\"passed\":true,\"checks\":36,\"note\":\"Isolated WordPress; synthetic RegiNor and WPML contracts\"}\n"
+    },
+    {
+      "name": "context PHP",
+      "exitCode": 0,
+      "seconds": 3.81,
+      "output": "{\"passed\":true,\"checks\":350,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Isolated WordPress and actual TEC; synthetic RegiNor\\/WPML contracts and decorated Pro occurrence objects. Real WPML\\/TEC Pro staging remains open.\"]}\n"
+    },
+    {
+      "name": "context-help PHP",
+      "exitCode": 0,
+      "seconds": 1.19,
+      "output": "{\"passed\":true,\"checks\":64,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Actual WordPress and TEC. RegiNor\\/WPML fixture contracts; real commercial integrations remain staging checks.\"]}\n"
+    },
+    {
+      "name": "context browser",
+      "exitCode": 0,
+      "seconds": 1.96,
+      "output": "{\"passed\":true,\"checks\":[\"Only allowlisted URL and language sent; tracking, fragment and form values absent\",\"Immutable public context\",\"pushState clears identity synchronously and refreshes\",\"Out-of-order response cannot restore old course, even when fetch ignores abort\",\"Language mutation invalidates and resolves\",\"Unsupported, duplicate, array and preview selectors do not transmit\",\"Source error, expired response and language mismatch clear context\",\"Expiration invalidates before pending replacement\",\"Stalled request times out and retries automatically\",\"Synthetic bfcache lifecycle clears and revalidates\",\"Hidden tab clears context; return revalidates\",\"Deactivation disposes timers, observers and pending state\",\"Missing endpoint is a no-op\",\"Actual browser back/forward returns the correct identity\"],\"pageErrors\":[],\"actualBackUsedBFCache\":true,\"bfcacheLifecycleAlsoTestedSynthetically\":true}\n"
+    },
+    {
+      "name": "context-settings browser",
+      "exitCode": 0,
+      "seconds": 24.1,
+      "output": "{\"passed\":true,\"checks\":[\"Page/content lookup by ID and title for every page type, with keyboard selection\",\"Inline loading, unresolved-text validation, stale response rejection and outside close\",\"Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored\",\"Group selection fills period; changing period clears group and filters choices\",\"Lookup failure preserves no stale ID; Escape and retry work\",\"Missing real RegiNor yields general preview even for a selected fixture course\",\"Actual TEC choice includes occurrence ID and date\",\"Saving stores numeric ID and restores its name on reload\",\"Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector\",\"Clicking elsewhere does not cancel saved-label hydration\",\"Preview does not save unsaved exclusion\",\"Duplicate mappings rejected without losing previous settings\",\"Keyboard add/remove focus and clearing all mappings\"],\"axeAudits\":4}\n"
+    },
+    {
+      "name": "context-help browser",
+      "exitCode": 0,
+      "seconds": 30.32,
+      "output": "{\"passed\": true, \"checks\": 12, \"audits\": 6, \"pageErrors\": []}",
+      "note": "Repeated after final network-lifetime adjustment; passed."
+    },
+    {
+      "name": "compact-ui browser",
+      "exitCode": 0,
+      "seconds": 18.18,
+      "output": "{\"passed\":true,\"layouts\":12,\"axeAudits\":12,\"loadingChecks\":14,\"pageErrors\":[]}\n"
+    },
+    {
+      "name": "phase-b browser",
+      "exitCode": 0,
+      "seconds": 4.31,
+      "output": "{\"passed\":true,\"checks\":8,\"pageErrors\":[]}\n"
+    },
+    {
+      "name": "calendar-categories browser",
+      "exitCode": 0,
+      "seconds": 1.82,
+      "output": "{\"passed\":true,\"checks\":4,\"pageErrors\":[]}\n"
+    },
+    {
+      "name": "phase-c browser",
+      "exitCode": 0,
+      "seconds": 13.93,
+      "output": "{\"passed\":true,\"checks\":5,\"geometry\":60,\"audioStates\":[\"running\",\"source-start\",\"closed\"]}\n"
+    },
+    {
+      "name": "orchestra-release browser",
+      "exitCode": 0,
+      "seconds": 1.94,
+      "output": "dialog Escape cancels a pending fullscreen request without locking controls or re-expanding\nbrowser Escape cancels a pending fullscreen request without locking controls or re-expanding\nMultiple orchestra dialogs retain unique, correctly translated accessible names\n"
+    }
+  ],
+  "contextHelp": {
+    "passed": true,
+    "checks": 64,
+    "wp": "7.1.4",
+    "tec": "6.18.5",
+    "notes": [
+      "Actual WordPress and TEC. RegiNor/WPML fixture contracts; real commercial integrations remain staging checks."
+    ]
+  },
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search nb",
+      "All page types and exact editorial rhythm without autoplay nb",
+      "Expired facts and bfcache never keep an old registration link nb",
+      "Stale route response rejected and source error retains general help nb",
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search en",
+      "All page types and exact editorial rhythm without autoplay en",
+      "Expired facts and bfcache never keep an old registration link en",
+      "Stale route response rejected and source error retains general help en",
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search es",
+      "All page types and exact editorial rhythm without autoplay es",
+      "Expired facts and bfcache never keep an old registration link es",
+      "Stale route response rejected and source error retains general help es"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "nb",
+        "width": 1024,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 1024,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 1024,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "admin": {
+    "passed": true,
+    "checks": [
+      "Page/content lookup by ID and title for every page type, with keyboard selection",
+      "Inline loading, unresolved-text validation, stale response rejection and outside close",
+      "Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored",
+      "Group selection fills period; changing period clears group and filters choices",
+      "Lookup failure preserves no stale ID; Escape and retry work",
+      "Missing real RegiNor yields general preview even for a selected fixture course",
+      "Actual TEC choice includes occurrence ID and date",
+      "Saving stores numeric ID and restores its name on reload",
+      "Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector",
+      "Clicking elsewhere does not cancel saved-label hydration",
+      "Preview does not save unsaved exclusion",
+      "Duplicate mappings rejected without losing previous settings",
+      "Keyboard add/remove focus and clearing all mappings"
+    ],
+    "audits": [
+      {
+        "width": 320,
+        "paginated": true,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 1280,
+        "paginated": true,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 1280,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "syntax": {
+    "productionFiles": 37,
+    "passed": true,
+    "diffCheck": true
+  },
+  "build": {
+    "passed": true,
+    "checks": 7,
+    "reproducible": true,
+    "bytes": 19301120,
+    "files": 217,
+    "sha256": "f9d88f57f6e1af6c8320715310f5b06bfb4fe88947badaa3e464fa720d99306f"
+  },
+  "notes": [
+    "Actual isolated WordPress 7.1.4 / TEC 6.18.5. RegiNor and WPML public contracts are fixtures; TEC Pro remains unverified on staging.",
+    "Browser UI uses PHP-generated adapter samples for page types, not an actual RegiNor installation. Six new page-help axe audits, four admin audits and twelve compact-UI audits had no reported violations; incomplete checks are retained in the detailed reports.",
+    "Early tests found and fixed focus into a closed level-filter disclosure, exact editorial FAQ priority, and Spanish grammatical words incorrectly treated as explicit event names.",
+    "Browser fixture corrections: use an explicit context for axe, membership menu vs detail payload, fake clock installed before timers, and a specific field locator after adding the optional FAQ picker. One admin navigation timed out; final run passed.",
+    "Final PHP grammar cases and context-help browser were repeated after their last changes. Earlier full regression results remain valid for unchanged components.",
+    "Real device keyboard/orientation, VoiceOver/NVDA, live caching and commercial integrations remain open under issues 3 and 4. No production installation."
+  ]
+}

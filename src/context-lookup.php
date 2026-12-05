@@ -30,11 +30,12 @@ function context_lookup_occurrence(object $event): ?array
 function context_lookup(string $field, string $query, int $id = 0, int $period = 0, int $page = 1): array
 {
     $items = []; $query = trim($query); $numeric = context_id(ltrim($query, '#')); $offset = ($page - 1) * 20;
-    if ($field === 'page_id') {
+    if (in_array($field, ['page_id', 'faq_id'], true)) {
+        if ($field === 'faq_id' && $id && get_post_type($id) !== 'avada_faq') return ['items' => [], 'more' => false];
         if ($id) return ['items' => array_values(array_filter([context_lookup_post($id)])), 'more' => false];
-        if ($numeric && ($exact = context_lookup_post($numeric))) $items[$numeric] = $exact;
+        if ($numeric && ($field !== 'faq_id' || get_post_type($numeric) === 'avada_faq') && ($exact = context_lookup_post($numeric))) $items[$numeric] = $exact;
         $exclude = array_keys($items); $skip = max(0, $offset - count($items)); if ($page > 1) $items = [];
-        $posts = get_posts(['post_type' => ['page', 'post', 'avada_faq', 'tribe_events'], 'post_status' => 'publish', 'has_password' => false,
+        $posts = get_posts(['post_type' => $field === 'faq_id' ? ['avada_faq'] : ['page', 'post', 'avada_faq', 'tribe_events'], 'post_status' => 'publish', 'has_password' => false,
             's' => $query, 'search_columns' => ['post_title'], 'numberposts' => 21 - count($items), 'offset' => $skip, 'post__not_in' => $exclude,
             'orderby' => ['title' => 'ASC', 'ID' => 'ASC'], 'suppress_filters' => false, 'lang' => 'all']);
         foreach ($posts as $post) if ($row = context_lookup_post($post->ID)) $items[$post->ID] = $row;
@@ -75,7 +76,7 @@ function context_lookup(string $field, string $query, int $id = 0, int $period =
 function register_context_lookup(): void
 {
     register_rest_route(REST, '/context/lookup', ['methods' => 'POST', 'permission_callback' => static fn () => current_user_can('manage_options'),
-        'args' => ['field' => ['type' => 'string', 'required' => true, 'enum' => ['page_id', 'period_id', 'group_id', 'occurrence_id']],
+        'args' => ['field' => ['type' => 'string', 'required' => true, 'enum' => ['page_id', 'period_id', 'group_id', 'occurrence_id', 'faq_id']],
             'query' => ['type' => 'string', 'default' => '', 'maxLength' => 100],
             'id' => ['type' => 'integer', 'default' => 0, 'minimum' => 0], 'period_id' => ['type' => 'integer', 'default' => 0, 'minimum' => 0],
             'page' => ['type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => 1000]],

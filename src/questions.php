@@ -25,13 +25,16 @@ function register_knowledge_routes(): void
     }
     register_rest_route(REST, '/ask', ['methods' => 'POST', 'permission_callback' => '__return_true',
         'args' => $lang + ['query' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200, 'required' => true],
+            'context_url' => ['type' => 'string', 'maxLength' => 2048],
             'scope' => ['type' => 'string', 'enum' => ['all', 'faq']], 'measure' => ['type' => 'boolean']],
         'callback' => static fn ($request) => localized_response($request, static function ($lang, $code) use ($request) {
             $body = $request->get_json_params() ?? [];
             if (!is_string($body['query'] ?? null) || trim($body['query']) === '' || isset($request->get_query_params()['query'])) {
                 return response(['error' => 'query_body_required'], 400);
             }
-            $response = ask_response(trim($body['query']), $lang, $code, ($body['scope'] ?? '') === 'faq');
+            $contextUrl = is_string($body['context_url'] ?? null) ? $body['context_url'] : '';
+            $response = ($body['scope'] ?? '') === 'faq' ? null : contextual_question(trim($body['query']), $contextUrl, $lang, $code);
+            $response ??= ask_response(trim($body['query']), $lang, $code, ($body['scope'] ?? '') === 'faq');
             if (($body['measure'] ?? false) === true) {
                 try { record_search(trim($body['query']), $lang, $response->get_data(), $response->get_status()); }
                 catch (\Throwable $error) { /* Optional statistics must not interrupt the answer. */ }

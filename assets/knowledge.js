@@ -1,6 +1,6 @@
-import { beginLoading } from './loading.js?v=0.9.2';
+import { beginLoading } from './loading.js?v=0.10.0';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
-export function connectKnowledge(panel, { strings, navigate, emit, courseCard }) {
+export function connectKnowledge(panel, { strings, navigate, emit, courseCard, contextual }) {
     const ask = panel.querySelector('[data-ask]');
     const search = panel.querySelector('[data-faq-search]');
     const eventForm = panel.querySelector('[data-events-filter]');
@@ -30,9 +30,14 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     async function read(endpoint, controller, body) {
         const options = { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: controller.signal };
         if (body) Object.assign(options, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        const response = await fetch(endpoint, options);
-        if (!response.ok) { const error = new Error('Request failed'); error.status = response.status; throw error; }
-        return response.json();
+        let deadline;
+        try {
+            return await Promise.race([(async()=>{
+                const response = await fetch(endpoint, options);
+                if (!response.ok) { const error = new Error('Request failed'); error.status = response.status; throw error; }
+                return response.json();
+            })(), new Promise((resolve,reject)=>{deadline=setTimeout(()=>reject(Error('Request timeout')),10000);})]);
+        } finally {clearTimeout(deadline);}
     }
     function fill(select, items) {
         const selected = select.value;
@@ -71,6 +76,8 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     }
     function showResult(result) {
         topic.value = ''; faqMore.hidden = true; faqResults.replaceChildren();
+        if(result.context_override)contextual?.generalResult();
+        if(result.type==='contextual') {faqStatus.textContent='';contextual.render(result,faqResults);return;}
         const hasCourses = !!result.courses?.items?.length && typeof courseCard === 'function';
         if (result.type === 'answer') answer(result.answer);
         else {
@@ -122,13 +129,15 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         } catch { if (current(controller)) { faqPage = Math.max(1, page - 1); faqStatus.textContent = strings.faqError; } } finally { done(); }
     }
     async function askQuestion(phrase, scope, status, measure = false) {
+        const requestRoute = panel.salsanorContext?.request(), started = performance.now();
         const controller = begin(); const done = beginLoading(status, strings.loading, controller.signal, status === faqStatus ? faqResults : undefined);
         try {
-            const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure });
-            if (!current(controller)) return;
+            const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure, ...(scope==='all' && contextual?.url() ? {context_url:contextual.url()} : {}) });
+            if (!current(controller) || JSON.stringify(requestRoute)!==JSON.stringify(panel.salsanorContext?.request())) return;
+            if(result.type==='contextual' && Number.isFinite(result.expires_at))result.expires_at-=(performance.now()-started)/1000;
             if (measure) panel.dispatchEvent(new CustomEvent('assistant_search_measured', { bubbles: true, detail: {
                 language: panel.lang, outcome: result.courses?.items?.length ? 'courses' : result.type,
-                result_count: (result.courses?.items?.length || 0) + (result.choices?.length || 0) + (result.articles?.length || 0) + (result.answer ? 1 : 0),
+                result_count: (result.courses?.items?.length || 0) + (result.choices?.length || 0) + (result.articles?.length || 0) + (result.answer || result.facts?.length ? 1 : 0),
             } }));
             status.textContent = '';
             if (result.type === 'actions' && result.actions.length === 1 && result.actions[0].view) {
@@ -152,6 +161,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
             faqResults.replaceChildren(); faqStatus.textContent = strings.faqError;
         } finally { done(); }
     });
+    panel.addEventListener('assistant_help_scope_changed',()=>{cancel();faqResults.replaceChildren();faqStatus.textContent='';});
     ask.addEventListener('submit', event => {
         event.preventDefault();
         const measure = panel.dataset.searchStatistics === 'true';
@@ -252,7 +262,9 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
                         void askQuestion(options.query, 'all', faqStatus);
                     }, Math.max(1000, Math.min(300000, (courses.expires_at - courses.now) * 1000)));
                 }
-            } else void browse();
+            } else if(options.faqId) {const a=anchor('', '#');a.dataset.faqId=options.faqId;faqResults.replaceChildren(a);a.click();a.remove();}
+            else if(options.query) void askQuestion(options.query,options.scope || 'faq',faqStatus);
+            else void browse();
         }
         if (view === 'events') {
             if (options.window) eventForm.elements.window.value = options.window;

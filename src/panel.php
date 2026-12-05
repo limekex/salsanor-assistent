@@ -102,6 +102,13 @@ function render_panel(): string
         $file = 'assets/figures/SalsaNor-Guiro-A-pose.png';
     }
     $strings = [
+        'contextAbout' => label($lang, 'About: %s'),
+        'contextAll' => label($lang, 'Search the whole site'),
+        'contextUsePage' => label($lang, 'Use this page'),
+        'contextPage' => label($lang, 'This page'),
+        'contextClarify' => label($lang, 'Choose what you mean'),
+        'contextExpired' => label($lang, 'The information has expired. Ask again for current details.'),
+        'contextError' => label($lang, 'Page help is unavailable. You can still search the whole site.'),
         'closeShortcuts' => label($lang, 'Close shortcuts'),
         'nextCourse' => label($lang, 'The next matching course starts on %d: %s.'),
         'shortcutsUnavailable' => label($lang, 'The shortcut menu could not be opened on this page.'),
@@ -151,6 +158,7 @@ function render_panel(): string
         data-shortcuts-enabled="<?= $settings['shortcuts_enabled'] ? 'true' : 'false' ?>"
         data-search-statistics="<?= !empty($settings['search_statistics']) ? 'true' : 'false' ?>"
         data-shortcuts-selector="<?= esc_attr($settings['shortcuts_selector']) ?>" data-shortcuts-replace="<?= $settings['shortcuts_replace'] ? 'true' : 'false' ?>"
+        data-context-help-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/context/help'))) ?>"
         data-context-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/context'))) ?>"
         data-courses="<?= esc_url(wp_make_link_relative(rest_url(REST . '/courses'))) ?>"
         data-navigation="<?= esc_url(wp_make_link_relative(rest_url(REST . '/navigation'))) ?>"
@@ -164,10 +172,10 @@ function render_panel(): string
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
                 <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
                     data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
-                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.9.2') ?>" alt="" decoding="async"
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.10.0') ?>" alt="" decoding="async"
                         width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
                     <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
-                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.9.2') ?>"<?php endif; ?>>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.10.0') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>
@@ -191,7 +199,11 @@ function render_panel(): string
                     <button type="button" data-mascot-sound aria-pressed="false" hidden><?= esc_html(label($lang, 'Mascot sound')) ?></button>
                 </div>
                 <p data-shortcuts-status role="status"></p>
+                <div class="sa-page-scope" data-page-scope hidden>
+                    <span data-page-caption></span><button type="button" data-page-toggle aria-pressed="false"><?= esc_html(label($lang, 'Search the whole site')) ?></button>
+                </div>
                 <div data-view="home">
+                    <div class="sa-context-actions" data-page-actions hidden aria-label="<?= esc_attr(label($lang, 'Help with this page')) ?>" role="group"></div>
                     <nav aria-label="<?= esc_attr(label($lang, 'SalsaNor help')) ?>">
                         <?php foreach ($primary as $key => $action): ?>
                             <a class="sa-action" data-go="<?= esc_attr($key) ?>" href="<?= esc_url($action['url']) ?>"><span><?= esc_html($action['label']) ?><?php if ($action['norwegian']): ?> (<?= esc_html($strings['norwegian']) ?>)<?php endif; ?></span></a>

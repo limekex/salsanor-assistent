@@ -1,0 +1,44 @@
+# Sidebevisste handlinger og svar – 0.10.0
+
+Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
+
+## Opplevelse
+
+Når brukeren åpner assistenten, hentes inntil tre valg over de vanlige inngangene. En synlig «Om: …»-linje viser sidens emne. «Søk på hele nettstedet» slår av sideavgrensningen; «Bruk denne siden» slår den på igjen. Valget beholdes mens man er på samme side, også ved lukk/åpne, og tilbakestilles ved side- eller språkbytte. Ingen meny åpnes og intet fokus flyttes ved sideinnlasting. Lyd krever fortsatt brukerens handling.
+
+| Side | Valg og kilder |
+|---|---|
+| Kursoversikt | Finn mitt kurs / velg nivå åpner eksisterende kursfilter og nivåfelt. Nybegynnerkurs filtrerer den offentlige katalogen. Dette er ikke den kommende kursveilederen i #7. |
+| Kursdetalj | Kursstart, faktisk neste/siste kurskveld, sted/rom/adresse, nivå og påmeldingsstatus fra RegiNor. Påmelding eller venteliste vises bare når kilden tillater det; stengt, fullt, avlyst eller utløpt kurs får ingen slik handling. |
+| Arrangement | Tid/sted for konkret TEC-forekomst. Avlyste/utløpte datoer får status og kildelenke, men ingen billettinvitasjon. Gjeldende handling leder til leverandørens forekomstside, eller RegiNors periodeside når TEC eies av den. Ingen billettadresse konstrueres. |
+| FAQ/artikkel | Eksplisitt koblet oppfølgingsspørsmål og Beat-rytme. FAQ uten eksplisitt spørsmål kan bruke andre publiserte spørsmål i samme redaksjonelle emne. Ellers tilbys FAQ-søk på sidetittelen. |
+| Medlemskap | Aktive konfigurerte produkter, deres faktiske medlemsår og godkjente vilkår. Norsk reservevilkår merkes med norsk språk. Datoen på datamaskinen brukes aldri som medlemsår. |
+| Forside | Kommende kursoppstarter og kommende arrangementer gjennom de eksisterende ferske kurs-/kalenderfiltrene. |
+| Ukjent/utelatt | Alle generelle innganger beholdes; ingen spesifikk identitet gjettes. |
+
+«Når starter dette kurset?», «When does this course start?» og «¿Cuándo empieza este curso?» knyttes til offentlig periode + gruppe. Tilsvarende stedspørsmål om denne konserten bruker forekomsten. Manglende eller feil sidetype gir et kort valg av kurs/arrangement. Navn/nivå som står eksplisitt i spørsmålet går til søk på det emnet i stedet; flere treff presenteres som valg. Språkreglene er avgrensede mønstre, ikke generell språkforståelse. Andre spørsmål bruker eksisterende FAQ-/kurs-/artikkelsøk.
+
+## Redaksjonelle koblinger
+
+Under **Innstillinger → SalsaNor-assistent → Sidekontekst** kan en kobling få:
+
+- **Koblet oppfølgingsspørsmål:** dynamisk søk på offentlig FAQ-ID/navn, også på kurskoblinger for nivåforklaring. Riktig oversettelse slås opp ved bruk; private/avpubliserte eller feil språk skjules.
+- **Koblet rytme:** velges fra lokal Beat-katalog med maskin, instrument og programnøkkel. Åpne «Prøv en rytme» hvis katalogen ennå ikke er hentet. Ingen rytme gjettes fra artikkelteksten. Et utgått program erstattes ikke automatisk med et annet.
+
+Koblinger arves etter samme oversettelsesregler som sidekonteksten. Ingen koblinger er valgt automatisk. Rytmen velges i widgetskjemaet; brukeren må selv åpne spilleren og starte lyden. Widgeten kontrollerer programmet mot aktuell XML ved åpning.
+
+## API, levetid og personvern
+
+`POST /context/help` under `salsanor-assistent/v1` tar JSON med `url`, `lang` og valgfritt `intent`: `overview`, `details`, `level`, `registration` eller `membership`. Andre felt avvises. Svaret inneholder validert `context`, `subject`, `facts`, `actions`, valgfri `source`/`message` samt `now`/`expires_at`. Meny/handlingsknapp og spørsmål revaliderer URL-en gjennom `resolve_page_context` og leser kildene igjen. Ingen innsendt gruppe-/forekomst-ID brukes som adgangsbillett.
+
+`POST /ask` kan i generell søkemodus ta `context_url` i JSON-kroppen. FAQ-avgrenset søk ignorerer dette. Navngitte andre emner merkes `context_override`; visningen skifter da til søk på hele nettstedet. Statistikken følger eksisterende innstilling og filtrering. Bare søk måles, ikke automatiske menyoppslag; sideadresse, fakta og referanser lagres ikke i statistikken.
+
+Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 60 sekunder, kortere ved kildegrense, kurskveld eller arrangementsstart/-slutt. Utløpte fakta/lenker fjernes. Side-/språkbytte, skjult fane og bfcache forkaster gammel visning; sent nettverkssvar kan ikke gjeninnføre den. Oppslag har tidsavbrudd etter ti sekunder. Feil lar de vanlige inngangene stå tilgjengelige. Ingen ny lagring i nettleseren.
+
+## Innføring og kontroll
+
+Versjon 0.10.0 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
+
+Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Nettleserens detaljmodeller kommer fra PHP-testene; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
+
+Før bred aktivering gjenstår de åpne integrasjonskontrollene i #3, pluss disse nye forløpene på staging: gjest/innlogget bak LiteSpeed/Cloudflare, ekte RegiNor/TEC Pro og WPML-ruter, redaktørgodkjente koblinger, fysisk iOS/Android-tastatur og manuell VoiceOver/NVDA. Ikke kryss av disse ut fra fixture- eller axe-resultater alene.

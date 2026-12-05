@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
         // WordPress moves focus after 200 ms; do not race that script while filling credentials.
         await page.waitForFunction(()=>document.activeElement?.id==='user_login');
         await page.locator('#user_login').fill(account.user);await page.locator('#user_pass').fill(account.password);await page.locator('#wp-submit').click();await page.waitForURL('**/wp-admin/**',{waitUntil:'domcontentloaded'});
-        await page.goto(base+'/wp-admin/options-general.php?page=salsanor-assistent&tab=context',{waitUntil:'domcontentloaded'});
+        await page.goto(base+'/wp-admin/options-general.php?page=salsanor-assistent&tab=context',{waitUntil:'domcontentloaded',timeout:30000});
         const rows=page.locator('[data-context-rule]'),add=page.locator('[data-add-context]'),preview=page.locator('[data-context-preview]'),status=preview.locator('[data-context-status]'),form=page.locator('form[action$="options.php"]');
         const previous=await rows.evaluateAll(rows=>rows.map(row=>Object.fromEntries([...row.querySelectorAll('[data-rule-key]')].map(input=>[input.dataset.ruleKey,input.value]))));
         const restore=async()=>{
@@ -92,8 +92,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             assert.match(await row.locator('[data-context-field="occurrence_id"] [role="option"]').first().innerText(),/20[0-9]{2}-[0-9]{2}-[0-9]{2}/);
             await search(row,'occurrence_id').press('ArrowDown');await search(row,'occurrence_id').press('Enter');assert.ok(Number(await row.locator('[data-rule-key="occurrence_id"]').inputValue())>0);checks.push('Actual TEC choice includes occurrence ID and date');
             await row.locator('[data-rule-key="type"]').selectOption('faq');await preview.locator('button').click();await preview.locator('[data-context-result] a').waitFor();assert.equal(await preview.locator('[data-context-result] a').getAttribute('href'),faq.url);
-            await save();assert.equal(await rows.first().locator('[data-rule-key="type"]').inputValue(),'faq');await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'));checks.push('Saving stores numeric ID and restores its name on reload');
-            holdHydration=true;await page.reload({waitUntil:'domcontentloaded'});await rows.first().locator('.sa-lookup-busy').waitFor();await page.locator('h1').click();
+            await choose(row,'faq_id',String(account.faq),account.faq,true);assert.equal(await row.locator('[data-rule-key="rhythm"]').isVisible(),true);
+            await save();assert.equal(await rows.first().locator('[data-rule-key="type"]').inputValue(),'faq');await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'));checks.push('Saving stores numeric ID and restores its name on reload');assert.equal(await rows.first().locator('[data-rule-key="faq_id"]').inputValue(),String(account.faq));checks.push('Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector');
+            holdHydration=true;await page.reload({waitUntil:'domcontentloaded'});await rows.first().locator('[data-context-field="page_id"].sa-lookup-busy').waitFor();await page.locator('h1').click();
             assert.ok(hydration);holdHydration=false;await hydration.fulfill({json:{items:[{id:account.faq,title:'Må jeg ha partner på kurs?',description:'FAQ · NB'}],more:false}}).catch(()=>{});
             await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'),null,{timeout:2000});checks.push('Clicking elsewhere does not cancel saved-label hydration');
             await rows.first().locator('[data-rule-key="type"]').selectOption('exclude');await preview.locator('[name="url"]').fill(faq.url);await preview.locator('button').click();await status.getByText(/Kun generell hjelp|General help only/).waitFor();
