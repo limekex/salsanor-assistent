@@ -13,7 +13,8 @@ const origin=process.env.SALSA_PHASE_B_SITE||'http://127.0.0.1:9418';
   context.setDefaultTimeout(12000);const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
   const root=page.locator('#salsanor-assistent'),dialog=root.locator('.sa-dialog'),figure=root.locator('[data-figure]'),bubble=dialog.locator('.sa-panel');
   const open=async()=>{await root.locator('.sa-launcher').press('Enter');await dialog.waitFor()};
-  await page.goto(origin);await open();
+  // General help regressions; dedicated context tests cover the page-aware home.
+  await page.goto(origin+'/?sa_lang=nb');await open();
   await root.locator('[data-ask] textarea').fill('parter');await root.locator('[data-ask] button').click();
   await page.waitForFunction(()=>document.querySelector('[data-faq-status]').textContent.includes('Mente du'));
   assert.ok(await root.locator('[data-faq-results] article').count()>0);checks.push('Typo leads to labeled FAQ suggestions');

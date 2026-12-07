@@ -181,8 +181,11 @@ function context_help(string $url, string $lang, string $code, string $intent = 
         $result['actions'] = array_slice($result['actions'], 0, 3);
         return $result;
     } catch (\Throwable $error) {
-        return array_replace($result, ['context' => context_general($lang, $code), 'subject' => '', 'facts' => [], 'actions' => [],
-            'message' => label($lang, 'Page help is unavailable. You can still search the whole site.')]);
+        do_action('salsanor_assistent_context_error', $error);
+        // Discard partial source/headline/status too; they no longer describe a validated answer.
+        return ['type' => 'contextual', 'context' => context_general($lang, $code), 'subject' => '', 'facts' => [], 'actions' => [],
+            'now' => $time, 'expires_at' => $time + 60,
+            'message' => label($lang, 'Page help is unavailable. You can still search the whole site.')];
     }
 }
 
@@ -232,7 +235,9 @@ function contextual_question(string $phrase, string $url, string $lang, string $
                 return response(array_replace(help_clarify($lang, 'event'), ['actions' => $choices ? array_slice($choices, 0, 3) : help_clarify($lang, 'event')['actions'], 'context_override' => true]));
             } catch (\Throwable) { return response(help_clarify($lang, 'event') + ['context_override' => true]); }
         }
-        $result = ask_response($question['subject'] . ($question['kind'] === 'course' ? ' course' : ''), $lang, $code);
+        // Removing reference words must not also remove the visitor's upcoming-start filter.
+        $courseQuery = $question['kind'] === 'course' ? (course_search($phrase)['next_start'] ? ' next course' : ' course') : '';
+        $result = ask_response($question['subject'] . $courseQuery, $lang, $code);
         $result->set_data($result->get_data() + ['context_override' => true]);
         return $result;
     }

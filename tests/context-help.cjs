@@ -72,8 +72,9 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
    await root.locator('[data-search-again]').click();
    assert.equal(await root.locator('[data-faq-search] textarea').evaluate(n=>n===document.activeElement),true);
    await page.setViewportSize({width:390,height:350});await page.clock.runFor(100);
+   await page.waitForFunction(()=>{const r=document.querySelector('[data-faq-search] textarea').getBoundingClientRect();return r.x>=0&&r.right<=innerWidth+1&&r.y>=0&&r.bottom<=innerHeight;});
    const field=await root.locator('[data-faq-search] textarea').boundingBox();
-   assert.ok(field.x>=0&&field.x+field.width<=391&&field.y>=0&&field.y+field.height<=350,'Focused search remains inside a short keyboard-sized viewport');
+   assert.ok(field.x>=0&&field.x+field.width<=391&&field.y>=0&&field.y+field.height<=350,'Focused search remains inside a short keyboard-sized viewport: '+JSON.stringify(field));
    await page.setViewportSize({width:320,height:750});await page.clock.runFor(50);
    await root.locator('[data-faq-search] textarea').fill('When does this course start?');await root.locator('[data-faq-search] button').click();await root.locator('.sa-context-facts').waitFor();assert.equal(askCalls.at(-1).context_url,base+'/');
    await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');assert.equal(await root.locator('.sa-context-facts').count(),0);
@@ -121,7 +122,10 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
    await root.locator('.sa-launcher').click();for(let i=0;i<30&&!hold.route;i++)await page.waitForTimeout(50);assert.ok(hold.route,JSON.stringify({lang,calls:intentCalls.slice(-3),open:await root.locator('.sa-dialog').isVisible()}));
    const old=hold;hold=null;type='event';await page.evaluate(()=>{history.replaceState({},'','/event/');dispatchEvent(new PopStateEvent('popstate'));});await menu.locator('button').nth(2).waitFor();
    await old.route.fulfill({json:old.data});await page.waitForTimeout(100);assert.equal(await menu.getByText(/About the level|Om nivået|Sobre el nivel/).count(),0);
-   await root.locator('[data-close]').click();failed=true;await root.locator('.sa-launcher').click();await root.locator('[data-ask-status]').filter({hasText:/unavailable|utilgjengelig|disponible/}).waitFor();assert.equal(await root.locator('nav a').count(),6);
+   failed=true;await menu.locator('button').first().focus();await page.keyboard.press('Enter');
+   await root.locator('[data-context-status]').filter({hasText:/unavailable|utilgjengelig|disponible/}).waitFor();
+   assert.equal(await root.locator('[data-context-status]').evaluate(n=>n===document.activeElement),true,'Failed contextual action retains keyboard focus in the dialog');
+   await root.locator('[data-close]').click();await root.locator('.sa-launcher').click();await root.locator('[data-ask-status]').filter({hasText:/unavailable|utilgjengelig|disponible/}).waitFor();assert.equal(await root.locator('nav a').count(),6);
    assert.equal(await root.locator('.is-loading').count(),0);checks.push('Stale route response rejected and source error retains general help '+lang);
    await context.close();
   }

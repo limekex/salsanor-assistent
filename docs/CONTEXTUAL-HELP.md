@@ -1,4 +1,4 @@
-# Sidebevisste handlinger og svar – 0.10.3
+# Sidebevisste handlinger og svar – 0.10.4
 
 Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
 
@@ -22,7 +22,7 @@ Ingen meny åpnes og intet fokus flyttes ved sideinnlasting. Etter et valgt spø
 | Forside | Kommende kursoppstarter og kommende arrangementer gjennom de eksisterende ferske kurs-/kalenderfiltrene. |
 | Ukjent/utelatt | Alle generelle innganger beholdes; ingen spesifikk identitet gjettes. |
 
-«Når starter dette kurset?», «When does this course start?» og «¿Cuándo empieza este curso?» knyttes til offentlig periode + gruppe. Tilsvarende stedspørsmål om denne konserten bruker forekomsten. Manglende eller feil sidetype gir et kort valg av kurs/arrangement. Navn/nivå som står eksplisitt i spørsmålet går til søk på det emnet i stedet; flere treff presenteres som valg. Språkreglene er avgrensede mønstre, ikke generell språkforståelse. Andre spørsmål bruker eksisterende FAQ-/kurs-/artikkelsøk.
+«Når starter dette kurset?», «When does this course start?» og «¿Cuándo empieza este curso?» knyttes til offentlig periode + gruppe. Tilsvarende stedspørsmål om denne konserten bruker forekomsten. Manglende eller feil sidetype gir et kort valg av kurs/arrangement. Navn/nivå som står eksplisitt i spørsmålet går til søk på det emnet i stedet; flere treff presenteres som valg. Ved emnebytte beholdes «neste»-filteret, slik at pågående kurs ikke blir foreslått som neste oppstart. Språkreglene er avgrensede mønstre, ikke generell språkforståelse. Andre spørsmål bruker eksisterende FAQ-/kurs-/artikkelsøk.
 
 ## Redaksjonelle koblinger
 
@@ -52,11 +52,11 @@ RegiNors konfigurerte offentlige WordPress-side og kursarkivet tilbyr samme kurs
 
 `POST /ask` kan i generell søkemodus ta `context_url` i JSON-kroppen. FAQ-avgrenset søk ignorerer dette. Navngitte andre emner merkes `context_override`; visningen skifter da til søk på hele nettstedet. Statistikken følger eksisterende innstilling og filtrering. Bare søk måles, ikke automatiske menyoppslag; sideadresse, fakta og referanser lagres ikke i statistikken.
 
-Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 60 sekunder, kortere ved kildegrense, påmeldingsfrist, kurskveld eller arrangementsstart/-slutt. Utløpte fakta/lenker fjernes. Side-/språkbytte, skjult fane og bfcache forkaster gammel visning; sent nettverkssvar kan ikke gjeninnføre den. Oppslag har tidsavbrudd etter ti sekunder. Feil lar de vanlige inngangene stå tilgjengelige. Ingen ny lagring i nettleseren.
+Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 60 sekunder, kortere ved kildegrense, påmeldingsfrist, kurskveld eller arrangementsstart/-slutt. Utløpte fakta/lenker fjernes. Side-/språkbytte, skjult fane og bfcache forkaster gammel visning; sent nettverkssvar kan ikke gjeninnføre den. Oppslag har tidsavbrudd etter ti sekunder. Kilde-/formatfeil forkaster også delvis beregnet overskrift, status og kildelenke. Feil lar de vanlige inngangene stå tilgjengelige; fjernes en fokusert sidehandling, flyttes fokus til feilmeldingen. Ingen ny lagring i nettleseren.
 
 ## Innføring og kontroll
 
-Versjon 0.10.3 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
+Versjon 0.10.4 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
 
 Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Detaljmodellene i den brede nettlesertesten kommer fra PHP-testene. En separat test i 0.10.1 bruker ekte REST-svar for artikler på tre språk, inkludert brutt omvendt URL-oppslag og avpublisering; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
 

@@ -1,0 +1,421 @@
+{
+  "version": "0.10.4",
+  "passed": true,
+  "reviewFixes": [
+    "Preserve next-start intent when the question overrides the current course",
+    "Discard all partially assembled source metadata on failure",
+    "Retain keyboard focus when a failed context action is removed"
+  ],
+  "phpChecks": 890,
+  "php": [
+    {
+      "suite": "phase-b",
+      "exitCode": 0,
+      "seconds": 1.3,
+      "output": "{\n    \"passed\": true,\n    \"checks\": 179,\n    \"questions\": 40,\n    \"wp\": \"7.1.4\",\n    \"tec\": \"6.18.5\",\n    \"warm_faq_p95_ms\": 0.8,\n    \"notes\": [\n        \"WPML hook fixture; actual WPML remains a staging check\",\n        \"TEC Pro virtual occurrence contract modeled; Pro installation remains a staging check\"\n    ]\n}\n"
+    },
+    {
+      "suite": "cache",
+      "exitCode": 0,
+      "seconds": 0.31,
+      "output": "{\"passed\":true,\"checks\":67,\"note\":\"LiteSpeed hook contract tested; no production cache purged\"}\n"
+    },
+    {
+      "suite": "phase-c",
+      "exitCode": 0,
+      "seconds": 0.38,
+      "output": "{\"passed\":true,\"checks\":32}\n"
+    },
+    {
+      "suite": "enhancements",
+      "exitCode": 0,
+      "seconds": 0.36,
+      "output": "{\"passed\":true,\"checks\":36,\"note\":\"Isolated WordPress; synthetic RegiNor and WPML contracts\"}\n"
+    },
+    {
+      "suite": "course-search",
+      "exitCode": 0,
+      "seconds": 0.33,
+      "output": "{\"passed\":true,\"checks\":57,\"source\":\"Synthetic RegiNor catalog contract with actual site level labels\"}\n"
+    },
+    {
+      "suite": "ongoing-courses",
+      "exitCode": 0,
+      "seconds": 0.27,
+      "output": "{\"passed\":true,\"checks\":36,\"source\":\"Synthetic RegiNor first\\/last\\/sessions contract\"}\n"
+    },
+    {
+      "suite": "context",
+      "exitCode": 0,
+      "seconds": 2.61,
+      "output": "{\"passed\":true,\"checks\":366,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Isolated WordPress and actual TEC; synthetic RegiNor\\/WPML contracts and decorated Pro occurrence objects. Real WPML\\/TEC Pro staging remains open.\"]}\n"
+    },
+    {
+      "suite": "context-help",
+      "exitCode": 0,
+      "seconds": 0.82,
+      "output": "{\"passed\":true,\"checks\":117,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Actual WordPress and TEC. RegiNor\\/WPML fixture contracts; real commercial integrations remain staging checks.\"]}\n"
+    }
+  ],
+  "browser": [
+    {
+      "suite": "context",
+      "exitCode": 0,
+      "seconds": 2.28,
+      "output": "{\"passed\":true,\"checks\":[\"Only allowlisted URL and language sent; tracking, fragment and form values absent\",\"Immutable public context\",\"pushState clears identity synchronously and refreshes\",\"Out-of-order response cannot restore old course, even when fetch ignores abort\",\"Language mutation invalidates and resolves\",\"Unsupported, duplicate, array and preview selectors do not transmit\",\"Source error, expired response and language mismatch clear context\",\"Expiration invalidates before pending replacement\",\"Stalled request times out and retries automatically\",\"Synthetic bfcache lifecycle clears and revalidates\",\"Hidden tab clears context; return revalidates\",\"Deactivation disposes timers, observers and pending state\",\"Missing endpoint is a no-op\",\"Actual browser back/forward returns the correct identity\"],\"pageErrors\":[],\"actualBackUsedBFCache\":true,\"bfcacheLifecycleAlsoTestedSynthetically\":true}\n"
+    },
+    {
+      "suite": "context-settings",
+      "exitCode": 0,
+      "seconds": 30.34,
+      "output": "{\"passed\":true,\"checks\":[\"Page/content lookup by ID and title for every page type, with keyboard selection\",\"Every page type shows and enables only its supported fields\",\"Inline loading, unresolved-text validation, stale response rejection and outside close\",\"Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored\",\"Group selection fills period; changing period clears group and filters choices\",\"Lookup failure preserves no stale ID; Escape and retry work\",\"Missing real RegiNor yields general preview even for a selected fixture course\",\"Actual TEC choice includes occurrence ID and date\",\"Saving stores numeric ID and restores its name on reload\",\"Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector\",\"Clicking elsewhere does not cancel saved-label hydration\",\"Preview does not save unsaved exclusion\",\"Duplicate mappings rejected without losing previous settings\",\"Preview timeout reports an error and ignores a late response\",\"Keyboard add/remove focus and clearing all mappings\"],\"axeAudits\":4}\n"
+    },
+    {
+      "suite": "context-help",
+      "exitCode": 0,
+      "seconds": 31.1,
+      "output": "{\"passed\":true,\"checks\":12,\"audits\":12,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "context-help-live",
+      "exitCode": 0,
+      "seconds": 3.32,
+      "output": "{\"passed\":true,\"checks\":4,\"errors\":[]}\n"
+    },
+    {
+      "suite": "context-answer-ui",
+      "exitCode": 0,
+      "seconds": 2.17,
+      "output": "{\"passed\":true,\"checks\":[\"Contextual home at desktop and mobile with real browser clock\",\"Long subject scrolls inside the context band without hiding the answer body\",\"200 percent text size keeps the registration action reachable without horizontal overflow\",\"Older cached markup remains usable with current scripts and visible search\"],\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "compact-ui",
+      "exitCode": 0,
+      "seconds": 14.36,
+      "output": "{\"passed\":true,\"layouts\":12,\"axeAudits\":12,\"loadingChecks\":14,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "phase-b",
+      "exitCode": 0,
+      "seconds": 3.18,
+      "output": "{\"passed\":true,\"checks\":8,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "calendar-categories",
+      "exitCode": 0,
+      "seconds": 1.36,
+      "output": "{\"passed\":true,\"checks\":4,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "phase-c",
+      "exitCode": 0,
+      "seconds": 9.39,
+      "output": "{\"passed\":true,\"checks\":5,\"geometry\":60,\"audioStates\":[\"running\",\"source-start\",\"closed\"]}\n"
+    },
+    {
+      "suite": "orchestra-release",
+      "exitCode": 0,
+      "seconds": 1.44,
+      "output": "dialog Escape cancels a pending fullscreen request without locking controls or re-expanding\nbrowser Escape cancels a pending fullscreen request without locking controls or re-expanding\nMultiple orchestra dialogs retain unique, correctly translated accessible names\n"
+    }
+  ],
+  "accessibility": [
+    {
+      "suite": "context/settings.json",
+      "width": 320,
+      "paginated": true,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context/settings.json",
+      "width": 1280,
+      "paginated": true,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context/settings.json",
+      "width": 320,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context/settings.json",
+      "width": 1280,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "nb",
+      "width": 320,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "nb",
+      "width": 1024,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "nb",
+      "width": 320,
+      "view": "answer",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "nb",
+      "width": 1024,
+      "view": "answer",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "en",
+      "width": 320,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "en",
+      "width": 1024,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "en",
+      "width": 320,
+      "view": "answer",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "en",
+      "width": 1024,
+      "view": "answer",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "es",
+      "width": 320,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "es",
+      "width": 1024,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "es",
+      "width": 320,
+      "view": "answer",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "context-help/browser.json",
+      "lang": "es",
+      "width": 1024,
+      "view": "answer",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "nb",
+      "width": 320,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "nb",
+      "width": 390,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "nb",
+      "width": 1024,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "nb",
+      "width": 640,
+      "zoom": 2,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "en",
+      "width": 320,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "en",
+      "width": 390,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "en",
+      "width": 1024,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "en",
+      "width": 640,
+      "zoom": 2,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "es",
+      "width": 320,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "es",
+      "width": 390,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "es",
+      "width": 1024,
+      "zoom": 1,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "0.8.7/compact-ui.json",
+      "lang": "es",
+      "width": 640,
+      "zoom": 2,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "suite": "Beat widget",
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "syntax": {
+    "passed": true,
+    "phpFiles": 18,
+    "javascriptFiles": 19
+  },
+  "build": {
+    "passed": true,
+    "checks": 7
+  },
+  "limitations": [
+    "Actual isolated WordPress and TEC; RegiNor/WPML and decorated TEC Pro occurrence objects are fixtures.",
+    "No new physical mobile keyboard or manual VoiceOver/NVDA signoff.",
+    "No production installation."
+  ],
+  "package": {
+    "filename": "salsanor-assistent-v0.10.4.zip",
+    "bytes": 19304990,
+    "sha256": "802879410aca230062104869fd25744249283f24dfdadb76294f325d2cb24d4d",
+    "files": 217,
+    "sourceVerified": true,
+    "zipIntegrity": true
+  }
+}

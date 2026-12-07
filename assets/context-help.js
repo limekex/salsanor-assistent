@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.3';
+import { beginLoading } from './loading.js?v=0.10.4';
 
 /** Small, opt-in page shortcuts. Context facts never survive a changed route or expiry. */
 export function connectContextHelp(panel, { strings, navigate }) {
@@ -101,7 +101,11 @@ export function connectContextHelp(panel, { strings, navigate }) {
                 timer=setTimeout(()=>void load(),ttl);
             } else {result.expires_at=result.now+ttl/1000;navigate('faq',{scope:'all',result});}
         } catch {
-            if(token===generation && opened && currentKey===key()) { menu.replaceChildren();menu.hidden=true;homeContext(false);scopeLabel();status.textContent=strings.contextError; }
+            if(token===generation && opened && currentKey===key()) {
+                const restoreFocus=menu.contains(document.activeElement);
+                menu.replaceChildren();menu.hidden=true;homeContext(false);scopeLabel();status.textContent=strings.contextError;
+                if(restoreFocus) {status.tabIndex=-1;status.focus();}
+            }
         } finally {clearTimeout(deadline);done();if(token===generation)request=undefined;}
     }
     toggle?.addEventListener('click',()=>{

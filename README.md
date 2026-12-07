@@ -4,6 +4,10 @@ WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor
 
 Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Grunnlaget for sidekontekst er implementert i 0.9.0. Sidebevisste handlinger og spørsmål er implementert i 0.10.0. Invitasjoner, kursveiledning, rytmeøvelser og kildebasert AI følger i egne oppgaver.
 
+## Nytt i 0.10.4
+
+Reviewrettinger før merge: søk om neste oppstart beholder tidsfilteret når brukeren spør om et annet kurs, kildefeil fjerner også delvise overskrifter/status/lenker, og feil i en sidehandling beholder tastaturfokus i dialogen. Se [review og kontroll](docs/releases/0.10.4.md).
+
 ## Nytt i 0.10.3
 
 Sidehjelpen får hovedplassen i assistenten. «Du ser på» vises i full bredde under topplinjen, mens faste valg tones ned. Konkrete svar vises uten søkefelt eller trekkspill; «Spør om noe annet» åpner søket igjen. Kurskortet samler navn/nivå, periode, påmeldingsfrist, neste kurskveld og sted, med «Meld meg på nå» som hovedknapp når påmelding er åpen. Se [endringer og kontroll](docs/releases/0.10.3.md).
@@ -76,7 +80,7 @@ Easter-egget har en adaptiv konsertscene med alle ti assistenter. Klikk på figu
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.10.3.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.10.4.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
 
 RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 

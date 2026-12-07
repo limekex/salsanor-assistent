@@ -21,8 +21,9 @@ try {
  $group=['id'=>101,'period_id'=>11,'title'=>'Salsa Intro','level_name'=>'Nybegynner','status'=>'available','registration_url'=>'https://www.letsreg.com/no/register/synthetic',
   'first'=>$start->format(DATE_ATOM),'last'=>$end->format(DATE_ATOM),'sessions'=>[['starts_at'=>$start->format(DATE_ATOM),'ends_at'=>$end->format(DATE_ATOM),'timezone'=>'Europe/Oslo','venue'=>'Testhallen','room'=>'Sal 2','address'=>'Testveien 1']]];
  $other=$group;$other['id']=202;$other['title']='Bachata';$other['level_name']='Videregående';
+ $ongoing=$other;$ongoing['id']=303;$ongoing['first']=now()->modify('-1 week')->format(DATE_ATOM);
  $period=['id'=>11,'title'=>'Vår','timezone'=>'Europe/Oslo','first'=>$start->format(DATE_ATOM),'last'=>$end->modify('+8 weeks')->format(DATE_ATOM),'sales_until'=>$start->modify('+1 week')->format(DATE_ATOM)];
- $GLOBALS['sa_context_catalog']=['now'=>$time,'expires_at'=>$time+60,'periods'=>[11=>$period],'groups'=>[$group,$other]];
+ $GLOBALS['sa_context_catalog']=['now'=>$time,'expires_at'=>$time+60,'periods'=>[11=>$period],'groups'=>[$group,$other,$ongoing]];
  foreach(['nb','en','es']as$lang){
   $url=add_query_arg(['rnl_period'=>11,'rnl_course'=>101],get_permalink($pages[$lang]['courses']));$urls[$lang]=$url;
   $data=hr($url,$lang);hc($data['context']['type']==='course'&&count($data['actions'])===3,'Three course actions '.$lang);$samples[$lang]['course']=$data;
@@ -32,6 +33,9 @@ try {
   hc($data['facts'][0]['value']===SalsaNor\Assistant\help_date($period['first'],'Europe/Oslo',$lang,false).' – '.SalsaNor\Assistant\help_date($period['last'],'Europe/Oslo',$lang,false),'Period dates, not only course start '.$lang);
   hc(str_contains($data['facts'][0]['note'],SalsaNor\Assistant\help_date($period['sales_until'],'Europe/Oslo',$lang,true,false)),'Period registration deadline '.$lang);
   hc($data['actions'][0]['primary']&&$data['actions'][0]['label']===SalsaNor\Assistant\label($lang,'Sign up now'),'Localized primary registration CTA '.$lang);
+  $next=['nb'=>'Når starter neste Bachata kurs?','en'=>'When does the next Bachata course start?','es'=>'¿Cuándo empieza el próximo curso Bachata?'][$lang];
+  $nextResult=hq($next,$url,$lang)->get_data();
+  hc(array_column($nextResult['courses']['items']??[],'id')===[202]&&($nextResult['courses']['intent']??'')==='next_start','Explicit other course keeps next-start filter and excludes ongoing course '.$lang);
   $q=['nb'=>'Når starter dette kurset?','en'=>'When does this course start?','es'=>'¿Cuándo empieza este curso?'][$lang];
   hc(hq($q,$url,$lang)->get_data()['subject']==='Salsa Intro · Vår','Deictic course question '.$lang);
   $q=['nb'=>'Hvilket nivå er dette kurset på?','en'=>'What is the level of this course?','es'=>'¿Cuál es el nivel de este curso?'][$lang];$r=hq($q,$url,$lang)->get_data();hc(($r['subject']??'')==='Salsa Intro · Vår'&&empty($r['context_override']),'Level question keeps current course '.$lang);
@@ -76,6 +80,9 @@ try {
  $GLOBALS['sa_context_catalog']['groups'][0]=$group;$GLOBALS['sa_context_catalog']['groups'][0]['last']=now()->modify('-1 second')->format(DATE_ATOM);hc(hr($url,'nb','registration')['actions']===[],'Past course cannot invite even with stale available status');
  $GLOBALS['sa_context_catalog']['groups'][0]=$group;$GLOBALS['sa_context_catalog']['expires_at']=$time;hc(hr($url)['context']['type']==='unknown','Expired catalog discarded');$GLOBALS['sa_context_catalog']['expires_at']=$time+60;
  $GLOBALS['sa_context_fail']=true;hc(hr($url)['context']['type']==='unknown','Source error discards context');$GLOBALS['sa_context_fail']=false;
+ $GLOBALS['sa_context_catalog']['periods'][11]['timezone']='Invalid/Zone';$r=hr($url,'nb','details');
+ hc($r['context']['type']==='unknown'&&$r['facts']===[]&&$r['actions']===[]&&!array_intersect_key($r,array_flip(['source','headline','status','answer_title'])),'Partial source failure must discard all subject metadata');
+ $GLOBALS['sa_context_catalog']['periods'][11]=$period;
  $GLOBALS['sa_context_catalog']['groups'][0]['registration_url']='https://www.letsreg.com/no/register/replaced';hc(hr($url,'nb','registration')['actions'][0]['url']!==$group['registration_url'],'Action revalidates changed destination');$GLOBALS['sa_context_catalog']['groups'][0]=$group;
  $events=[];foreach(['nb','en','es']as$lang){$event=tribe_events()->set_args(['title'=>'Help concert '.$lang,'status'=>'publish','start_date'=>$start->format('Y-m-d H:i:s'),'end_date'=>$end->format('Y-m-d H:i:s'),'timezone'=>'Europe/Oslo'])->create();$created[]=$event->ID;update_post_meta($event->ID,'_sa_lang',$lang);$events[$lang]=$event->ID;
   $r=hr(get_permalink($event->ID),$lang);hc($r['context']['type']==='event'&&count($r['actions'])===3,'Concrete TEC event menu '.$lang);$samples[$lang]['event']=$r;

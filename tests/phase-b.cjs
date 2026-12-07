@@ -16,7 +16,8 @@ const out = 'verification/phase-b';
         const back = () => panel.locator('[data-back]').click();
         const go = async view => { await panel.locator(`nav [data-go="${view}"]`).click(); };
         const waitActive = async view => { await page.waitForFunction(view => document.querySelector('#salsanor-assistent').dataset.active === view, view); };
-        await page.goto(origin); await launcher.press('Enter');
+        // This suite covers general help; the fixture-only language parameter excludes page context.
+        await page.goto(origin+'/?sa_lang=nb'); await launcher.press('Enter');
         assert.ok(await dialog.isVisible());
         await page.screenshot({ path: `${out}/home-mobile.png` });
         assert.equal(await dialog.locator('nav a').count(), 6);
@@ -32,6 +33,8 @@ const out = 'verification/phase-b';
         assert.ok(await panel.locator('[data-faq-results] h3').evaluate(n => n === document.activeElement));
         await page.screenshot({ path: `${out}/faq-mobile.png` });
         checks.push('FAQ topic selection, sanitized Avada answer, source link and heading focus');
+        assert.equal(await panel.locator('[data-faq-search]').isVisible(),false);
+        await panel.locator('[data-search-again]').click();
         await panel.locator('[data-faq-search] textarea').fill('partner');
         await panel.locator('[data-faq-search] button').click();
         await page.waitForFunction(() => document.querySelector('[data-faq-status]').textContent === 'Velg et spørsmål');
