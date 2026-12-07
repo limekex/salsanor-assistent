@@ -1,0 +1,45 @@
+{
+  "version": "0.10.1",
+  "productionObservation": {
+    "articleId": 19964,
+    "version": "0.10.0",
+    "contextType": "unknown",
+    "homeContextType": "home",
+    "responseCacheControl": "private, no-store, no-cache, must-revalidate, max-age=0",
+    "scope": "Public read-only observation. Exact production reverse lookup failure not observable without server diagnostics. New package not installed live."
+  },
+  "suites": [
+    {
+      "suite": "context",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":345,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Isolated WordPress and actual TEC; synthetic RegiNor\\/WPML contracts and decorated Pro occurrence objects. Real WPML\\/TEC Pro staging remains open.\"]}\n"
+    },
+    {
+      "suite": "context-help",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":90,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Actual WordPress and TEC. RegiNor\\/WPML fixture contracts; real commercial integrations remain staging checks.\"]}\n"
+    },
+    {
+      "suite": "context-help-live",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":4,\"errors\":[]}\n"
+    },
+    {
+      "suite": "context-help",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":12,\"audits\":6,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "context",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":[\"Only allowlisted URL and language sent; tracking, fragment and form values absent\",\"Immutable public context\",\"pushState clears identity synchronously and refreshes\",\"Out-of-order response cannot restore old course, even when fetch ignores abort\",\"Language mutation invalidates and resolves\",\"Unsupported, duplicate, array and preview selectors do not transmit\",\"Source error, expired response and language mismatch clear context\",\"Expiration invalidates before pending replacement\",\"Stalled request times out and retries automatically\",\"Synthetic bfcache lifecycle clears and revalidates\",\"Hidden tab clears context; return revalidates\",\"Deactivation disposes timers, observers and pending state\",\"Missing endpoint is a no-op\",\"Actual browser back/forward returns the correct identity\"],\"pageErrors\":[],\"actualBackUsedBFCache\":true,\"bfcacheLifecycleAlsoTestedSynthetically\":true}\n"
+    }
+  ],
+  "phpSyntaxFiles": 18,
+  "buildChecks": 7,
+  "limitations": [
+    "WPML/RegiNor contracts simulated locally; actual WordPress 7.1.4 and TEC 6.18.5.",
+    "Real TEC Pro occurrence and new package on salsanor.no remain unverified.",
+    "No new physical mobile or manual screen reader approval."
+  ]
+}

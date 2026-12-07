@@ -16,6 +16,8 @@ TEC bruker `Tribe__Events__Rewrite::parse_request` og repository med `where_args
 
 FAQ er offentlige `avada_faq`, artikler offentlige `post`; vanlige sider kan kobles eksplisitt. Passord, ikke-offentlig posttype/status, feil språk, kildefeil, avpublisering og utløpt katalog gir generell hjelp. Ingen norsk reserveartikkel fremstilles som engelsk/spansk kontekst. Forside kan være statisk eller bloggoversikt.
 
+Fra 0.10.1 valideres konfigurerte side-ID-er og landingssider direkte mot sin kanoniske offentlige adresse før `url_to_postid`. Språk, status, passord og eksplisitte utelatelser kontrolleres fortsatt. Flere offentlige objekter på samme adresse gir `unknown`.
+
 **Modellen er ingen adgangsbillett eller faktacache.** #4 og senere svar-/handlingsendepunkter må kalle `resolve_page_context` på nytt i aktuell språk-kontekst og deretter lese fakta fra eksisterende adaptere. De må aldri stole på en `reference` innsendt av nettleseren, eller bruke et tidligere arrangementstidspunkt/pris fra en lagret modell. Sidehjelpen i 0.10.0 gjør dette gjennom `context_help` og aksepterer kun en avgrenset URL, aldri en klientreferanse.
 
 ## Svarskjema

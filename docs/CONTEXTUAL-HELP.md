@@ -1,4 +1,4 @@
-# Sidebevisste handlinger og svar – 0.10.0
+# Sidebevisste handlinger og svar – 0.10.1
 
 Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
 
@@ -10,7 +10,7 @@ Når brukeren åpner assistenten, hentes inntil tre valg over de vanlige inngang
 |---|---|
 | Kursoversikt | Finn mitt kurs / velg nivå åpner eksisterende kursfilter og nivåfelt. Nybegynnerkurs filtrerer den offentlige katalogen. Dette er ikke den kommende kursveilederen i #7. |
 | Kursdetalj | Kursstart, faktisk neste/siste kurskveld, sted/rom/adresse, nivå og påmeldingsstatus fra RegiNor. Påmelding eller venteliste vises bare når kilden tillater det; stengt, fullt, avlyst eller utløpt kurs får ingen slik handling. |
-| Arrangement | Tid/sted for konkret TEC-forekomst. Avlyste/utløpte datoer får status og kildelenke, men ingen billettinvitasjon. Gjeldende handling leder til leverandørens forekomstside, eller RegiNors periodeside når TEC eies av den. Ingen billettadresse konstrueres. |
+| Arrangement | Tid/sted for konkret TEC-forekomst. Avlyste/utløpte datoer får status og kildelenke, men ingen billettinvitasjon. Gjeldende handling leder til leverandørens forekomstside, eller RegiNors periodeside når TEC eies av den. Ingen billettadresse konstrueres. Redaksjonelt koblet FAQ/rytme prioriteres over den generelle kalenderknappen; ved begge koblinger finnes billettlenken under tid/sted. |
 | FAQ/artikkel | Eksplisitt koblet oppfølgingsspørsmål og Beat-rytme. FAQ uten eksplisitt spørsmål kan bruke andre publiserte spørsmål i samme redaksjonelle emne. Ellers tilbys FAQ-søk på sidetittelen. |
 | Medlemskap | Aktive konfigurerte produkter, deres faktiske medlemsår og godkjente vilkår. Norsk reservevilkår merkes med norsk språk. Datoen på datamaskinen brukes aldri som medlemsår. |
 | Forside | Kommende kursoppstarter og kommende arrangementer gjennom de eksisterende ferske kurs-/kalenderfiltrene. |
@@ -25,7 +25,7 @@ Under **Innstillinger → SalsaNor-assistent → Sidekontekst** kan en kobling f
 - **Koblet oppfølgingsspørsmål:** dynamisk søk på offentlig FAQ-ID/navn, også på kurskoblinger for nivåforklaring. Riktig oversettelse slås opp ved bruk; private/avpubliserte eller feil språk skjules.
 - **Koblet rytme:** velges fra lokal Beat-katalog med maskin, instrument og programnøkkel. Åpne «Prøv en rytme» hvis katalogen ennå ikke er hentet. Ingen rytme gjettes fra artikkelteksten. Et utgått program erstattes ikke automatisk med et annet.
 
-Koblinger arves etter samme oversettelsesregler som sidekonteksten. Ingen koblinger er valgt automatisk. Rytmen velges i widgetskjemaet; brukeren må selv åpne spilleren og starte lyden. Widgeten kontrollerer programmet mot aktuell XML ved åpning.
+Koblinger arves etter samme oversettelsesregler som sidekonteksten. Fra 0.10.1 kontrolleres konfigurerte ID-er direkte mot offentlig, språkspesifikk kanonisk adresse før det generelle URL-oppslaget. Dermed er de ikke avhengige av at temaets eller språkpluginens omvendte URL-oppslag fungerer. Ingen koblinger er valgt automatisk. Rytmen velges i widgetskjemaet; brukeren må selv åpne spilleren og starte lyden. Widgeten kontrollerer programmet mot aktuell XML ved åpning.
 
 ## API, levetid og personvern
 
@@ -37,8 +37,8 @@ Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 6
 
 ## Innføring og kontroll
 
-Versjon 0.10.0 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
+Versjon 0.10.1 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
 
-Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Nettleserens detaljmodeller kommer fra PHP-testene; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
+Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Detaljmodellene i den brede nettlesertesten kommer fra PHP-testene. En separat test i 0.10.1 bruker ekte REST-svar for artikler på tre språk, inkludert brutt omvendt URL-oppslag og avpublisering; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
 
 Før bred aktivering gjenstår de åpne integrasjonskontrollene i #3, pluss disse nye forløpene på staging: gjest/innlogget bak LiteSpeed/Cloudflare, ekte RegiNor/TEC Pro og WPML-ruter, redaktørgodkjente koblinger, fysisk iOS/Android-tastatur og manuell VoiceOver/NVDA. Ikke kryss av disse ut fra fixture- eller axe-resultater alene.

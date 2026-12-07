@@ -51,6 +51,9 @@ try {
     }
     $nb=$GLOBALS['sa_context_pages']['nb'];$es=$GLOBALS['sa_context_pages']['es'];
     $rules=[['page_id'=>$nb['unknown'],'type'=>'membership']];cx(context_read(get_permalink($es['unknown']),'es',$rules)['type']==='membership','Translation inherits explicit mapping');
+    $broken=static fn()=> 'https://unresolvable.invalid/';add_filter('url_to_postid',$broken,PHP_INT_MAX);
+    try {cx(context_read(get_permalink($es['unknown']),'es',$rules)['type']==='membership','Translated canonical mapping survives reverse lookup failure');}
+    finally {remove_filter('url_to_postid',$broken,PHP_INT_MAX);}
     $rules[]=['page_id'=>$es['unknown'],'type'=>'exclude'];cx(context_read(get_permalink($es['unknown']),'es',$rules)['type']==='unknown','Explicit translated exclusion wins');
     $settings['pages']['membership']['nb']=$nb['courses'];update_option(OPTION,$settings);cx(context_read(get_permalink($nb['courses']))['type']==='unknown','Ambiguous landing assignments');$settings['pages']['membership']['nb']=$nb['membership'];update_option(OPTION,$settings);
     $GLOBALS['sa_context_catalog']['groups'][]=$GLOBALS['sa_context_catalog']['groups'][0];cx(context_read(add_query_arg('rnl_course',101,get_permalink($nb['courses'])))['type']==='unknown','Ambiguous catalog identity');array_pop($GLOBALS['sa_context_catalog']['groups']);

@@ -35,6 +35,22 @@ try {
  }
  update_option(BEAT_CATALOG,['updated_at'=>time(),'machines'=>[['id'=>'salsa','title'=>'Salsa','instruments'=>[['id'=>'clave','title'=>'Clave','programs'=>[['key'=>'0123456789abcdef','title'=>'Son clave','index'=>0]]]]]]]);update_option(OPTION,$settings);
  foreach(['nb','en','es']as$lang)foreach(['article','faq']as$type){$data=hr(get_permalink($pages[$lang][$type]),$lang);hc(count($data['actions'])===2&&$data['actions'][0]['faqId']===$pages[$lang]['follow']&&$data['actions'][1]['selection']['program']==='0123456789abcdef','Editorial FAQ/Beat selections '.$type.' '.$lang);$samples[$lang][$type]=$data;}
+ // Reproduce an inverse permalink lookup broken by a rewrite/language filter.
+ $brokenRewrite=static fn($url)=>'https://unresolvable.invalid/';add_filter('url_to_postid',$brokenRewrite,PHP_INT_MAX);
+ try {
+  foreach(['nb','en','es']as$lang){
+   $articleUrl=get_permalink($pages[$lang]['article']);
+   hc(url_to_postid($articleUrl)===0,'Fixture really breaks reverse permalink '.$lang);
+   $r=ha(['url'=>$articleUrl,'lang'=>$lang])->get_data();
+   hc($r['context']['type']==='article'&&count($r['actions'])===2,'Public REST resolves configured canonical ID despite rewrite failure '.$lang);
+   hc(hr(add_query_arg('preview',1,$articleUrl),$lang)['context']['type']==='unknown','Preview remains excluded with configured ID '.$lang);
+   hc(hr(get_permalink($pages[$lang]['courses']),$lang)['context']['type']==='courses','Configured landing survives rewrite failure '.$lang);
+  }
+  $id=$pages['nb']['article'];$articleUrl=get_permalink($id);
+  foreach(['draft','private','trash']as$status){wp_update_post(['ID'=>$id,'post_status'=>$status]);hc(hr($articleUrl)['actions']===[],'Configured unpublished ID does not bypass visibility '.$status);}
+  wp_update_post(['ID'=>$id,'post_status'=>'publish','post_password'=>'secret']);hc(hr($articleUrl)['actions']===[],'Configured protected ID does not bypass visibility');wp_update_post(['ID'=>$id,'post_password'=>'']);
+  $saved=$settings;$settings['context_rules'][0]['type']='exclude';update_option(OPTION,$settings);hc(hr(get_permalink($id))['context']['source']==='excluded','Configured exclusion survives rewrite failure');$settings=$saved;update_option(OPTION,$settings);
+ } finally {remove_filter('url_to_postid',$brokenRewrite,PHP_INT_MAX);}
  $url=$urls['nb'];$r=hq('Når starter dette Bachata kurset?',$url)->get_data();hc(($r['courses']['items'][0]['id']??0)===202&&$r['context_override'],'Explicit course overrides page');
  $r=hq('When does Bachata course start?',$urls['en'],'en')->get_data();hc(($r['courses']['items'][0]['id']??0)===202,'Named course without demonstrative overrides');
  $r=hq('Når starter dette kurset?','')->get_data();hc(count($r['actions'])===1&&$r['actions'][0]['view']==='courses','Missing reference clarifies');
@@ -51,6 +67,13 @@ try {
  }
  $r=hq('¿Dónde se celebra este concierto?',get_permalink($events['es']),'es')->get_data();hc(($r['context']['reference']['occurrence_id']??0)===$events['es']&&empty($r['context_override']),'Spanish place question does not search for a grammatical word');
  $r=hq('Hvor er Help concert nb konserten?',$urls['nb'])->get_data();hc(($r['context']['reference']['occurrence_id']??0)===$events['nb']&&$r['context_override'],'Explicit concert uses its own current occurrence');
+ foreach(['nb','en','es']as$lang){
+  $id=$events[$lang];$rule=['page_id'=>$id,'type'=>'event','occurrence_id'=>$id,'faq_id'=>$pages[$lang]['follow'],'rhythm'=>'salsa/clave/0123456789abcdef'];$settings['context_rules'][]=$rule;update_option(OPTION,$settings);
+  $r=hr(get_permalink($id),$lang);hc(count($r['actions'])===3&&$r['actions'][1]['faqId']===$pages[$lang]['follow']&&$r['actions'][2]['view']==='rhythm','Event overview includes both editorial links '.$lang);
+  $r=hr(get_permalink($id),$lang,'details');hc(count($r['actions'])===3&&isset($r['actions'][0]['url'])&&$r['actions'][1]['faqId']===$pages[$lang]['follow'],'Event details retain ticket destination and editorial links '.$lang);
+  $settings['context_rules'][array_key_last($settings['context_rules'])]['rhythm']='';update_option(OPTION,$settings);$r=hr(get_permalink($id),$lang);hc(count($r['actions'])===3&&$r['actions'][2]['faqId']===$pages[$lang]['follow'],'One event follow-up replaces generic calendar shortcut '.$lang);
+  array_pop($settings['context_rules']);update_option(OPTION,$settings);
+ }
  $id=$events['nb'];update_post_meta($id,'_tribe_events_status','canceled');clean_post_cache($id);$r=hr(get_permalink($id));hc(count($r['actions'])===2&&$r['message']==='Avlyst','Cancelled event has no invitation');
  delete_post_meta($id,'_tribe_events_status');tribe_events()->where('id',$id)->set_args(['start_date'=>'2020-01-01 18:00:00','end_date'=>'2020-01-01 19:00:00'])->save();$r=hr(get_permalink($id));hc(count($r['actions'])===2&&isset($r['message']),'Expired event has no invitation');
  wp_update_post(['ID'=>$events['en'],'post_status'=>'draft']);hc(hr(get_permalink($events['en']),'en')['actions']===[],'Unpublished occurrence disappears');

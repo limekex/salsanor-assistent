@@ -122,15 +122,17 @@ function context_help(string $url, string $lang, string $code, string $intent = 
                 $result['subject'] = $row['title']; $ended = strtotime($row['end']) <= $time;
                 foreach ([$row['start'], $row['end']] as $boundary) if (strtotime($boundary) > $time) $result['expires_at'] = min($result['expires_at'], strtotime($boundary));
                 $result['source'] = ['label' => label($lang, 'See event'), 'url' => $context['reference']['url']];
+                $editorial = help_editorial($context, $lang, $code);
                 if ($row['cancelled'] || $ended) $result['message'] = label($lang, $row['cancelled'] ? 'Cancelled' : 'Finished');
                 if ($intent !== 'overview') {
                     $result['facts'][] = $fact('Time', help_date($row['start'], $row['timezone'], $lang, !$row['all_day']) . ' – ' . help_date($row['all_day'] ? $row['last_date'] : $row['end'], $row['timezone'], $lang, !$row['all_day']));
                     $result['facts'][] = $fact('Venue', implode(' · ', array_filter([$row['venue'], $row['city']])) ?: label($lang, 'Check the source for details.'));
                     if (!$row['cancelled'] && !$ended) $result['actions'][] = ['label' => $row['action'], 'url' => $row['url']];
+                    $result['actions'] = array_merge($result['actions'], $editorial);
                 } else {
                     $result['actions'][] = $local('Time and venue', 'details');
-                    if (!$row['cancelled'] && !$ended) $result['actions'][] = $local('Event details and tickets', 'registration');
-                    $result['actions'][] = help_action('events', 'Other upcoming events', $lang);
+                    if (!$row['cancelled'] && !$ended && count($editorial) < 2) $result['actions'][] = $local('Event details and tickets', 'registration');
+                    $result['actions'] = array_merge($result['actions'], $editorial ?: [help_action('events', 'Other upcoming events', $lang)]);
                 }
                 break;
             case 'courses':

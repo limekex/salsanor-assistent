@@ -89,6 +89,22 @@ function context_permalink(int $id, string $code): string
     return esc_url_raw((string) apply_filters('wpml_permalink', get_permalink($id) ?: '', $code, true), ['http', 'https']);
 }
 
+/** Resolve configured pages even when a theme/language rewrite cannot reverse their permalink. */
+function context_configured_page(string $url, string $code, array $rules): \WP_Post|false|null
+{
+    $ids = array_column($rules, 'page_id');
+    foreach (options()['pages'] as $pages) $ids = array_merge($ids, array_values($pages));
+    $ids[] = (int) get_option('page_on_front');
+    $matches = [];
+    foreach (array_unique(array_map('intval', $ids)) as $id) {
+        $id = context_translated_id($id, $code);
+        if ($id && ($page = context_public_post($id, $code))
+            && context_same_url($url, context_permalink($id, $code), $code)) $matches[$id] = $page;
+    }
+    // Never guess between multiple public objects sharing an address.
+    return count($matches) > 1 ? false : ($matches ? reset($matches) : null);
+}
+
 function context_general(string $lang, string $code, string $reason = 'unresolved'): array
 {
     $time = now()->getTimestamp();
@@ -195,13 +211,17 @@ function resolve_page_context(string $input, string $lang, string $code, ?array 
         $rules ??= options()['context_rules'];
         parse_str((string) wp_parse_url($url, PHP_URL_QUERY), $query);
         $base = remove_query_arg(['rnl_course', 'rnl_period'], $url);
-        $postId = (int) url_to_postid($base);
-        if (!$postId && isset($query['avada_faq'])) {
-            $posts = get_posts(['post_type' => 'avada_faq', 'name' => $query['avada_faq'], 'post_status' => 'publish', 'numberposts' => 2, 'suppress_filters' => false]);
-            if (count($posts) === 1) $postId = $posts[0]->ID;
+        $page = context_configured_page($base, $code, $rules);
+        if ($page === false) return $general;
+        if (!$page) {
+            $postId = (int) url_to_postid($base);
+            if (!$postId && isset($query['avada_faq'])) {
+                $posts = get_posts(['post_type' => 'avada_faq', 'name' => $query['avada_faq'], 'post_status' => 'publish', 'numberposts' => 2, 'suppress_filters' => false]);
+                if (count($posts) === 1) $postId = $posts[0]->ID;
+            }
+            $page = context_public_post($postId, $code);
+            if ($page && !context_same_url($base, context_permalink($page->ID, $code), $code)) $page = null;
         }
-        $page = context_public_post($postId, $code);
-        if ($page && !context_same_url($base, context_permalink($page->ID, $code), $code)) $page = null;
         // Exclusions and explicit mappings on real WordPress pages take precedence.
         if ($page && ($rule = context_rule($page->ID, $rules, $code))) return context_apply_rule($rule, $page, $lang, $code);
         $coursePage = is_callable([PublicSite::class, 'pageId']) ? context_public_post(PublicSite::pageId(), $code) : null;
