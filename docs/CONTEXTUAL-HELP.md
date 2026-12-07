@@ -1,10 +1,12 @@
-# Sidebevisste handlinger og svar – 0.10.4
+# Sidebevisste handlinger og svar – 0.10.6
 
 Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
 
 ## Opplevelse
 
 Når brukeren åpner assistenten, får inntil tre sidespesifikke valg hovedplassen. «Du ser på» med sidens emne ligger i en stripe i full bredde rett under topplinjen. De seks vanlige inngangene beholdes som mindre lenker under «Mer hjelp». Hjemmesøket skjules når relevant sidehjelp finnes, men en sen respons skjuler ikke et felt brukeren allerede skriver i.
+
+Kontekststripen er felles for kursoversikt, kursdetalj, arrangement, FAQ, artikkel, medlemskap og relevant forsidehjelp. Den ligger i full bredde under topplinjen, utenfor den rullbare svardelen, også på mobil. Ukjent eller utelatt side viser ingen misvisende sidetittel. Søkeikonet til høyre åpner søk på hele nettstedet; i generell modus byttes det til et side-/tilbakeikon som gjenoppretter sidehjelpen. Begge har oversatt tilgjengelig navn, hjelpetekst og minst 44 × 44 px trykkflate. Ikonet beskriver neste handling og bruker ikke av/på-status. Lange sidetitler starter øverst i den rullbare stripen, slik at de første linjene ikke klippes bort.
 
 Et konkret kurs-, arrangements- eller FAQ-svar vises uten søkefelt, emnevelger og generelle bunnlenker. Svartypen er en liten overskrift, mens emnet og fakta får størst plass. Ingen trekkspill brukes. «Spør om noe annet» åpner søk og flytter fokus dit; «Søk på hele nettstedet» åpner søk uten sideavgrensning. «Bruk denne siden» går tilbake til sidevalgene. Søkeområdet beholdes ved lukk/åpne på samme side og nullstilles ved side-/språkbytte.
 
@@ -23,6 +25,16 @@ Ingen meny åpnes og intet fokus flyttes ved sideinnlasting. Etter et valgt spø
 | Ukjent/utelatt | Alle generelle innganger beholdes; ingen spesifikk identitet gjettes. |
 
 «Når starter dette kurset?», «When does this course start?» og «¿Cuándo empieza este curso?» knyttes til offentlig periode + gruppe. Tilsvarende stedspørsmål om denne konserten bruker forekomsten. Manglende eller feil sidetype gir et kort valg av kurs/arrangement. Navn/nivå som står eksplisitt i spørsmålet går til søk på det emnet i stedet; flere treff presenteres som valg. Ved emnebytte beholdes «neste»-filteret, slik at pågående kurs ikke blir foreslått som neste oppstart. Språkreglene er avgrensede mønstre, ikke generell språkforståelse. Andre spørsmål bruker eksisterende FAQ-/kurs-/artikkelsøk.
+
+## Nivåbeskrivelser
+
+Under **Innstillinger → SalsaNor-assistent → Kursnivåer** samles nivåene fra RegiNor med stabil nivå-ID. Administrasjonen leser også redigerbare nivåer uten aktive offentlige kurs gjennom RegiNors rettighetskontrollerte repository. Gjeldende nivåbeskrivelse og dedupliserte kursvise forkunnskaper vises som redaksjonelt grunnlag, per språk. Ulike kurskrav slås ikke sammen til én automatisk tekst.
+
+Hvert nivå har to valgfrie felt på norsk, engelsk og spansk: **Kort nivåbeskrivelse** og **Forkunnskaper og forventninger**, inntil 700 tegn hver. Lagrede tekster endrer bare assistenten. Tom beskrivelse bruker RegiNors `level_help`; tomme forkunnskaper bruker det aktuelle kursets `level`. En tekst på ett språk brukes ikke som redaksjonell reserve på et annet; kildetekst følger RegiNors egen WPML-oversettelse/reserve.
+
+«Om nivået» og nivåspørsmål om denne siden viser disse tekstene. Identiske tekster vises bare én gang. Ingen beskrivelse eller forkunnskaper gjettes ut fra nivånavnet. Manglende tekst gir en kort beskjed med vei til kursinformasjon. Lange kildetekster avkortes til maksimalt 1200 tegn per del, med ellipsis og beholdt kildelenke; HTML og kortkoder kjøres ikke. Påmeldingsstatus og knapper følger fortsatt den offentlige kilden.
+
+Lagrede tilpasninger beholdes ved kildefeil, avpublisering og deaktivering av RegiNor. De eksponeres bare på et ferskt offentlig kurs med samme nivå-ID. Et annet nivå med likt navn arver aldri teksten. Manglende/trunkert skjemainnsending beholder tidligere tekster. Førstegangslagring tåler WordPress sin doble validering. En urørt tom rad som er fjernet fra RegiNor siden skjemaet ble åpnet, ignoreres uten å blokkere andre redigeringer. Nye tekster til en ukjent nivå-ID avvises fortsatt. Ingen lagrede kildekopier eller ny offentlig administrasjonsrute innføres.
 
 ## Redaksjonelle koblinger
 
@@ -56,7 +68,7 @@ Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 6
 
 ## Innføring og kontroll
 
-Versjon 0.10.4 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
+Versjon 0.10.6 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
 
 Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Detaljmodellene i den brede nettlesertesten kommer fra PHP-testene. En separat test i 0.10.1 bruker ekte REST-svar for artikler på tre språk, inkludert brutt omvendt URL-oppslag og avpublisering; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
 

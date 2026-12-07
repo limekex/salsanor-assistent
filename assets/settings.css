@@ -42,6 +42,14 @@
 .sa-settings .sa-field-grid { align-items: end; }
 .sa-settings .sa-language-grid .sa-field + .sa-field, .sa-settings .description { margin-top: .75rem; }
 .sa-settings .sa-wide { grid-column: 1 / -1; }
+.sa-settings .sa-level-language { min-width: 0; }
+.sa-settings .sa-level-language legend { font-weight: 600; }
+.sa-settings .sa-level-language textarea { box-sizing: border-box; width: 100%; margin: .35rem 0 .85rem; resize: vertical; }
+.sa-settings .sa-level h3 { margin-top: 0; }
+.sa-settings .sa-level h3 small { color: #50575e; font-weight: 400; }
+.sa-settings .sa-level-source, .sa-settings .sa-level-variants { overflow-wrap: anywhere; }
+.sa-settings .sa-level-source span, .sa-settings .sa-level-variants span { display: block; margin-top: .3rem; }
+.sa-settings .sa-level-variants { padding-left: 1rem; list-style: disc; }
 .sa-settings .sa-product summary { cursor: pointer; margin: 0; }
 .sa-settings .sa-product[open] summary { margin-bottom: .9rem; }
 .sa-settings .submit { padding: 0; }

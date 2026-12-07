@@ -10,6 +10,19 @@ const LANGUAGES = ['nb' => 'Norwegian', 'en' => 'English', 'es' => 'Spanish'];
 // The English source also identifies the string in WPML String Translation.
 const STRING_CONTEXT = 'SalsaNor-assistent';
 const BOKMAL = [
+    'Course levels' => 'Kursnivåer',
+    'Short level description' => 'Kort nivåbeskrivelse',
+    'Prior experience and expectations' => 'Forkunnskaper og forventninger',
+    'A level description is not available yet. Check the course details or contact us about prior experience.' => 'Nivåbeskrivelse mangler foreløpig. Se kursinformasjonen eller kontakt oss om forkunnskaper.',
+    'Check the level texts. Previous descriptions were kept.' => 'Kontroller nivåtekstene. Tidligere beskrivelser er beholdt.',
+    'Levels are collected from RegiNor by ID. Write a short description and explain the expected experience. These texts are used by About the level.' => 'Nivåene hentes fra RegiNor og samles etter ID. Skriv en kort beskrivelse og forklar hvilken erfaring som forventes. Tekstene brukes under «Om nivået».',
+    'Leave fields empty to use current RegiNor text. Course-specific prerequisites are kept unless you replace them here. Each language is independent. Saving only changes the assistant.' => 'La felt stå tomme for å bruke gjeldende tekst fra RegiNor. Kursets egne forkunnskaper beholdes med mindre du erstatter dem her. Hvert språk redigeres separat. Lagring endrer bare assistenten.',
+    'Some RegiNor level data could not be loaded. Saved descriptions are kept. Reload to try again.' => 'Noen nivådata fra RegiNor kunne ikke hentes. Lagrede beskrivelser er beholdt. Last siden på nytt for å prøve igjen.',
+    'No course levels found in RegiNor yet.' => 'Ingen kursnivåer funnet i RegiNor ennå.',
+    'This level is currently unavailable. Saved text is only used if RegiNor supplies this level on a public course again.' => 'Nivået er ikke tilgjengelig nå. Lagret tekst brukes først hvis RegiNor igjen leverer nivået på et offentlig kurs.',
+    'RegiNor level description' => 'Nivåbeskrivelse fra RegiNor',
+    'No description in the source.' => 'Ingen beskrivelse i kilden.',
+    'Course-specific prerequisites in RegiNor' => 'Kursvise forkunnskaper i RegiNor',
     'You are viewing' => 'Du ser på',
     'Search scope' => 'Søkeområde',
     'About this page' => 'Om denne siden',

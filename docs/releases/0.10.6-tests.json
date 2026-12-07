@@ -1,0 +1,551 @@
+{
+  "version": "0.10.6",
+  "passed": true,
+  "reviewFixes": [
+    "First native WordPress save preserves level overrides through double sanitization",
+    "Removed untouched blank level does not block editing other levels",
+    "Long context titles start inside their scrollable band",
+    "Scope icon uses action semantics instead of contradictory pressed state"
+  ],
+  "phpChecks": 805,
+  "php": [
+    {
+      "passed": true,
+      "checks": 40,
+      "limitations": [
+        "Actual WordPress; RegiNor repository/catalog and WPML contracts are fixtures."
+      ]
+    },
+    {
+      "passed": true,
+      "checks": 117,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "notes": [
+        "Actual WordPress and TEC. RegiNor/WPML fixture contracts; real commercial integrations remain staging checks."
+      ]
+    },
+    {
+      "passed": true,
+      "checks": 366,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "notes": [
+        "Isolated WordPress and actual TEC; synthetic RegiNor/WPML contracts and decorated Pro occurrence objects. Real WPML/TEC Pro staging remains open."
+      ]
+    },
+    {
+      "passed": true,
+      "checks": 36,
+      "note": "Isolated WordPress; synthetic RegiNor and WPML contracts"
+    },
+    {
+      "passed": true,
+      "checks": 67,
+      "note": "LiteSpeed hook contract tested; no production cache purged"
+    },
+    {
+      "passed": true,
+      "checks": 179,
+      "questions": 40,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "warm_faq_p95_ms": 0.68,
+      "notes": [
+        "WPML hook fixture; actual WPML remains a staging check",
+        "TEC Pro virtual occurrence contract modeled; Pro installation remains a staging check"
+      ]
+    }
+  ],
+  "browser": {
+    "levels": {
+      "passed": true,
+      "checks": [
+        "Real admin save/reload on three languages and keyboard field order",
+        "Guest About the level displays saved description/expectations, primary CTA and focused answer without search",
+        "Actual anonymous REST chooses the saved language and no-store headers",
+        "Clearing overrides restores current RegiNor descriptions after reopen"
+      ],
+      "audits": [
+        {
+          "view": "settings",
+          "width": 1280,
+          "violations": [],
+          "incomplete": []
+        },
+        {
+          "view": "settings",
+          "width": 390,
+          "violations": [],
+          "incomplete": []
+        },
+        {
+          "view": "answer",
+          "width": 390,
+          "violations": [],
+          "incomplete": [
+            "color-contrast",
+            "label-content-name-mismatch"
+          ]
+        },
+        {
+          "view": "answer",
+          "width": 1280,
+          "violations": [],
+          "incomplete": [
+            "color-contrast",
+            "label-content-name-mismatch"
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "contextHelp": {
+      "passed": true,
+      "checks": [
+        "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search nb",
+        "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay nb",
+        "Expired facts and bfcache never keep an old registration link nb",
+        "Stale route response rejected and source error retains general help nb",
+        "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search en",
+        "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay en",
+        "Expired facts and bfcache never keep an old registration link en",
+        "Stale route response rejected and source error retains general help en",
+        "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search es",
+        "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay es",
+        "Expired facts and bfcache never keep an old registration link es",
+        "Stale route response rejected and source error retains general help es"
+      ],
+      "audits": [
+        {
+          "lang": "nb",
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 320,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "contextSettings": {
+      "passed": true,
+      "checks": [
+        "Page/content lookup by ID and title for every page type, with keyboard selection",
+        "Every page type shows and enables only its supported fields",
+        "Inline loading, unresolved-text validation, stale response rejection and outside close",
+        "Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored",
+        "Group selection fills period; changing period clears group and filters choices",
+        "Lookup failure preserves no stale ID; Escape and retry work",
+        "Missing real RegiNor yields general preview even for a selected fixture course",
+        "Actual TEC choice includes occurrence ID and date",
+        "Saving stores numeric ID and restores its name on reload",
+        "Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector",
+        "Clicking elsewhere does not cancel saved-label hydration",
+        "Preview does not save unsaved exclusion",
+        "Duplicate mappings rejected without losing previous settings",
+        "Preview timeout reports an error and ignores a late response",
+        "Keyboard add/remove focus and clearing all mappings"
+      ],
+      "audits": [
+        {
+          "width": 320,
+          "paginated": true,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "width": 1280,
+          "paginated": true,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "width": 1280,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "compact": {
+      "passed": true,
+      "checks": [
+        {
+          "lang": "nb",
+          "width": 320,
+          "zoom": 1
+        },
+        {
+          "lang": "nb",
+          "width": 390,
+          "zoom": 1
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "lang": "nb",
+          "width": 640,
+          "zoom": 2
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "zoom": 1
+        },
+        {
+          "lang": "en",
+          "width": 390,
+          "zoom": 1
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "lang": "en",
+          "width": 640,
+          "zoom": 2
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "zoom": 1
+        },
+        {
+          "lang": "es",
+          "width": 390,
+          "zoom": 1
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "lang": "es",
+          "width": 640,
+          "zoom": 2
+        }
+      ],
+      "audits": [
+        {
+          "lang": "nb",
+          "width": 320,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 390,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 640,
+          "zoom": 2,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 390,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 640,
+          "zoom": 2,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 390,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 640,
+          "zoom": 2,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "pageErrors": [],
+      "loading": [
+        "home search",
+        "unified search",
+        "courses",
+        "events",
+        "membership",
+        "FAQ list",
+        "FAQ detail",
+        "rhythm catalog",
+        "source failure",
+        "navigation abort",
+        "stale completion",
+        "scrolled pagination",
+        "animated and reduced-motion indicator",
+        "pagination retry and duplicate click guard"
+      ]
+    }
+  },
+  "regressionRuns": [
+    {
+      "suite": "levels PHP",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":40,\"limitations\":[\"Actual WordPress; RegiNor repository\\/catalog and WPML contracts are fixtures.\"]}"
+    },
+    {
+      "suite": "fixture cleanup",
+      "exitCode": 0,
+      "output": ""
+    },
+    {
+      "suite": "context-help PHP",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":117,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Actual WordPress and TEC. RegiNor\\/WPML fixture contracts; real commercial integrations remain staging checks.\"]}\n"
+    },
+    {
+      "suite": "context PHP",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":366,\"wp\":\"7.1.4\",\"tec\":\"6.18.5\",\"notes\":[\"Isolated WordPress and actual TEC; synthetic RegiNor\\/WPML contracts and decorated Pro occurrence objects. Real WPML\\/TEC Pro staging remains open.\"]}\n"
+    },
+    {
+      "suite": "enhancements PHP",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":36,\"note\":\"Isolated WordPress; synthetic RegiNor and WPML contracts\"}\n"
+    },
+    {
+      "suite": "cache PHP",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":67,\"note\":\"LiteSpeed hook contract tested; no production cache purged\"}\n"
+    },
+    {
+      "suite": "phase-b PHP",
+      "exitCode": 0,
+      "output": "{\n    \"passed\": true,\n    \"checks\": 179,\n    \"questions\": 40,\n    \"wp\": \"7.1.4\",\n    \"tec\": \"6.18.5\",\n    \"warm_faq_p95_ms\": 0.68,\n    \"notes\": [\n        \"WPML hook fixture; actual WPML remains a staging check\",\n        \"TEC Pro virtual occurrence contract modeled; Pro installation remains a staging check\"\n    ]\n}\n"
+    },
+    {
+      "suite": "context-help browser",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":12,\"audits\":12,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "context-settings browser",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":[\"Page/content lookup by ID and title for every page type, with keyboard selection\",\"Every page type shows and enables only its supported fields\",\"Inline loading, unresolved-text validation, stale response rejection and outside close\",\"Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored\",\"Group selection fills period; changing period clears group and filters choices\",\"Lookup failure preserves no stale ID; Escape and retry work\",\"Missing real RegiNor yields general preview even for a selected fixture course\",\"Actual TEC choice includes occurrence ID and date\",\"Saving stores numeric ID and restores its name on reload\",\"Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector\",\"Clicking elsewhere does not cancel saved-label hydration\",\"Preview does not save unsaved exclusion\",\"Duplicate mappings rejected without losing previous settings\",\"Preview timeout reports an error and ignores a late response\",\"Keyboard add/remove focus and clearing all mappings\"],\"axeAudits\":4}\n"
+    },
+    {
+      "suite": "context-answer-ui browser",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":[\"Contextual home at desktop and mobile with real browser clock\",\"Long subject scrolls inside the context band without hiding the answer body\",\"200 percent text size keeps the registration action reachable without horizontal overflow\",\"Older cached markup remains usable with current scripts and visible search\"],\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "compact-ui browser",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"layouts\":12,\"axeAudits\":12,\"loadingChecks\":14,\"pageErrors\":[]}\n"
+    }
+  ],
+  "accessibilityAudits": 32,
+  "syntax": {
+    "passed": true,
+    "phpProduction": 19,
+    "javascriptProduction": 18
+  },
+  "build": {
+    "passed": true,
+    "checks": 7
+  },
+  "package": {
+    "filename": "salsanor-assistent-v0.10.6.zip",
+    "bytes": 19310682,
+    "sha256": "aa3c1e25890686218ce96018655b173e60a623c2d9db1fd12c62db20c86f7e67",
+    "files": 218,
+    "sourceVerified": true,
+    "zipIntegrity": true
+  },
+  "limitations": [
+    "RegiNor repository/catalog and WPML use fixtures on isolated WordPress/TEC.",
+    "Production integrations/caches, physical mobile keyboard and manual VoiceOver/NVDA remain open.",
+    "No production installation."
+  ]
+}

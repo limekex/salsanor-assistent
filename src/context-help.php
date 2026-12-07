@@ -118,7 +118,10 @@ function context_help(string $url, string $lang, string $code, string $intent = 
                         $place = implode(' · ', array_filter([$card['venue'], $card['room'], $card['address']]));
                         $result['facts'][] = $fact('Venue', $place ?: label($lang, 'Check the source for details.'));
                     }
-                    if ($intent === 'level') $result['facts'][] = $fact('Level', $card['level'] ?: label($lang, 'Check the source for details.'));
+                    if ($intent === 'level') {
+                        $result['facts'] = course_level_facts($data['group'], $lang);
+                        if (!$result['facts']) $result['message'] = label($lang, 'A level description is not available yet. Check the course details or contact us about prior experience.');
+                    }
                     $result['actions'] = array_values(array_filter($card['actions'], static fn ($a) => $a['kind'] === 'registration'));
                     foreach ($result['actions'] as &$action) {
                         $action['primary'] = true;

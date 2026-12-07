@@ -311,11 +311,12 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sa .sa-button-loading::after { animation: none; } }
 
 /* Current page belongs to the header; answers own the scrollable reading space. */
-.sa .sa-page-scope { flex: 0 1 auto; min-height: 44px; max-height: min(11rem,30dvh); overflow: auto; display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .75rem; padding: .6rem 1.15rem; border-bottom: 1px solid var(--sa-line); background: #f8f4f1; }
+.sa .sa-page-scope { flex: 0 1 auto; min-height: 44px; max-height: min(11rem,30dvh); overflow: auto; display: flex; align-items: flex-start; gap: .1rem .75rem; padding: .6rem 1.15rem; border-bottom: 1px solid var(--sa-line); background: #f8f4f1; }
 .sa .sa-page-scope > div { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 .sa .sa-page-scope small { display: block; font-size: .7rem; color: #655553; }
 .sa .sa-page-scope strong { display: block; font-size: .95rem; line-height: 1.35; }
-.sa .sa-page-scope button { font-size: .75rem; padding: .2rem 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .15em; }
+.sa .sa-page-scope button { flex: 0 0 44px; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--sa-line); border-radius: .65rem; background: #fff; }
+.sa .sa-page-scope button:hover { background: #fbf1ed; }
 .sa .sa-context-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
 .sa .sa-context-actions > * { flex: 1 1 10rem; font-size: .95rem; overflow-wrap: anywhere; min-height: 44px; }
 .sa .sa-context-actions a { display: flex; align-items: center; padding: .5rem .75rem; }
