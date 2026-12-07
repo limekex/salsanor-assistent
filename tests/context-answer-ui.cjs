@@ -26,6 +26,8 @@ const base='http://127.0.0.1:9418',out='verification/context-help';
   await root.locator('[data-page-caption]').evaluate(n=>n.textContent='Et langt kursnavn med ulike nivåer og perioder '.repeat(8));
   const body=await root.locator('.sa-body').boundingBox(),band=await root.locator('[data-page-scope]').boundingBox();
   assert.ok(body.height>150&&band.height<=255,'Long context keeps reading space');
+  const prefix=await root.locator('[data-page-prefix]').boundingBox(),caption=await root.locator('[data-page-caption]').boundingBox();
+  assert.ok(prefix.y>=band.y&&caption.y>=band.y,'Long context starts inside its scrollable band, without clipping its first lines');
   await root.locator('[data-page-actions] button').first().click();await root.locator('.sa-context-facts').waitFor();
   checks.push('Long subject scrolls inside the context band without hiding the answer body');
   await page.setViewportSize({width:640,height:900});await page.addStyleTag({content:'html{font-size:200% !important}'});

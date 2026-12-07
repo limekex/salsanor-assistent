@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.5';
+import { beginLoading } from './loading.js?v=0.10.6';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
 export function connectKnowledge(panel, { strings, navigate, emit, courseCard, contextual }) {
     const ask = panel.querySelector('[data-ask]');

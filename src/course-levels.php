@@ -84,12 +84,14 @@ function course_level_inventory(): array
 /** Merge submitted rows only. A missing source or a truncated POST cannot erase stored work. */
 function sanitize_course_levels(array $input, array $previous): array
 {
-    if (!current_user_can('manage_options') || ($input['_levels_complete'] ?? '') !== '1'
+    // The marker guards the HTML form. WordPress passes the normalized full option
+    // through this callback again when creating it; that second pass has no form fields.
+    if (!current_user_can('manage_options') || (($input['_section'] ?? 'all') === 'levels' && ($input['_levels_complete'] ?? '') !== '1')
         || !is_array($input['course_levels'] ?? []) || count($input['course_levels'] ?? []) > 100) throw new \InvalidArgumentException();
     $known = course_level_inventory()['levels']; $result = $previous;
     foreach ($input['course_levels'] ?? [] as $key => $translations) {
         $id = context_id($key);
-        if (!$id || (!isset($known[$id]) && !isset($previous[$id])) || !is_array($translations)
+        if (!$id || !is_array($translations)
             || array_diff(array_keys($translations), array_keys(LANGUAGES))) throw new \InvalidArgumentException();
         $texts = [];
         foreach (LANGUAGES as $lang => $_) {
@@ -101,8 +103,15 @@ function sanitize_course_levels(array $input, array $previous): array
                 $texts[$lang][$field] = level_text(sanitize_textarea_field($value), LEVEL_TEXT_LIMIT);
             }
         }
+        $hasText = (bool) array_filter($texts, static fn ($fields) => (bool) array_filter($fields));
+        if (!isset($known[$id]) && !isset($previous[$id])) {
+            // An untouched row can disappear from RegiNor while the editor is open.
+            // It has nothing to save and must not block edits to other levels.
+            if (!$hasText) continue;
+            throw new \InvalidArgumentException();
+        }
         unset($result[$id]);
-        if (array_filter($texts, static fn ($fields) => (bool) array_filter($fields))) $result[$id] = $texts;
+        if ($hasText) $result[$id] = $texts;
     }
     return $result;
 }

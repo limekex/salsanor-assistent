@@ -175,10 +175,10 @@ function render_panel(): string
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
                 <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
                     data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
-                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.10.5') ?>" alt="" decoding="async"
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.10.6') ?>" alt="" decoding="async"
                         width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
                     <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
-                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.10.5') ?>"<?php endif; ?>>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.10.6') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>
@@ -198,7 +198,7 @@ function render_panel(): string
             </header>
             <div class="sa-page-scope" data-page-scope hidden>
                 <div><small data-page-prefix><?= esc_html(label($lang, 'You are viewing')) ?></small><strong data-page-caption></strong></div>
-                <button type="button" data-page-toggle aria-pressed="false" aria-label="<?= esc_attr(label($lang, 'Search the whole site')) ?>" title="<?= esc_attr(label($lang, 'Search the whole site')) ?>">
+                <button type="button" data-page-toggle aria-label="<?= esc_attr(label($lang, 'Search the whole site')) ?>" title="<?= esc_attr(label($lang, 'Search the whole site')) ?>">
                     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
                 </button>
             </div>

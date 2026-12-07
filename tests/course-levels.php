@@ -12,6 +12,12 @@ $fields=['description'=>'','expectations'=>''];$row=array_fill_keys(['nb','en','
 $row['nb']=['description'=>'En rolig innføring.','expectations'=>'Ingen forkunnskaper.'];$row['en']['description']='A gentle introduction.';$row['es']['description']='Una introducción tranquila.';
 $input=['_section'=>'levels','_levels_complete'=>'1','course_levels'=>[$id=>$row]];
 try {
+    // WordPress validates twice when update_option creates the option for the first time.
+    SalsaNor\Assistant\register_settings();
+    try {
+        delete_option(OPTION);update_option(OPTION,$input);
+        lc((get_option(OPTION)['course_levels'][$id]??null)===$row,'First settings save survives native WordPress double sanitization');
+    } finally {remove_filter('sanitize_option_'.OPTION,'SalsaNor\\Assistant\\sanitize_settings');update_option(OPTION,$old);}
     $inventory=course_level_inventory();lc(count($inventory['levels'])===3,'All levels including unused fetched');
     lc(count($inventory['levels'][$id]['variants']['nb'])===2,'Distinct prerequisites aggregated, never merged');
     lc($inventory['levels'][$id]['names']['es']==='Principiante','RegiNor localized level names');
@@ -40,6 +46,10 @@ try {
     $bad=$input;$bad['course_levels'][9999999]=$row;$invalids[]=$bad;
     $bad=$input;$bad['course_levels'][$id]['nb']['description']=[];$invalids[]=$bad;
     foreach($invalids as$i=>$bad)lc(sanitize_settings($bad)['course_levels']===$clean['course_levels'],'Malformed or incomplete input keeps previous '.$i);
+    $changed=$input;$changed['course_levels'][$id]['nb']['description']='Oppdatert beskrivelse.';
+    $changed['course_levels'][$unused]=array_fill_keys(['nb','en','es'],$fields);wp_trash_post($unused);
+    try {lc(sanitize_settings($changed)['course_levels'][$id]['nb']['description']==='Oppdatert beskrivelse.','An untouched blank level deleted after form load must not block other edits');}
+    finally {wp_untrash_post($unused);}
     wp_set_current_user(0);lc(course_level_inventory()['levels']===[],'Guest cannot list admin level inventory');lc(sanitize_settings($input)['course_levels']===$clean['course_levels'],'Guest cannot change descriptions');wp_set_current_user($admin->ID);
     $failed=$source;$failed['fail']=true;update_option('_sa_levels_fixture',$failed);lc(course_level_inventory()['unavailable'],'Source failure shown in admin');lc(sanitize_settings($input)['course_levels']===$clean['course_levels'],'Catalog outage keeps edited descriptions');
     $url=add_query_arg(['rnl_period'=>11,'rnl_course'=>101],get_permalink($state['pages']['nb']));lc(context_help($url,'nb','nb','level')['facts']===[],'Source failure never exposes saved level alone');

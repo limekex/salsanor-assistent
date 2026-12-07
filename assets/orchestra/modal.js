@@ -6,7 +6,7 @@ export function connectOrchestra(panel, options = {}) {
     const text = language === 'es' ? { title: 'La orquesta rítmica de SalsaNor', close: 'Cerrar la orquesta', loading: 'Preparando la orquesta…', error: 'No se pudo cargar la orquesta. Cierra y vuelve a intentarlo.' } : language === 'en' ? { title: 'The SalsaNor rhythm orchestra', close: 'Close orchestra', loading: 'Getting the orchestra ready …', error: 'The orchestra could not load. Close and try again.' } : { title: 'SalsaNors rytmeorkester', close: 'Lukk orkesteret', loading: 'Gjør orkesteret klart …', error: 'Orkesteret kunne ikke lastes. Lukk og prøv igjen.' };
     const screenText = language === 'es' ? { label: 'Pantalla completa', enter: 'Ver la orquesta en pantalla completa', exit: 'Salir de pantalla completa' } : language === 'en' ? { label: 'Fullscreen', enter: 'Show orchestra in fullscreen', exit: 'Exit fullscreen' } : { label: 'Fullskjerm', enter: 'Vis orkesteret i fullskjerm', exit: 'Avslutt fullskjerm' };
     if (!document.querySelector('[data-orchestra-style]')) {
-        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('./orchestra.css?v=0.10.5', import.meta.url); link.dataset.orchestraStyle = ''; document.head.append(link);
+        const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('./orchestra.css?v=0.10.6', import.meta.url); link.dataset.orchestraStyle = ''; document.head.append(link);
     }
     let id = 1;
     while (document.getElementById('sa-orchestra-title-' + id) || document.getElementById('sa-orchestra-screen-' + id)) id++;
@@ -81,7 +81,7 @@ export function connectOrchestra(panel, options = {}) {
         const loading = document.createElement('p'); loading.className = 'sa-loading'; loading.setAttribute('role', 'status'); loading.textContent = text.loading; body.replaceChildren(loading);
         panel.dispatchEvent(new CustomEvent('orchestra_opened'));
         try {
-            const { createPlayer } = await import('./player.js?v=0.10.5');
+            const { createPlayer } = await import('./player.js?v=0.10.6');
             if (!dialog.open || generation !== openGeneration) return;
             player = createPlayer(body, { ...options, language, season: figure.dataset.season });
             await player.ready;

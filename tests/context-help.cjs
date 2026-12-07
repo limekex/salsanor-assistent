@@ -81,11 +81,11 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
    assert.ok(field.x>=0&&field.x+field.width<=391&&field.y>=0&&field.y+field.height<=350,'Focused search remains inside a short keyboard-sized viewport: '+JSON.stringify(field));
    await page.setViewportSize({width:320,height:750});await page.clock.runFor(50);
    await root.locator('[data-faq-search] textarea').fill('When does this course start?');await root.locator('[data-faq-search] button').click();await root.locator('.sa-context-facts').waitFor();assert.equal(askCalls.at(-1).context_url,base+'/');
-   await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');assert.equal(await root.locator('.sa-context-facts').count(),0);
+   await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),null,'Scope action must not announce a contradictory pressed state');assert.equal(await root.locator('.sa-context-facts').count(),0);
    assert.equal(await toggle.getAttribute('aria-label'),ui.contextUsePage);assert.equal(await toggle.getAttribute('title'),ui.contextUsePage);
    await root.locator('[data-faq-search] textarea').fill('Bachata');await root.locator('[data-faq-search] button').click();await page.waitForFunction(()=>!document.querySelector('.sa-loading'));assert.equal('context_url' in askCalls.at(-1),false);
    await root.locator('[data-close]').click();assert.equal(await root.locator('.sa-launcher').evaluate(n=>n===document.activeElement),true);
-   await root.locator('.sa-launcher').press('Enter');assert.equal(await toggle.getAttribute('aria-pressed'),'true');assert.equal(await root.locator('[data-ask]').isVisible(),true);await root.locator('[data-close]').click();
+   await root.locator('.sa-launcher').press('Enter');assert.equal(await toggle.getAttribute('aria-label'),ui.contextUsePage);assert.equal(await root.locator('[data-ask]').isVisible(),true);await root.locator('[data-close]').click();
    checks.push('Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search '+lang);
    for(type of ['course','courses','event','article','faq','membership','home','unknown']){
     await page.evaluate(type=>{history.replaceState({},'','/'+type+'/');dispatchEvent(new PopStateEvent('popstate'));},type);
