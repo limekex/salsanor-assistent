@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
         // WordPress moves focus after 200 ms; do not race that script while filling credentials.
         await page.waitForFunction(()=>document.activeElement?.id==='user_login');
         await page.locator('#user_login').fill(account.user);await page.locator('#user_pass').fill(account.password);await page.locator('#wp-submit').click();await page.waitForURL('**/wp-admin/**',{waitUntil:'domcontentloaded'});
-        await page.goto(base+'/wp-admin/options-general.php?page=salsanor-assistent&tab=context',{waitUntil:'domcontentloaded'});
+        await page.goto(base+'/wp-admin/options-general.php?page=salsanor-assistent&tab=context',{waitUntil:'domcontentloaded',timeout:30000});
         const rows=page.locator('[data-context-rule]'),add=page.locator('[data-add-context]'),preview=page.locator('[data-context-preview]'),status=preview.locator('[data-context-status]'),form=page.locator('form[action$="options.php"]');
         const previous=await rows.evaluateAll(rows=>rows.map(row=>Object.fromEntries([...row.querySelectorAll('[data-rule-key]')].map(input=>[input.dataset.ruleKey,input.value]))));
         const restore=async()=>{
@@ -55,7 +55,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             await choose(row,'page_id',String(account.faq),account.faq,true);assert.match(await search(row,'page_id').inputValue(),/partner/);
             for(const type of ['home','courses','course','event','faq','article','membership','exclude']){
                 await row.locator('[data-rule-key="type"]').selectOption(type);await choose(row,'page_id','partner',account.faq);
+                const expected={home:['page_id'],courses:['page_id'],course:['page_id','period_id','group_id','faq_id','rhythm'],event:['page_id','occurrence_id','faq_id','rhythm'],faq:['page_id','faq_id','rhythm'],article:['page_id','faq_id','rhythm'],membership:['page_id'],exclude:['page_id']}[type];
+                assert.deepEqual(await row.locator('[data-context-field]:visible').evaluateAll(fields=>fields.map(f=>f.dataset.contextField)),expected,'Relevant fields for '+type);
+                for(const field of await row.locator('[data-context-field]').all())assert.equal(await field.locator('[data-rule-key]').isDisabled(),!(await field.isVisible()));
             }checks.push('Page/content lookup by ID and title for every page type, with keyboard selection');
+            checks.push('Every page type shows and enables only its supported fields');
             await page.evaluate(()=>{window.originalLookupFetch=window.fetch;window.fetch=(url,options)=>originalLookupFetch(url,{...options,signal:undefined});});
             const height=(await row.locator('[data-context-field="page_id"]').boundingBox()).height;
             await search(row,'page_id').fill('old race');await row.locator('[data-context-field="page_id"].sa-lookup-busy').waitFor();
@@ -92,8 +96,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             assert.match(await row.locator('[data-context-field="occurrence_id"] [role="option"]').first().innerText(),/20[0-9]{2}-[0-9]{2}-[0-9]{2}/);
             await search(row,'occurrence_id').press('ArrowDown');await search(row,'occurrence_id').press('Enter');assert.ok(Number(await row.locator('[data-rule-key="occurrence_id"]').inputValue())>0);checks.push('Actual TEC choice includes occurrence ID and date');
             await row.locator('[data-rule-key="type"]').selectOption('faq');await preview.locator('button').click();await preview.locator('[data-context-result] a').waitFor();assert.equal(await preview.locator('[data-context-result] a').getAttribute('href'),faq.url);
-            await save();assert.equal(await rows.first().locator('[data-rule-key="type"]').inputValue(),'faq');await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'));checks.push('Saving stores numeric ID and restores its name on reload');
-            holdHydration=true;await page.reload({waitUntil:'domcontentloaded'});await rows.first().locator('.sa-lookup-busy').waitFor();await page.locator('h1').click();
+            await choose(row,'faq_id',String(account.faq),account.faq,true);assert.equal(await row.locator('[data-rule-key="rhythm"]').isVisible(),true);
+            await save();assert.equal(await rows.first().locator('[data-rule-key="type"]').inputValue(),'faq');await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'));checks.push('Saving stores numeric ID and restores its name on reload');assert.equal(await rows.first().locator('[data-rule-key="faq_id"]').inputValue(),String(account.faq));checks.push('Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector');
+            holdHydration=true;await page.reload({waitUntil:'domcontentloaded'});await rows.first().locator('[data-context-field="page_id"].sa-lookup-busy').waitFor();await page.locator('h1').click();
             assert.ok(hydration);holdHydration=false;await hydration.fulfill({json:{items:[{id:account.faq,title:'Må jeg ha partner på kurs?',description:'FAQ · NB'}],more:false}}).catch(()=>{});
             await page.waitForFunction(()=>document.querySelector('[data-context-search="page_id"]').value.includes('partner'),null,{timeout:2000});checks.push('Clicking elsewhere does not cancel saved-label hydration');
             await rows.first().locator('[data-rule-key="type"]').selectOption('exclude');await preview.locator('[name="url"]').fill(faq.url);await preview.locator('button').click();await status.getByText(/Kun generell hjelp|General help only/).waitFor();
@@ -106,6 +111,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
                 assert.equal(await page.locator('.sa-settings').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);await page.screenshot({path:out+'/lookup-'+width+'.png',fullPage:true});
                 await search(rows.first(),'page_id').press('Escape');
             }
+            let pendingPreview;
+            const previewUrl=url=>url.searchParams.get('rest_route')==='/salsanor-assistent/v1/context/preview';
+            await page.route(previewUrl,route=>{pendingPreview=route;});await page.clock.install();
+            await preview.locator('button').click();for(let i=0;i<30&&!pendingPreview;i++)await page.waitForTimeout(50);assert.ok(pendingPreview);
+            await page.clock.runFor(10001);assert.equal(await status.textContent(),await preview.getAttribute('data-error'));
+            await pendingPreview.fulfill({json:{type:'article',page:{title:'Stale preview',url:base}}}).catch(()=>{});
+            assert.equal(await preview.locator('[data-context-result]').innerText(),'');await page.unroute(previewUrl);await page.clock.resume();checks.push('Preview timeout reports an error and ignores a late response');
             await rows.first().locator('[data-remove-context]').focus();await page.keyboard.press('Enter');assert.equal(await add.evaluate(n=>document.activeElement===n),true);await save();assert.equal(await rows.count(),0);checks.push('Keyboard add/remove focus and clearing all mappings');
         } finally {await restore();}
         assert.deepEqual(errors,[]);await fs.writeFile(out+'/settings.json',JSON.stringify({passed:true,checks,audits,pageErrors:errors},null,2)+'\n');console.log(JSON.stringify({passed:true,checks,axeAudits:audits.length}));

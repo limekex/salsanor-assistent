@@ -1,0 +1,136 @@
+import { beginLoading } from './loading.js?v=0.10.4';
+
+/** Small, opt-in page shortcuts. Context facts never survive a changed route or expiry. */
+export function connectContextHelp(panel, { strings, navigate }) {
+    const scope = panel.querySelector('[data-page-scope]'), caption = panel.querySelector('[data-page-caption]');
+    const toggle = panel.querySelector('[data-page-toggle]'), menu = panel.querySelector('[data-page-actions]');
+    const prefix = panel.querySelector('[data-page-prefix]'), ask = panel.querySelector('[data-ask]');
+    const contextStatus = panel.querySelector('[data-context-status]');
+    if(!scope || !toggle || !menu || !prefix || !ask || !contextStatus || !panel.querySelector('[data-general-caption]') || !panel.dataset.contextHelpUrl) return {cancel(){},show(){},url:()=>'',render(result,target){target.textContent=strings.contextError || '';}};
+    let all = false, signature = '', request, generation = 0, timer, expiry = 0, opened = false, activeResult, disposed = false;
+    const route = () => panel.salsanorContext?.request();
+    const key = () => { const r = route(); return r ? r.url + '|' + r.lang : ''; };
+    const node = (tag, text) => { const n = document.createElement(tag); if(text) n.textContent = text; return n; };
+    function cancel() { generation++; request?.abort(); request = undefined; clearTimeout(timer); }
+    function homeContext(active) {
+        panel.classList.toggle('sa-has-context', active);
+        panel.querySelector('[data-general-caption]').hidden = !active;
+        // A late response must not remove the control someone is already typing in.
+        ask.hidden = active && !ask.contains(document.activeElement);
+    }
+    ask.addEventListener('focusout', () => queueMicrotask(() => homeContext(panel.classList.contains('sa-has-context'))));
+    function clear() {
+        cancel(); menu.replaceChildren(); menu.hidden = true; expiry = 0; homeContext(false);
+        contextStatus.textContent='';
+        if (activeResult?.isConnected) {
+            const focused=activeResult.contains(document.activeElement), message=node('p', strings.contextExpired);
+            message.tabIndex=-1; message.setAttribute('role','status');
+            activeResult.replaceChildren(message); activeResult=undefined;
+            if(focused)message.focus({preventScroll:true});
+        }
+    }
+    function scopeLabel(title = '') {
+        scope.hidden = !opened || (!title && !all);
+        caption.textContent = all ? strings.contextAll : title;
+        prefix.textContent = all ? strings.contextScope : strings.contextViewing;
+        toggle.textContent = all ? strings.contextUsePage : strings.contextAll;
+        toggle.setAttribute('aria-pressed', String(all));
+    }
+    function action(item) {
+        const control = node(item.view ? 'button' : 'a', item.label);
+        if (item.view) {
+            control.type = 'button';
+            control.addEventListener('click', () => {
+                if(item.view === 'context') void load(item.intent, control);
+                else navigate(item.view, item);
+            });
+        } else control.href = item.url;
+        if(item.primary) control.classList.add('sa-context-primary');
+        return control;
+    }
+    function render(result, target) {
+        target.replaceChildren(); activeResult = target;
+        if(Number.isFinite(result.expires_at) && result.expires_at<=result.now){target.append(node('p',strings.contextExpired));return;}
+        const heading = node('h3', result.headline || result.subject || strings.contextClarify); heading.tabIndex=-1; target.append(heading);
+        if(result.status?.label) {const status=node('p',result.status.label);status.className='sa-context-status';target.append(status);}
+        if (result.message) target.append(node('p', result.message));
+        const facts = node('dl'); facts.className = 'sa-context-facts';
+        for(const fact of result.facts || []) {
+            const value = node('dd', fact.value); if(fact.lang) value.lang = fact.lang;
+            if(fact.note) value.append(node('small',fact.note));
+            facts.append(node('dt',fact.label), value);
+        }
+        if(facts.children.length) target.append(facts);
+        const actions = node('div'); actions.className = 'sa-context-actions'; actions.append(...(result.actions || []).map(action)); target.append(actions);
+        if(result.source?.url) {const link = node('a',result.source.label); link.href = result.source.url; link.className='sa-context-source'; target.append(link);}
+        if(result.context?.type==='unknown')scopeLabel();
+        if(result.context && result.context.type !== 'unknown') scopeLabel(result.subject);
+        heading.focus({preventScroll:true});
+        clearTimeout(timer);
+        if(Number.isFinite(result.now) && Number.isFinite(result.expires_at)) {
+            expiry = performance.now() + Math.max(0,Math.min(60000,(result.expires_at-result.now)*1000));
+            timer = setTimeout(() => { clear(); }, Math.max(0,expiry-performance.now()));
+        }
+    }
+    async function load(intent = 'overview', button) {
+        cancel(); const r = route();
+        if(disposed || !opened || !r || all) return;
+        const token = generation, currentKey = key(), started = performance.now(), controller = request = new AbortController(); let deadline;
+        const control = button || (!menu.hidden ? menu.firstElementChild : undefined);
+        // The search form is hidden on contextual home, so its live region cannot announce this wait.
+        const status = control ? contextStatus : panel.querySelector('[data-ask-status]');
+        contextStatus.textContent='';
+        const done = beginLoading(status,strings.loading,controller.signal,undefined,control);
+        try {
+            const result = await Promise.race([
+                (async()=>{const response = await fetch(panel.dataset.contextHelpUrl,{method:'POST',credentials:'same-origin',cache:'no-store',signal:controller.signal,
+                    headers:{'Content-Type':'application/json'},body:JSON.stringify({url:r.url,lang:r.lang,intent})});
+                    if(!response.ok) throw Error('Page help unavailable'); return response.json();})(),
+                new Promise((resolve,reject)=>{deadline=setTimeout(()=>{controller.abort();reject(Error('Page help timeout'));},10000);})
+            ]);
+            if(token!==generation || !opened || controller.signal.aborted || currentKey!==key() || all) return;
+            const ttl = Math.min(60000,(result.expires_at-result.now)*1000)-(performance.now()-started);
+            if(!Number.isFinite(ttl) || ttl<=0 || result.context?.language!==panel.lang) throw Error('Expired help');
+            expiry = performance.now()+ttl;
+            if(intent==='overview') {
+                const focused=[...menu.children].indexOf(document.activeElement);
+                menu.replaceChildren(...(result.actions || []).map(action)); menu.hidden = !menu.children.length;
+                homeContext(!menu.hidden && result.context?.type!=='unknown');
+                if(focused>=0)(menu.children[Math.min(focused,menu.children.length-1)] || panel.querySelector('[data-ask] textarea')).focus({preventScroll:true});
+                scopeLabel(result.context?.type==='unknown' ? '' : result.subject || strings.contextPage);
+                timer=setTimeout(()=>void load(),ttl);
+            } else {result.expires_at=result.now+ttl/1000;navigate('faq',{scope:'all',result});}
+        } catch {
+            if(token===generation && opened && currentKey===key()) {
+                const restoreFocus=menu.contains(document.activeElement);
+                menu.replaceChildren();menu.hidden=true;homeContext(false);scopeLabel();status.textContent=strings.contextError;
+                if(restoreFocus) {status.tabIndex=-1;status.focus();}
+            }
+        } finally {clearTimeout(deadline);done();if(token===generation)request=undefined;}
+    }
+    toggle?.addEventListener('click',()=>{
+        all=!all;clear();scopeLabel(all?'':strings.contextPage);
+        panel.dispatchEvent(new CustomEvent('assistant_help_scope_changed'));
+        navigate(all ? 'faq' : 'home', all ? {scope:'all',focusSearch:true} : {});
+    });
+    panel.addEventListener('panel_opened',()=>{opened=true;if(signature!==key())all=false;signature=key();scopeLabel();void load();});
+    panel.addEventListener('panel_closed',()=>{opened=false;clear();scope.hidden=true;});
+    panel.addEventListener('assistant_context_changed',()=>{
+        if(!opened)return;
+        const next=key();
+        if(signature!==next || document.hidden) { signature=next;all=false;clear();scopeLabel();panel.dispatchEvent(new CustomEvent('assistant_help_scope_changed'));if(!document.hidden && panel.dataset.active==='home')void load(); }
+    });
+    window.addEventListener('pagehide',clear);
+    window.addEventListener('pageshow',event=>{if(event.persisted && opened){clear();if(panel.dataset.active==='home')void load();}});
+    const tick=setInterval(()=>{
+        if(!opened)return;
+        if(key()!==signature || document.hidden) { signature=key();all=false;clear();scopeLabel();panel.dispatchEvent(new CustomEvent('assistant_help_scope_changed'));if(!document.hidden&&panel.dataset.active==='home')void load(); }
+    },500);
+    const dispose=()=>{disposed=true;clear();clearInterval(tick);scope.hidden=true;};
+    panel.addEventListener('assistant_disabled',dispose);
+    return {render, cancel, generalResult(){all=true;scopeLabel();}, url:()=>!all ? route()?.url || '' : '', show(view) {
+        cancel();
+        activeResult=undefined;
+        if(opened && view==='home') {if(!all)void load();else homeContext(false);}
+    }};
+}

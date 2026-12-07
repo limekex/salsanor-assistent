@@ -1,6 +1,6 @@
 # Offentlig sidekontekst – kontrakt 1
 
-Implementert i testversjon 0.9.0 for [#3](https://github.com/limekex/salsanor-assistent/issues/3). Dette er identitetsgrunnlaget for #4. Det endrer ikke menyen, søkeresultater eller annonseringer og bruker ingen AI.
+Implementert i testversjon 0.9.0 for [#3](https://github.com/limekex/salsanor-assistent/issues/3). Dette er identitetsgrunnlaget for #4. Fra 0.10.0 brukes det av [sidehjelpen](CONTEXTUAL-HELP.md), som revaliderer kildene før menyvalg og svar. Det brukes ingen AI.
 
 ## Oppslag og tillitsgrense
 
@@ -16,7 +16,11 @@ TEC bruker `Tribe__Events__Rewrite::parse_request` og repository med `where_args
 
 FAQ er offentlige `avada_faq`, artikler offentlige `post`; vanlige sider kan kobles eksplisitt. Passord, ikke-offentlig posttype/status, feil språk, kildefeil, avpublisering og utløpt katalog gir generell hjelp. Ingen norsk reserveartikkel fremstilles som engelsk/spansk kontekst. Forside kan være statisk eller bloggoversikt.
 
-**Modellen er ingen adgangsbillett eller faktacache.** #4 og senere svar-/handlingsendepunkter må kalle `resolve_page_context` på nytt i aktuell språk-kontekst og deretter lese fakta fra eksisterende adaptere. De må aldri stole på en `reference` innsendt av nettleseren, eller bruke et tidligere arrangementstidspunkt/pris fra en lagret modell. Denne leveransen bruker ennå ikke modellen til svar eller handlinger.
+Fra 0.10.2 inngår også RegiNors egen offentlige side-ID i det direkte oppslaget. Dette gir samme hjelp på for eksempel `/kurs/` som på `/kursrekke/`, uten en ekstra sidekobling. Konkrete kurs-/forekomstadresser beholder sin egen identitet selv med en kobling på den overordnede siden; en eksplisitt utelatelse gjelder fortsatt på underliggende ruter.
+
+Fra 0.10.1 valideres konfigurerte side-ID-er og landingssider direkte mot sin kanoniske offentlige adresse før `url_to_postid`. Språk, status, passord og eksplisitte utelatelser kontrolleres fortsatt. Flere offentlige objekter på samme adresse gir `unknown`.
+
+**Modellen er ingen adgangsbillett eller faktacache.** #4 og senere svar-/handlingsendepunkter må kalle `resolve_page_context` på nytt i aktuell språk-kontekst og deretter lese fakta fra eksisterende adaptere. De må aldri stole på en `reference` innsendt av nettleseren, eller bruke et tidligere arrangementstidspunkt/pris fra en lagret modell. Sidehjelpen i 0.10.0 gjør dette gjennom `context_help` og aksepterer kun en avgrenset URL, aldri en klientreferanse.
 
 ## Svarskjema
 
@@ -81,11 +85,11 @@ Alle modeller er rekursivt fryst. `current()` kontrollerer URL, språk, synlighe
 
 Fra 0.9.1 er alle fire ID-felt søkbare på ID og navn. Side-/innholdsfeltet søker på tvers av sidetyper og språk, uansett valgt sidetype. Treff viser ID, navn og innholdstype/språk; kurstreff viser periode, og arrangementer viser konkret forekomstdato og tidssone. Kun relevante tilleggsfelt vises, men alle har samme søkebetjening. Velg med piltaster + Enter eller klikk; Escape, Tab og klikk utenfor lukker listen. Uvalgt søketekst kan ikke lagres som et tidligere ID-valg. Lagrede ID-er får navn ved åpning, mens en midlertidig utilgjengelig kilde ikke sletter lagret konfigurasjon. Uten JavaScript er numerisk inntasting fortsatt tilgjengelig.
 
-RegiNor-gruppesøk avgrenses til valgt periode. Velges en gruppe først, fylles perioden automatisk. Endring i periode tømmer gruppevalget. ID-en lagres som før, ikke visningsteksten. Søket bruker `POST /context/lookup` med `field` (`page_id`, `period_id`, `group_id`, `occurrence_id`), `query` (maks 100 tegn), eventuelt `id` for eksakt gjenoppslag og `period_id` for gruppefilter. Fra 0.9.2 angir `page` (1–1000, standard 1) hvilken side som skal hentes. Det krever `manage_options` og REST-nonce, returnerer bare offentlige objekter og lagrer ingen søkestatistikk. Resultatet har `items` med `id`, `title`, `description` og eventuelt gruppens `period`; maksimalt 20 treff per side og `more: true` når flere treff kan hentes. «Vis flere treff» ligger i nedtrekkslisten, nås med Tab og aktiveres med Enter. Lastede treff beholdes ved sidefeil, og samme side prøves igjen. Søketekst fra sideinnhold brukes ikke, bare titler og ID-er. Integrasjonsfeil eller ti sekunders venting gir en feilmelding og lar brukeren prøve igjen. Klikk utenfor lukker søket, men avbryter ikke navneoppslaget for en uendret lagret ID.
+RegiNor-gruppesøk avgrenses til valgt periode. Velges en gruppe først, fylles perioden automatisk. Endring i periode tømmer gruppevalget. ID-en lagres som før, ikke visningsteksten. Fra 0.10.2 er også FAQ- og rytmefeltene betinget av sidetype; se [feltmatrisen](CONTEXTUAL-HELP.md#redaksjonelle-koblinger). Søket bruker `POST /context/lookup` med `field` (`page_id`, `period_id`, `group_id`, `occurrence_id`), `query` (maks 100 tegn), eventuelt `id` for eksakt gjenoppslag og `period_id` for gruppefilter. Fra 0.9.2 angir `page` (1–1000, standard 1) hvilken side som skal hentes. Det krever `manage_options` og REST-nonce, returnerer bare offentlige objekter og lagrer ingen søkestatistikk. Resultatet har `items` med `id`, `title`, `description` og eventuelt gruppens `period`; maksimalt 20 treff per side og `more: true` når flere treff kan hentes. «Vis flere treff» ligger i nedtrekkslisten, nås med Tab og aktiveres med Enter. Lastede treff beholdes ved sidefeil, og samme side prøves igjen. Søketekst fra sideinnhold brukes ikke, bare titler og ID-er. Integrasjonsfeil eller ti sekunders venting gir en feilmelding og lar brukeren prøve igjen. Klikk utenfor lukker søket, men avbryter ikke navneoppslaget for en uendret lagret ID.
 
 En eksakt sidekobling har prioritet; oversettelsen arver ellers en entydig kobling via WPML. En egen oversatt kobling/utelatelse vinner. En regel for RegiNors kurslandingsside gjelder også dens verifiserte ruter; en eksplisitt overstyring vinner over automatisk rutetolkning. Bruk vanlig automatikk for detaljruter hvis disse skal følge det valgte kurset.
 
-Forhåndsvisningen bruker valgt URL, språk og **ulagrede** koblinger. Den lagrer ingenting. `POST /context/preview` krever `manage_options` og WordPress REST-nonce i nettleseren. Resultatet viser sidetype, offentlig tittel/lenke og referanse, aldri privat innhold. Manglende RegiNor/TEC påvirker bare oppslag som trenger den integrasjonen.
+Forhåndsvisningen bruker valgt URL, språk og **ulagrede** koblinger. Den lagrer ingenting. `POST /context/preview` krever `manage_options` og WordPress REST-nonce i nettleseren. Resultatet viser sidetype, offentlig tittel/lenke og referanse, aldri privat innhold. Manglende RegiNor/TEC påvirker bare oppslag som trenger den integrasjonen. Fra 0.10.2 får også forhåndsvisningen tidsavbrudd etter ti sekunder, og sene svar ignoreres.
 
 ## Verifisering og åpne kontroller
 

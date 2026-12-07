@@ -50,9 +50,34 @@ try {
         wp_update_post(['ID'=>$id,'post_status'=>'publish','post_password'=>'test']);cx(context_read($permalink,$lang)['type']==='unknown','Password protected');wp_update_post(['ID'=>$id,'post_password'=>'']);
     }
     $nb=$GLOBALS['sa_context_pages']['nb'];$es=$GLOBALS['sa_context_pages']['es'];
+    // RegiNor's configured WordPress page and its archive must both work without an assistant mapping.
+    $savedSettings=$settings;$settings['pages']['courses']=[];update_option(OPTION,$settings);
+    $broken=static fn()=> 'https://unresolvable.invalid/';add_filter('url_to_postid',$broken,PHP_INT_MAX);
+    try {foreach(['nb','en','es']as$lang){
+        $host=$GLOBALS['sa_context_pages'][$lang]['courses'];
+        cx(context_read(get_permalink($host),$lang)['type']==='courses','Provider landing resolved by public ID '.$lang);
+        cx(context_read(RegiNor\Lite\Frontend\PublicRoutes::url(0,null,$lang),$lang)['type']==='courses','Provider archive has same overview '.$lang);
+    }}finally{remove_filter('url_to_postid',$broken,PHP_INT_MAX);$settings=$savedSettings;update_option(OPTION,$settings);}
+    foreach(['courses','course']as$type){
+        $rules=[['page_id'=>$nb['courses'],'type'=>$type,'period_id'=>11,'group_id'=>101]];
+        $detail=add_query_arg(['rnl_period'=>22,'rnl_course'=>202],get_permalink($nb['courses']));
+        cx((context_read($detail,'nb',$rules)['reference']['group_id']??0)===202,'Host mapping cannot replace selected query course '.$type);
+        cx((context_read(RegiNor\Lite\Frontend\PublicRoutes::url(22,202,'nb'),'nb',$rules)['reference']['group_id']??0)===202,'Host mapping cannot replace selected pretty course '.$type);
+        cx((context_read(RegiNor\Lite\Frontend\PublicRoutes::url(22,null,'nb'),'nb',$rules)['reference']['period_id']??0)===22,'Host mapping cannot replace period '.$type);
+    }
+    foreach(['sa_context_page_fail','sa_context_routes_fail']as$failure){
+        $GLOBALS[$failure]=true;
+        try {foreach(['article','faq','membership']as$kind)cx(context_read(get_permalink($nb[$kind]))['type']===$kind,'Unrelated provider failure preserves '.$kind);}
+        finally {$GLOBALS[$failure]=false;}
+    }
     $rules=[['page_id'=>$nb['unknown'],'type'=>'membership']];cx(context_read(get_permalink($es['unknown']),'es',$rules)['type']==='membership','Translation inherits explicit mapping');
+    $broken=static fn()=> 'https://unresolvable.invalid/';add_filter('url_to_postid',$broken,PHP_INT_MAX);
+    try {cx(context_read(get_permalink($es['unknown']),'es',$rules)['type']==='membership','Translated canonical mapping survives reverse lookup failure');}
+    finally {remove_filter('url_to_postid',$broken,PHP_INT_MAX);}
     $rules[]=['page_id'=>$es['unknown'],'type'=>'exclude'];cx(context_read(get_permalink($es['unknown']),'es',$rules)['type']==='unknown','Explicit translated exclusion wins');
-    $settings['pages']['membership']['nb']=$nb['courses'];update_option(OPTION,$settings);cx(context_read(get_permalink($nb['courses']))['type']==='unknown','Ambiguous landing assignments');$settings['pages']['membership']['nb']=$nb['membership'];update_option(OPTION,$settings);
+    $settings['pages']['membership']['nb']=$nb['courses'];update_option(OPTION,$settings);cx(context_read(get_permalink($nb['courses']))['type']==='unknown','Ambiguous landing assignments');
+    $ambiguous=$settings;$settings['pages']['courses']=[];update_option(OPTION,$settings);cx(context_read(add_query_arg('rnl_course',101,get_permalink($nb['courses'])))['type']==='unknown','Provider course page conflicting with membership cannot resolve a query subject');$settings=$ambiguous;
+    $settings['pages']['membership']['nb']=$nb['membership'];update_option(OPTION,$settings);
     $GLOBALS['sa_context_catalog']['groups'][]=$GLOBALS['sa_context_catalog']['groups'][0];cx(context_read(add_query_arg('rnl_course',101,get_permalink($nb['courses'])))['type']==='unknown','Ambiguous catalog identity');array_pop($GLOBALS['sa_context_catalog']['groups']);
     $GLOBALS['sa_context_fail']=true;cx(context_read(add_query_arg('rnl_course',101,get_permalink($nb['courses'])))['type']==='unknown','Source failure clears subject');$GLOBALS['sa_context_fail']=false;
     $GLOBALS['sa_context_catalog']['expires_at']=$time;cx(context_read(add_query_arg('rnl_course',101,get_permalink($nb['courses'])))['type']==='unknown','Expired catalog is not reused');$GLOBALS['sa_context_catalog']['expires_at']=$time+60;
@@ -108,6 +133,15 @@ try {
     $parent=$events[0];$event=tribe_get_event($parent->ID);$virtual=clone$event;$virtual->ID=90000001;$virtual->dates=(object)['start'=>new DateTimeImmutable('2027-01-12T18:00:00+01:00'),'end'=>new DateTimeImmutable('2027-01-12T20:00:00+01:00')];
     $normalize=static fn($id)=>$id===90000001?$parent->ID:$id;add_filter('tec_events_custom_tables_v1_normalize_occurrence_id',$normalize);
     $r=context_event_record($virtual,'nb','nb');cx($r['type']==='event'&&$r['reference']['occurrence_id']===90000001&&$r['reference']['event_id']===$parent->ID,'Virtual occurrence preserves both IDs');
+    $datedUrl=home_url('/review-occurrence/2027-01-12/');$virtual->permalink=$datedUrl;
+    $parseDated=static fn($vars,$extra,$url)=>$url===$datedUrl?['post_type'=>'tribe_events','name'=>$parent->post_name]:$vars;
+    $formatDated=static fn($formatted,$id)=>(int)$id===$parent->ID?$virtual:$formatted;
+    add_filter('tribe_rewrite_pre_parse_query_vars',$parseDated,99,3);add_filter('tribe_repository_events_format_item',$formatDated,99,2);
+    try {
+        $mapped=[['page_id'=>$parent->ID,'type'=>'event','occurrence_id'=>$events[1]->ID]];
+        $dated=context_read($datedUrl,'nb',$mapped);cx(($dated['reference']['occurrence_id']??0)===90000001,'A parent mapping cannot replace the occurrence identified by its dated URL');
+        $mapped[0]['type']='exclude';cx(context_read($datedUrl,'nb',$mapped)['source']==='excluded','Series exclusion still covers a concrete occurrence');
+    }finally{remove_filter('tribe_rewrite_pre_parse_query_vars',$parseDated,99);remove_filter('tribe_repository_events_format_item',$formatDated,99);}
     $oldKey=$r['reference']['occurrence_key'];$virtual->dates->start=new DateTimeImmutable('2027-01-19T18:00:00+01:00');$virtual->dates->end=new DateTimeImmutable('2027-01-19T20:00:00+01:00');cx(context_event_record($virtual,'nb','nb')['reference']['occurrence_key']!==$oldKey,'Moved occurrence changes identity key');remove_filter('tec_events_custom_tables_v1_normalize_occurrence_id',$normalize);
     // WordPress really resolves these translated slugs; WPML domain/language hooks are fixtures.
     $permalinks=get_option('permalink_structure');$faqRewrite=get_post_type_object('avada_faq')->rewrite;

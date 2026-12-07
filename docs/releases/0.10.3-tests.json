@@ -1,0 +1,529 @@
+{
+  "version": "0.10.3",
+  "php": {
+    "context": {
+      "passed": true,
+      "checks": 366,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "notes": [
+        "Isolated WordPress and actual TEC; synthetic RegiNor/WPML contracts and decorated Pro occurrence objects. Real WPML/TEC Pro staging remains open."
+      ]
+    },
+    "contextHelp": {
+      "passed": true,
+      "checks": 113,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "notes": [
+        "Actual WordPress and TEC. RegiNor/WPML fixture contracts; real commercial integrations remain staging checks."
+      ]
+    }
+  },
+  "browser": {
+    "contextHelp": {
+      "passed": true,
+      "checks": [
+        "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search nb",
+        "All page types and exact editorial rhythm without autoplay nb",
+        "Expired facts and bfcache never keep an old registration link nb",
+        "Stale route response rejected and source error retains general help nb",
+        "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search en",
+        "All page types and exact editorial rhythm without autoplay en",
+        "Expired facts and bfcache never keep an old registration link en",
+        "Stale route response rejected and source error retains general help en",
+        "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search es",
+        "All page types and exact editorial rhythm without autoplay es",
+        "Expired facts and bfcache never keep an old registration link es",
+        "Stale route response rejected and source error retains general help es"
+      ],
+      "audits": [
+        {
+          "lang": "nb",
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 320,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "view": "answer",
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    "realREST": {
+      "passed": true,
+      "checks": [
+        "Real REST to visible article action to selected Son clave, no autoplay: nb",
+        "Unpublished article loses its action on next open",
+        "Real REST to visible article action to selected Son clave, no autoplay: en",
+        "Real REST to visible article action to selected Son clave, no autoplay: es"
+      ],
+      "errors": [],
+      "responses": [
+        {
+          "status": 200,
+          "body": {
+            "type": "contextual",
+            "context": {
+              "schema": 1,
+              "type": "article",
+              "language": "nb",
+              "site_language": "nb",
+              "source": "override",
+              "reference": {
+                "source": "wordpress",
+                "post_id": 1897
+              },
+              "page": {
+                "id": 1897,
+                "post_type": "post",
+                "title": "Rhythm article nb",
+                "url": "http://127.0.0.1:9418/?p=1897"
+              },
+              "now": 1796209200,
+              "expires_at": 1796209500
+            },
+            "subject": "Rhythm article nb",
+            "facts": [],
+            "actions": [
+              {
+                "view": "rhythm",
+                "label": "Prøv rytmen fra siden",
+                "url": "https://beat.salsanor.no/",
+                "norwegian": false,
+                "selection": {
+                  "machine": "salsa",
+                  "instrument": "clave",
+                  "program": "0123456789abcdef",
+                  "title": "Son clave"
+                }
+              }
+            ],
+            "now": 1796209200,
+            "expires_at": 1796209260
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "type": "contextual",
+            "context": {
+              "schema": 1,
+              "type": "unknown",
+              "language": "nb",
+              "site_language": "nb",
+              "source": "automatic",
+              "reference": null,
+              "page": null,
+              "now": 1796209200,
+              "expires_at": 1796209500
+            },
+            "subject": "",
+            "facts": [],
+            "actions": [],
+            "now": 1796209200,
+            "expires_at": 1796209260
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "type": "contextual",
+            "context": {
+              "schema": 1,
+              "type": "article",
+              "language": "en",
+              "site_language": "en",
+              "source": "override",
+              "reference": {
+                "source": "wordpress",
+                "post_id": 1898
+              },
+              "page": {
+                "id": 1898,
+                "post_type": "post",
+                "title": "Rhythm article en",
+                "url": "http://127.0.0.1:9418/?p=1898"
+              },
+              "now": 1796209200,
+              "expires_at": 1796209500
+            },
+            "subject": "Rhythm article en",
+            "facts": [],
+            "actions": [
+              {
+                "view": "rhythm",
+                "label": "Try the linked rhythm",
+                "url": "https://beat.salsanor.no/",
+                "norwegian": false,
+                "selection": {
+                  "machine": "salsa",
+                  "instrument": "clave",
+                  "program": "0123456789abcdef",
+                  "title": "Son clave"
+                }
+              }
+            ],
+            "now": 1796209200,
+            "expires_at": 1796209260
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "type": "contextual",
+            "context": {
+              "schema": 1,
+              "type": "article",
+              "language": "es",
+              "site_language": "es",
+              "source": "override",
+              "reference": {
+                "source": "wordpress",
+                "post_id": 1899
+              },
+              "page": {
+                "id": 1899,
+                "post_type": "post",
+                "title": "Rhythm article es",
+                "url": "http://127.0.0.1:9418/?p=1899"
+              },
+              "now": 1796209200,
+              "expires_at": 1796209500
+            },
+            "subject": "Rhythm article es",
+            "facts": [],
+            "actions": [
+              {
+                "view": "rhythm",
+                "label": "Prueba el ritmo de esta página",
+                "url": "https://beat.salsanor.no/",
+                "norwegian": false,
+                "selection": {
+                  "machine": "salsa",
+                  "instrument": "clave",
+                  "program": "0123456789abcdef",
+                  "title": "Son clave"
+                }
+              }
+            ],
+            "now": 1796209200,
+            "expires_at": 1796209260
+          }
+        }
+      ]
+    },
+    "answerUI": {
+      "passed": true,
+      "checks": [
+        "Contextual home at desktop and mobile with real browser clock",
+        "Long subject scrolls inside the context band without hiding the answer body",
+        "200 percent text size keeps the registration action reachable without horizontal overflow",
+        "Older cached markup remains usable with current scripts and visible search"
+      ],
+      "pageErrors": []
+    },
+    "compactUI": {
+      "passed": true,
+      "checks": [
+        {
+          "lang": "nb",
+          "width": 320,
+          "zoom": 1
+        },
+        {
+          "lang": "nb",
+          "width": 390,
+          "zoom": 1
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "lang": "nb",
+          "width": 640,
+          "zoom": 2
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "zoom": 1
+        },
+        {
+          "lang": "en",
+          "width": 390,
+          "zoom": 1
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "lang": "en",
+          "width": 640,
+          "zoom": 2
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "zoom": 1
+        },
+        {
+          "lang": "es",
+          "width": 390,
+          "zoom": 1
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "zoom": 1
+        },
+        {
+          "lang": "es",
+          "width": 640,
+          "zoom": 2
+        }
+      ],
+      "audits": [
+        {
+          "lang": "nb",
+          "width": 320,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 390,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 1024,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "nb",
+          "width": 640,
+          "zoom": 2,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 320,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 390,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 1024,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "en",
+          "width": 640,
+          "zoom": 2,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 320,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 390,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 1024,
+          "zoom": 1,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        },
+        {
+          "lang": "es",
+          "width": 640,
+          "zoom": 2,
+          "violations": [],
+          "incomplete": [
+            "color-contrast"
+          ]
+        }
+      ],
+      "pageErrors": [],
+      "loading": [
+        "home search",
+        "unified search",
+        "courses",
+        "events",
+        "membership",
+        "FAQ list",
+        "FAQ detail",
+        "rhythm catalog",
+        "source failure",
+        "navigation abort",
+        "stale completion",
+        "scrolled pagination",
+        "animated and reduced-motion indicator",
+        "pagination retry and duplicate click guard"
+      ]
+    }
+  },
+  "validation": {
+    "phpSyntaxFiles": 18,
+    "javascriptSyntaxFiles": 19,
+    "buildChecks": 7,
+    "packagedFiles": 217
+  },
+  "limitations": [
+    "RegiNor and WPML are contract fixtures; actual WordPress and TEC are installed in the isolated test site.",
+    "No new manual VoiceOver/NVDA or physical mobile keyboard approval.",
+    "No production installation or merge."
+  ],
+  "package": {
+    "filename": "salsanor-assistent-v0.10.3.zip",
+    "bytes": 19304718,
+    "sha256": "d5a5baad5fbca8da6183e1b2fb94b3858b731ce43b23114b7c6c3fbc05a51f47",
+    "sourceVerified": true
+  }
+}

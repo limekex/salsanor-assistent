@@ -60,7 +60,7 @@ function search_outcome(array $data, int $status): string
 {
     if ($status >= 400) return 'error';
     if (!empty($data['courses']['items'])) return 'courses';
-    return in_array($data['type'] ?? '', ['answer', 'choices', 'actions', 'no_match'], true) ? $data['type'] : 'no_match';
+    return in_array($data['type'] ?? '', ['answer', 'choices', 'actions', 'no_match', 'contextual'], true) ? $data['type'] : 'no_match';
 }
 
 function record_search(string $phrase, string $lang, array $data, int $status): void
@@ -120,7 +120,7 @@ function statistics_report(string $lang): void
     echo '</tr></thead><tbody>';
     foreach ($rows as $row) {
         echo '<tr><th scope="row">' . esc_html($row['phrase'] ?: label($lang, 'Search text not stored')) . '</th>';
-        $outcomes = ['courses'=>'Courses', 'answer'=>'FAQ answer', 'choices'=>'Suggestions', 'actions'=>'Suggested action', 'no_match'=>'No results', 'error'=>'Source unavailable'];
+        $outcomes = ['contextual'=>'Help with this page', 'courses'=>'Courses', 'answer'=>'FAQ answer', 'choices'=>'Suggestions', 'actions'=>'Suggested action', 'no_match'=>'No results', 'error'=>'Source unavailable'];
         foreach (['lang','outcome','hits','day'] as $field) echo '<td>' . esc_html($field === 'outcome' ? label($lang, $outcomes[$row[$field]] ?? 'No results') : $row[$field]) . '</td>';
         echo '<td>'; search_stats_delete_form((int) $row['id'], $lang); echo '</td></tr>';
     }

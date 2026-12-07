@@ -1,12 +1,13 @@
-import { connectPageContext } from './context.js?v=0.9.2';
-import { beginLoading } from './loading.js?v=0.9.2';
-import { connectPopover } from './popover.js?v=0.9.2';
-import { connectBeat } from './beat.js?v=0.9.2';
-import { connectBubble } from './bubble.js?v=0.9.2';
-import { connectShortcuts } from './shortcuts.js?v=0.9.2';
-import { connectKnowledge } from './knowledge.js?v=0.9.2';
-import { connectMascot } from './mascot.js?v=0.9.2';
-import { connectOrchestra } from './orchestra/modal.js?v=0.9.2';
+import { connectContextHelp } from './context-help.js?v=0.10.4';
+import { connectPageContext } from './context.js?v=0.10.4';
+import { beginLoading } from './loading.js?v=0.10.4';
+import { connectPopover } from './popover.js?v=0.10.4';
+import { connectBeat } from './beat.js?v=0.10.4';
+import { connectBubble } from './bubble.js?v=0.10.4';
+import { connectShortcuts } from './shortcuts.js?v=0.10.4';
+import { connectKnowledge } from './knowledge.js?v=0.10.4';
+import { connectMascot } from './mascot.js?v=0.10.4';
+import { connectOrchestra } from './orchestra/modal.js?v=0.10.4';
 
 const root = document.querySelector('#salsanor-assistent');
 if (root) { connectPageContext(root); enhance(root); }
@@ -71,6 +72,7 @@ function enhance(panel) {
 
     function cancel() {
         closePopover();
+        contextual.cancel();
         knowledge.cancel();
         beat.cancel();
         request?.abort();
@@ -222,13 +224,22 @@ function enhance(panel) {
         for (const section of views) section.hidden = section !== selected;
         back.hidden = history.length === 0;
         panel.querySelector('.sa-body').scrollTop = 0;
-        if (focus) (selected.querySelector('h2, a') || launcher).focus({ preventScroll: true });
-        if (next === 'courses') void loadCourses(1, true);
+        if (focus && options.focus !== false) (selected.querySelector('h2, a') || launcher).focus({ preventScroll: true });
+        if (next === 'courses') {
+            if(options.reset) filters.reset();
+            for(const key of ['q','level','period']) if(options.reset || options.query || options.level || options.period) filters.elements[key].value='';
+            if(options.query)filters.elements.q.value=options.query;
+            if(options.level)filters.elements.level.value=options.level;
+            if(options.period){if(![...filters.elements.period.options].some(o=>o.value===String(options.period)))filters.elements.period.add(new Option(String(options.period),options.period));filters.elements.period.value=options.period;}
+            void loadCourses(1, true);
+            if(options.focusLevel){filters.elements.level.closest('details').open=true;filters.elements.level.focus({preventScroll:true});}
+        }
         if (next === 'membership') void loadMembership();
         if (next === 'contact') {
             emit('answer_shown', { view: 'contact' });
             if (options.recipient) panel.querySelector(`[data-recipient="${options.recipient}"] a`)?.focus();
         }
+        contextual.show(next);
         knowledge.show(next, options);
         void beat.show(next, options);
         bubble.layout();
@@ -272,11 +283,12 @@ function enhance(panel) {
     const bubble = connectBubble(panel, dialog, figure);
     const beat = connectBeat(panel, { strings, emit, close });
     connectShortcuts(panel, close, open);
-    const knowledge = connectKnowledge(panel, { strings, emit, courseCard: card, navigate(next, options = {}) {
+    const navigate = (next, options = {}) => {
         if (next !== view) history.push(view);
-        if (next === 'courses' && options.query) filters.elements.q.value = options.query;
         show(next, true, options);
-    } });
+    };
+    const contextual = connectContextHelp(panel, { strings, navigate });
+    const knowledge = connectKnowledge(panel, { strings, emit, courseCard: card, navigate, contextual });
     connectMascot(panel);
     const orchestra = connectOrchestra(panel);
     panel.addEventListener('assistant_disabled', () => { close(); orchestra?.close(); });

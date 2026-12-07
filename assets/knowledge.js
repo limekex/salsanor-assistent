@@ -1,6 +1,6 @@
-import { beginLoading } from './loading.js?v=0.9.2';
+import { beginLoading } from './loading.js?v=0.10.4';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
-export function connectKnowledge(panel, { strings, navigate, emit, courseCard }) {
+export function connectKnowledge(panel, { strings, navigate, emit, courseCard, contextual }) {
     const ask = panel.querySelector('[data-ask]');
     const search = panel.querySelector('[data-faq-search]');
     const eventForm = panel.querySelector('[data-events-filter]');
@@ -13,6 +13,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     const eventResults = panel.querySelector('[data-events-results]');
     const eventMore = panel.querySelector('[data-events-more]');
     const heading = panel.querySelector('[data-view="faq"] h2'), headingText = heading?.textContent;
+    const faqView = heading.closest('[data-view]'), searchAgain = panel.querySelector('[data-search-again]');
     const searchCaption = search.querySelector('[data-search-caption]'), searchText = searchCaption?.textContent;
     let request, courseTimer, courseQuery, faqPage = 1, eventPage = 1, eventParams;
     const node = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
@@ -21,6 +22,18 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     const begin = () => { cancel(); return request = new AbortController(); };
     const current = (controller) => !controller.signal.aborted && panel.querySelector('.sa-dialog').open;
     const normalClick = (event) => !event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    function answerMode(active, title = strings.contextAnswer) {
+        // Cached older HTML must keep its usable search until the page cache is refreshed.
+        if(!searchAgain) return;
+        faqView.toggleAttribute('data-answer-mode',active);
+        search.hidden=active;
+        topic.closest('label').hidden=active || search.dataset.scope==='all';
+        faqView.querySelector('.sa-links').hidden=active;
+        searchAgain.hidden=!active;
+        if(active) {heading.textContent=title;faqMore.hidden=true;}
+        else heading.textContent=search.dataset.scope==='all' ? strings.searchResults : headingText;
+    }
+    searchAgain?.addEventListener('click',()=>navigate('faq',{scope:'all',focusSearch:true}));
     function url(base, params = {}) {
         const endpoint = new URL(base, location.href);
         endpoint.searchParams.set('lang', panel.dataset.siteLang);
@@ -30,9 +43,14 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     async function read(endpoint, controller, body) {
         const options = { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: controller.signal };
         if (body) Object.assign(options, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        const response = await fetch(endpoint, options);
-        if (!response.ok) { const error = new Error('Request failed'); error.status = response.status; throw error; }
-        return response.json();
+        let deadline;
+        try {
+            return await Promise.race([(async()=>{
+                const response = await fetch(endpoint, options);
+                if (!response.ok) { const error = new Error('Request failed'); error.status = response.status; throw error; }
+                return response.json();
+            })(), new Promise((resolve,reject)=>{deadline=setTimeout(()=>reject(Error('Request timeout')),10000);})]);
+        } finally {clearTimeout(deadline);}
     }
     function fill(select, items) {
         const selected = select.value;
@@ -50,6 +68,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         return article;
     }
     function answer(item) {
+        answerMode(true,headingText);
         const article = node('article');
         const heading = node('h3', item.title); heading.tabIndex = -1;
         if (item.norwegian) { article.lang = 'nb'; article.append(node('small', strings.norwegian)); }
@@ -71,6 +90,11 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     }
     function showResult(result) {
         topic.value = ''; faqMore.hidden = true; faqResults.replaceChildren();
+        if(result.context_override)contextual?.generalResult();
+        if(result.type==='contextual') {
+            answerMode(!!result.context && result.context.type!=='unknown',result.answer_title || strings.contextAnswer);
+            faqStatus.textContent='';contextual.render(result,faqResults);return;
+        }
         const hasCourses = !!result.courses?.items?.length && typeof courseCard === 'function';
         if (result.type === 'answer') answer(result.answer);
         else {
@@ -122,13 +146,15 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         } catch { if (current(controller)) { faqPage = Math.max(1, page - 1); faqStatus.textContent = strings.faqError; } } finally { done(); }
     }
     async function askQuestion(phrase, scope, status, measure = false) {
+        const requestRoute = panel.salsanorContext?.request(), started = performance.now();
         const controller = begin(); const done = beginLoading(status, strings.loading, controller.signal, status === faqStatus ? faqResults : undefined);
         try {
-            const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure });
-            if (!current(controller)) return;
+            const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure, ...(scope==='all' && contextual?.url() ? {context_url:contextual.url()} : {}) });
+            if (!current(controller) || JSON.stringify(requestRoute)!==JSON.stringify(panel.salsanorContext?.request())) return;
+            if(result.type==='contextual' && Number.isFinite(result.expires_at))result.expires_at-=(performance.now()-started)/1000;
             if (measure) panel.dispatchEvent(new CustomEvent('assistant_search_measured', { bubbles: true, detail: {
                 language: panel.lang, outcome: result.courses?.items?.length ? 'courses' : result.type,
-                result_count: (result.courses?.items?.length || 0) + (result.choices?.length || 0) + (result.articles?.length || 0) + (result.answer ? 1 : 0),
+                result_count: (result.courses?.items?.length || 0) + (result.choices?.length || 0) + (result.articles?.length || 0) + (result.answer || result.facts?.length ? 1 : 0),
             } }));
             status.textContent = '';
             if (result.type === 'actions' && result.actions.length === 1 && result.actions[0].view) {
@@ -139,7 +165,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
     panel.addEventListener('click', async event => {
         const link = event.target.closest('a[data-faq-id]');
         if (!link || !normalClick(event)) return;
-        event.preventDefault(); const controller = begin(); const done = beginLoading(faqStatus, strings.loading, controller.signal, faqResults); faqMore.hidden = true;
+        event.preventDefault(); const controller = begin(); const done = beginLoading(faqStatus, strings.loading, controller.signal, faqResults, search.hidden ? link : undefined); faqMore.hidden = true;
         // Support both plain and pretty WordPress REST URLs.
         const endpoint = url(panel.dataset.faqUrl);
         if (endpoint.searchParams.has('rest_route')) endpoint.searchParams.set('rest_route', endpoint.searchParams.get('rest_route') + '/' + link.dataset.faqId);
@@ -152,6 +178,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
             faqResults.replaceChildren(); faqStatus.textContent = strings.faqError;
         } finally { done(); }
     });
+    panel.addEventListener('assistant_help_scope_changed',()=>{cancel();answerMode(false);faqResults.replaceChildren();faqStatus.textContent='';});
     ask.addEventListener('submit', event => {
         event.preventDefault();
         const measure = panel.dataset.searchStatistics === 'true';
@@ -238,6 +265,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
         if (view === 'faq') {
             const all = options.scope === 'all';
             search.dataset.scope = all ? 'all' : 'faq';
+            answerMode(false);
             if (heading) heading.textContent = all ? strings.searchResults : headingText;
             if (searchCaption) searchCaption.textContent = all ? strings.searchAll : searchText;
             topic.closest('label').hidden = all;
@@ -252,9 +280,15 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard })
                         void askQuestion(options.query, 'all', faqStatus);
                     }, Math.max(1000, Math.min(300000, (courses.expires_at - courses.now) * 1000)));
                 }
-            } else void browse();
+            } else if(options.focusSearch) {
+                faqResults.replaceChildren(); faqStatus.textContent=''; faqMore.hidden=true;
+                search.elements.query.value=''; search.elements.query.focus({preventScroll:true});
+            } else if(options.faqId) {const a=anchor('', '#');a.dataset.faqId=options.faqId;faqResults.replaceChildren(a);a.click();a.remove();}
+            else if(options.query) void askQuestion(options.query,options.scope || 'faq',faqStatus);
+            else void browse();
         }
         if (view === 'events') {
+            if (options.reset) eventForm.reset();
             if (options.window) eventForm.elements.window.value = options.window;
             customDates(); void events(1, true);
         }

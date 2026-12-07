@@ -2,7 +2,29 @@
 
 WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor-status, ordinært medlemskap og UNG, samt kontakt til Norge, Oslo og Trondheim. Leveranse B legger til publiserte FAQ-svar, emnevalg og kalender med konkrete arrangementsdatoer. Leveranse C legger til Beats egen spiller, bedre søk, justerbar størrelse og gjenbruk av snarveimenyen. Panelet vises på bokmål, engelsk eller spansk. Alle seks inngangene peker direkte til de publiserte sidene når JavaScript er av.
 
-Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Grunnlaget for sidekontekst er implementert i 0.9.0. Sidebevisste handlinger, invitasjoner, kursveiledning, rytmeøvelser og kildebasert AI følger i egne oppgaver.
+Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Grunnlaget for sidekontekst er implementert i 0.9.0. Sidebevisste handlinger og spørsmål er implementert i 0.10.0. Invitasjoner, kursveiledning, rytmeøvelser og kildebasert AI følger i egne oppgaver.
+
+## Nytt i 0.10.4
+
+Reviewrettinger før merge: søk om neste oppstart beholder tidsfilteret når brukeren spør om et annet kurs, kildefeil fjerner også delvise overskrifter/status/lenker, og feil i en sidehandling beholder tastaturfokus i dialogen. Se [review og kontroll](docs/releases/0.10.4.md).
+
+## Nytt i 0.10.3
+
+Sidehjelpen får hovedplassen i assistenten. «Du ser på» vises i full bredde under topplinjen, mens faste valg tones ned. Konkrete svar vises uten søkefelt eller trekkspill; «Spør om noe annet» åpner søket igjen. Kurskortet samler navn/nivå, periode, påmeldingsfrist, neste kurskveld og sted, med «Meld meg på nå» som hovedknapp når påmelding er åpen. Se [endringer og kontroll](docs/releases/0.10.3.md).
+
+## Nytt i 0.10.2
+
+Sidekontekst viser bare felt som valgt sidetype bruker. RegiNors offentlige kursside, for eksempel `/kurs/`, gjenkjennes på samme måte som kursarkivet, også når omvendt URL-oppslag svikter. Koblinger på en overordnet side erstatter ikke lenger konkrete kurs eller arrangementsdatoer. Vanlige sider kan få FAQ-koblinger, feil i RegiNor skjuler ikke uavhengig WordPress-hjelp, og sideforslag starter med riktige filtre. Se [review, rettinger og kontroll](docs/releases/0.10.2.md).
+
+## Nytt i 0.10.1
+
+Lagrede sidekoblinger og landingssider gjenkjennes direkte gjennom offentlig ID, språk og kanonisk adresse, også når WordPress ikke klarer å slå opp adressen baklengs. Arrangementsider viser nå koblet FAQ og rytme. Den ordinære arrangementshandlingen finnes fortsatt under tid/sted. Se [retting og kontroll](docs/releases/0.10.1.md).
+
+## Nytt i 0.10.0
+
+Assistenten tilbyr to–tre valg som passer til siden når brukeren selv åpner panelet. På kursdetaljer vises tid/sted, nivå og aktuell påmeldingshandling; på arrangementer brukes den konkrete datoen. «Når starter dette kurset?» og «Hvor er denne konserten?» bruker samme validerte sidekontekst. Navngitte andre kurs/arrangementer overstyrer siden, og «Søk på hele nettstedet» fjerner sideavgrensningen.
+
+FAQ/artikler kan knyttes til et offentlig oppfølgingsspørsmål og en bestemt Beat-rytme under **Sidekontekst**. Nivået hentes fra RegiNor; redaksjonelle nivåforklaringer kan kobles som FAQ. Medlemskap følger konfigurerte produkter og medlemsår. Alle vanlige innganger beholdes. Ingen automatisk åpning, lydstart eller AI er lagt til. Se [funksjon og kontrollmatrise](docs/CONTEXTUAL-HELP.md).
 
 ## Nytt i 0.9.2
 
@@ -58,7 +80,7 @@ Easter-egget har en adaptiv konsertscene med alle ti assistenter. Klikk på figu
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.9.2.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.10.4.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
 
 RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 

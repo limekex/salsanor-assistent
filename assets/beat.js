@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.9.2';
+import { beginLoading } from './loading.js?v=0.10.4';
 export function connectBeat(panel, { strings, emit, close }) {
     const form = panel.querySelector('[data-beat-form]');
     if (!form) return { cancel() {}, show() {} };
@@ -49,7 +49,13 @@ export function connectBeat(panel, { strings, emit, close }) {
             const response=await fetch(panel.dataset.rhythmsUrl,{method:'POST',signal:controller.signal,cache:'no-store',credentials:'same-origin'});
             if(!response.ok)throw new Error('Catalog unavailable');
             const data=await response.json();if(controller.signal.aborted)return;
-            catalog=data;fill(machine,data.machines);instruments();selectPhrase(options.query);form.hidden=false;
+            catalog=data;fill(machine,data.machines);instruments();
+            if(options.selection) {
+                const selected=options.selection;
+                machine.value=selected.machine;instruments();instrument.value=selected.instrument;programs();program.value=selected.program;
+                if(!currentProgram())throw Error('Linked rhythm unavailable');
+            } else selectPhrase(options.query);
+            form.hidden=false;
             status.textContent=data.stale?strings.beatStale:strings.beatHint;
         } catch {if(!controller.signal.aborted)status.textContent=strings.beatError;} finally {done();}
     }
@@ -62,7 +68,7 @@ export function connectBeat(panel, { strings, emit, close }) {
         const bpm=Number(form.elements.bpm.value);if(!Number.isInteger(bpm)||bpm<60||bpm>200)return;
         frame=document.createElement('iframe');frame.title=`SalsaNor Beat · ${p.title}`;
         frame.setAttribute('sandbox','allow-scripts allow-popups');frame.setAttribute('allow','autoplay');frame.referrerPolicy='no-referrer';
-        const url=new URL('./beat/player.html?v=0.9.2',import.meta.url);
+        const url=new URL('./beat/player.html?v=0.10.4',import.meta.url);
         mounted={instrument:i.id,program:p.title,bpm};
         url.hash=encodeURIComponent(JSON.stringify({machine:m.id,instrument:i.id,title:p.title,bpm,lang:panel.lang}));
         frame.src=url; playerDone=beginLoading(status, strings.loading, undefined, player); player.append(frame);
