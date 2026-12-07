@@ -1,13 +1,13 @@
-import { connectContextHelp } from './context-help.js?v=0.10.2';
-import { connectPageContext } from './context.js?v=0.10.2';
-import { beginLoading } from './loading.js?v=0.10.2';
-import { connectPopover } from './popover.js?v=0.10.2';
-import { connectBeat } from './beat.js?v=0.10.2';
-import { connectBubble } from './bubble.js?v=0.10.2';
-import { connectShortcuts } from './shortcuts.js?v=0.10.2';
-import { connectKnowledge } from './knowledge.js?v=0.10.2';
-import { connectMascot } from './mascot.js?v=0.10.2';
-import { connectOrchestra } from './orchestra/modal.js?v=0.10.2';
+import { connectContextHelp } from './context-help.js?v=0.10.3';
+import { connectPageContext } from './context.js?v=0.10.3';
+import { beginLoading } from './loading.js?v=0.10.3';
+import { connectPopover } from './popover.js?v=0.10.3';
+import { connectBeat } from './beat.js?v=0.10.3';
+import { connectBubble } from './bubble.js?v=0.10.3';
+import { connectShortcuts } from './shortcuts.js?v=0.10.3';
+import { connectKnowledge } from './knowledge.js?v=0.10.3';
+import { connectMascot } from './mascot.js?v=0.10.3';
+import { connectOrchestra } from './orchestra/modal.js?v=0.10.3';
 
 const root = document.querySelector('#salsanor-assistent');
 if (root) { connectPageContext(root); enhance(root); }

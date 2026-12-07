@@ -21,11 +21,17 @@ try {
  $group=['id'=>101,'period_id'=>11,'title'=>'Salsa Intro','level_name'=>'Nybegynner','status'=>'available','registration_url'=>'https://www.letsreg.com/no/register/synthetic',
   'first'=>$start->format(DATE_ATOM),'last'=>$end->format(DATE_ATOM),'sessions'=>[['starts_at'=>$start->format(DATE_ATOM),'ends_at'=>$end->format(DATE_ATOM),'timezone'=>'Europe/Oslo','venue'=>'Testhallen','room'=>'Sal 2','address'=>'Testveien 1']]];
  $other=$group;$other['id']=202;$other['title']='Bachata';$other['level_name']='Videregående';
- $GLOBALS['sa_context_catalog']=['now'=>$time,'expires_at'=>$time+60,'periods'=>[11=>['id'=>11,'title'=>'Vår']],'groups'=>[$group,$other]];
+ $period=['id'=>11,'title'=>'Vår','timezone'=>'Europe/Oslo','first'=>$start->format(DATE_ATOM),'last'=>$end->modify('+8 weeks')->format(DATE_ATOM),'sales_until'=>$start->modify('+1 week')->format(DATE_ATOM)];
+ $GLOBALS['sa_context_catalog']=['now'=>$time,'expires_at'=>$time+60,'periods'=>[11=>$period],'groups'=>[$group,$other]];
  foreach(['nb','en','es']as$lang){
   $url=add_query_arg(['rnl_period'=>11,'rnl_course'=>101],get_permalink($pages[$lang]['courses']));$urls[$lang]=$url;
   $data=hr($url,$lang);hc($data['context']['type']==='course'&&count($data['actions'])===3,'Three course actions '.$lang);$samples[$lang]['course']=$data;
   $data=hr($url,$lang,'details');hc($data['facts'][2]['value']==='Testhallen · Sal 2 · Testveien 1','Venue from actual session '.$lang);hc($data['actions'][0]['url']===$group['registration_url'],'Current RegiNor action '.$lang);$samples[$lang]['courseDetails']=$data;
+  hc($data['headline']==='Salsa Intro · Nybegynner','Actual level in answer headline '.$lang);
+  hc($data['answer_title']===SalsaNor\Assistant\label($lang,'Time and venue'),'Localized answer title '.$lang);
+  hc($data['facts'][0]['value']===SalsaNor\Assistant\help_date($period['first'],'Europe/Oslo',$lang,false).' – '.SalsaNor\Assistant\help_date($period['last'],'Europe/Oslo',$lang,false),'Period dates, not only course start '.$lang);
+  hc(str_contains($data['facts'][0]['note'],SalsaNor\Assistant\help_date($period['sales_until'],'Europe/Oslo',$lang,true,false)),'Period registration deadline '.$lang);
+  hc($data['actions'][0]['primary']&&$data['actions'][0]['label']===SalsaNor\Assistant\label($lang,'Sign up now'),'Localized primary registration CTA '.$lang);
   $q=['nb'=>'Når starter dette kurset?','en'=>'When does this course start?','es'=>'¿Cuándo empieza este curso?'][$lang];
   hc(hq($q,$url,$lang)->get_data()['subject']==='Salsa Intro · Vår','Deictic course question '.$lang);
   $q=['nb'=>'Hvilket nivå er dette kurset på?','en'=>'What is the level of this course?','es'=>'¿Cuál es el nivel de este curso?'][$lang];$r=hq($q,$url,$lang)->get_data();hc(($r['subject']??'')==='Salsa Intro · Vår'&&empty($r['context_override']),'Level question keeps current course '.$lang);
@@ -56,6 +62,12 @@ try {
   $saved=$settings;$settings['context_rules'][0]['type']='exclude';update_option(OPTION,$settings);hc(hr(get_permalink($id))['context']['source']==='excluded','Configured exclusion survives rewrite failure');$settings=$saved;update_option(OPTION,$settings);
  } finally {remove_filter('url_to_postid',$brokenRewrite,PHP_INT_MAX);}
  $url=$urls['nb'];$r=hq('Når starter dette Bachata kurset?',$url)->get_data();hc(($r['courses']['items'][0]['id']??0)===202&&$r['context_override'],'Explicit course overrides page');
+ $early=now()->modify('+30 seconds')->format(DATE_ATOM);$GLOBALS['sa_context_catalog']['groups'][0]['effective_registration_until']=$early;
+ $r=hr($url,'nb','details');hc(str_contains($r['facts'][0]['note'],SalsaNor\Assistant\help_date($early,'Europe/Oslo','nb',true,false))&&$r['expires_at']===$time+30,'Earlier effective course deadline clips answer lifetime');
+ $GLOBALS['sa_context_catalog']['groups'][0]['effective_registration_until']=$start->modify('+2 weeks')->format(DATE_ATOM);
+ hc(str_contains(hr($url,'nb','details')['facts'][0]['note'],SalsaNor\Assistant\help_date($period['sales_until'],'Europe/Oslo','nb',true,false)),'Course deadline never exceeds period deadline');
+ $GLOBALS['sa_context_catalog']['groups'][0]=$group;unset($GLOBALS['sa_context_catalog']['periods'][11]['sales_until']);
+ hc(!isset(hr($url,'nb','details')['facts'][0]['note']),'Missing deadline never invented');$GLOBALS['sa_context_catalog']['periods'][11]=$period;
  $r=hq('When does Bachata course start?',$urls['en'],'en')->get_data();hc(($r['courses']['items'][0]['id']??0)===202,'Named course without demonstrative overrides');
  $r=hq('Når starter dette kurset?','')->get_data();hc(count($r['actions'])===1&&$r['actions'][0]['view']==='courses','Missing reference clarifies');
  hc(hq('Hvor er denne konserten?',$url)->get_data()['actions'][0]['view']==='events','Wrong page type clarifies');

@@ -4,6 +4,13 @@ namespace SalsaNor\Assistant;
 
 /** Built-in Spanish UI; WPML String Translation can override each source string. */
 const SPANISH = [
+    'You are viewing' => 'Estás viendo',
+    'Search scope' => 'Ámbito de búsqueda',
+    'About this page' => 'Sobre esta página',
+    'Ask about something else' => 'Haz otra pregunta',
+    'Registration deadline' => 'Fecha límite de inscripción',
+    'Course period' => 'Periodo del curso',
+    'Sign up now' => 'Inscribirme ahora',
     'About: %s' => 'Sobre: %s',
     'Search the whole site' => 'Buscar en todo el sitio',
     'Use this page' => 'Usar esta página',

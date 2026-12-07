@@ -34,18 +34,18 @@ function help_course(array $context, string $lang, string $code): ?array
         $card['status'] = 'ended'; $card['status_label'] = label($lang, 'Finished');
         $card['actions'] = course_actions('ended', '', $card['detail_url'], $lang);
     }
-    return ['card' => $card, 'expires_at' => $cards['expires_at']];
+    return ['card' => $card, 'group' => $groups[0], 'period' => $catalog['periods'][$ref['period_id']], 'expires_at' => $cards['expires_at']];
 }
 
-function help_date(string $date, string $zone, string $lang, bool $time = true): string
+function help_date(string $date, string $zone, string $lang, bool $time = true, bool $showZone = true): string
 {
     $value = new \DateTimeImmutable($date, new \DateTimeZone($zone));
     $locale = ['nb' => 'nb_NO', 'en' => 'en_GB', 'es' => 'es_ES'][$lang];
     if (class_exists('IntlDateFormatter')) {
         $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, $time ? \IntlDateFormatter::SHORT : \IntlDateFormatter::NONE, $zone);
-        return $formatter->format($value) . ($time ? ' · ' . $zone : '');
+        return $formatter->format($value) . ($time && $showZone ? ' · ' . $zone : '');
     }
-    return $value->setTimezone(new \DateTimeZone($zone))->format($time ? 'Y-m-d H:i' : 'Y-m-d') . ($time ? ' · ' . $zone : '');
+    return $value->setTimezone(new \DateTimeZone($zone))->format($time ? 'Y-m-d H:i' : 'Y-m-d') . ($time && $showZone ? ' · ' . $zone : '');
 }
 
 /** Only an explicit editorial Beat selection may be used; never infer a rhythm from page text. */
@@ -95,21 +95,35 @@ function context_help(string $url, string $lang, string $code, string $intent = 
                 $data = help_course($context, $lang, $code);
                 if (!$data) throw new \RuntimeException('Course no longer public');
                 $card = $data['card']; $result['subject'] = $card['title'] . ' · ' . $card['period'];
+                $result['headline'] = $card['title'] . ($card['level'] && mb_stripos($card['title'], $card['level']) === false ? ' · ' . $card['level'] : '');
+                $result['answer_title'] = label($lang, $intent === 'level' ? 'About the level' : ($intent === 'registration' ? 'Registration' : 'Time and venue'));
+                $result['status'] = ['label' => $card['status_label'], 'kind' => $card['status']];
                 if ($data['expires_at']) $result['expires_at'] = min($result['expires_at'], $data['expires_at']);
                 foreach ([$card['first_start'], $card['next_session']['starts_at'] ?? null, $card['next_session']['ends_at'] ?? null] as $boundary) {
                     if ($boundary && strtotime($boundary) > $time) $result['expires_at'] = min($result['expires_at'], strtotime($boundary));
                 }
                 $result['source'] = ['label' => label($lang, 'Course details'), 'url' => $card['detail_url']];
                 if ($intent !== 'overview') {
+                    $period = $data['period']; $zone = $period['timezone'] ?? 'Europe/Oslo';
+                    $deadline = $data['group']['effective_registration_until'] ?? $period['sales_until'] ?? null;
+                    if ($deadline && !empty($period['sales_until'])) $deadline = strtotime($deadline) < strtotime($period['sales_until']) ? $deadline : $period['sales_until'];
+                    if ($deadline && strtotime($deadline) > $time) $result['expires_at'] = min($result['expires_at'], strtotime($deadline));
                     if ($intent !== 'level') {
-                        if ($card['first_start']) $result['facts'][] = $fact('Course starts', help_date($card['first_start'], 'Europe/Oslo', $lang));
-                        if ($session = $card['next_session']) $result['facts'][] = $fact(strtotime($session['ends_at']) > $time ? 'Next session' : 'Last session', help_date($session['starts_at'], $session['timezone'], $lang) . '–' . $session['end_time']);
+                        $range = !empty($period['first']) && !empty($period['last'])
+                            ? help_date($period['first'], $zone, $lang, false) . ' – ' . help_date($period['last'], $zone, $lang, false) : $card['period'];
+                        $periodFact = $fact('Course period', $range);
+                        if ($deadline) $periodFact['note'] = label($lang, 'Registration deadline') . ': ' . help_date($deadline, $zone, $lang, true, $zone !== 'Europe/Oslo');
+                        $result['facts'][] = $periodFact;
+                        if ($session = $card['next_session']) $result['facts'][] = $fact(strtotime($session['ends_at']) > $time ? 'Next session' : 'Last session', help_date($session['starts_at'], $session['timezone'], $lang, true, false) . '–' . $session['end_time'] . ($session['timezone'] !== 'Europe/Oslo' ? ' · ' . $session['timezone'] : ''));
                         $place = implode(' · ', array_filter([$card['venue'], $card['room'], $card['address']]));
                         $result['facts'][] = $fact('Venue', $place ?: label($lang, 'Check the source for details.'));
                     }
-                    $result['facts'][] = $fact('Level', $card['level'] ?: label($lang, 'Check the source for details.'));
-                    $result['facts'][] = $fact('Registration', $card['status_label']);
+                    if ($intent === 'level') $result['facts'][] = $fact('Level', $card['level'] ?: label($lang, 'Check the source for details.'));
                     $result['actions'] = array_values(array_filter($card['actions'], static fn ($a) => $a['kind'] === 'registration'));
+                    foreach ($result['actions'] as &$action) {
+                        $action['primary'] = true;
+                        if ($card['status'] !== 'waiting') $action['label'] = label($lang, 'Sign up now');
+                    } unset($action);
                     if ($intent === 'level') $result['actions'] = array_merge($result['actions'], help_editorial($context, $lang, $code));
                 } else {
                     $result['actions'] = [$local('Time and venue', 'details'), $local('About the level', 'level')];
@@ -121,6 +135,7 @@ function context_help(string $url, string $lang, string $code, string $intent = 
                 $row = $event ? project_event($event, $lang, true) : null;
                 if (!$row || $row['key'] !== $context['reference']['occurrence_key']) throw new \RuntimeException('Occurrence changed');
                 $result['subject'] = $row['title']; $ended = strtotime($row['end']) <= $time;
+                $result['answer_title'] = label($lang, $intent === 'registration' ? 'Event details and tickets' : 'Time and venue');
                 foreach ([$row['start'], $row['end']] as $boundary) if (strtotime($boundary) > $time) $result['expires_at'] = min($result['expires_at'], strtotime($boundary));
                 $result['source'] = ['label' => label($lang, 'See event'), 'url' => $context['reference']['url']];
                 $editorial = help_editorial($context, $lang, $code);
@@ -128,7 +143,7 @@ function context_help(string $url, string $lang, string $code, string $intent = 
                 if ($intent !== 'overview') {
                     $result['facts'][] = $fact('Time', help_date($row['start'], $row['timezone'], $lang, !$row['all_day']) . ' – ' . help_date($row['all_day'] ? $row['last_date'] : $row['end'], $row['timezone'], $lang, !$row['all_day']));
                     $result['facts'][] = $fact('Venue', implode(' · ', array_filter([$row['venue'], $row['city']])) ?: label($lang, 'Check the source for details.'));
-                    if (!$row['cancelled'] && !$ended) $result['actions'][] = ['label' => $row['action'], 'url' => $row['url']];
+                    if (!$row['cancelled'] && !$ended) $result['actions'][] = ['label' => $row['action'], 'url' => $row['url'], 'primary' => true];
                     $result['actions'] = array_merge($result['actions'], $editorial);
                 } else {
                     $result['actions'][] = $local('Time and venue', 'details');

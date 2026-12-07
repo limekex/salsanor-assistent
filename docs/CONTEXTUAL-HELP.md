@@ -1,15 +1,21 @@
-# Sidebevisste handlinger og svar – 0.10.2
+# Sidebevisste handlinger og svar – 0.10.3
 
 Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
 
 ## Opplevelse
 
-Når brukeren åpner assistenten, hentes inntil tre valg over de vanlige inngangene. En synlig «Om: …»-linje viser sidens emne. «Søk på hele nettstedet» slår av sideavgrensningen; «Bruk denne siden» slår den på igjen. Valget beholdes mens man er på samme side, også ved lukk/åpne, og tilbakestilles ved side- eller språkbytte. Ingen meny åpnes og intet fokus flyttes ved sideinnlasting. Lyd krever fortsatt brukerens handling.
+Når brukeren åpner assistenten, får inntil tre sidespesifikke valg hovedplassen. «Du ser på» med sidens emne ligger i en stripe i full bredde rett under topplinjen. De seks vanlige inngangene beholdes som mindre lenker under «Mer hjelp». Hjemmesøket skjules når relevant sidehjelp finnes, men en sen respons skjuler ikke et felt brukeren allerede skriver i.
+
+Et konkret kurs-, arrangements- eller FAQ-svar vises uten søkefelt, emnevelger og generelle bunnlenker. Svartypen er en liten overskrift, mens emnet og fakta får størst plass. Ingen trekkspill brukes. «Spør om noe annet» åpner søk og flytter fokus dit; «Søk på hele nettstedet» åpner søk uten sideavgrensning. «Bruk denne siden» går tilbake til sidevalgene. Søkeområdet beholdes ved lukk/åpne på samme side og nullstilles ved side-/språkbytte.
+
+Kurskortet viser faktisk kursnavn/nivå, periodens fra–til-datoer, påmeldingsfrist under perioden, neste/siste kurskveld og sted. Fristen følger den offentlige periodens `sales_until`, med en eventuell tidligere `effective_registration_until` fra kurset. Manglende datoer eller frist gjettes ikke. «Meld meg på nå» er hovedknapp ved åpen påmelding; venteliste beholder egen tekst. Stengt/fullt/avlyst/utløpt kurs får ingen påmeldingsknapp. Kildelenken er sekundær.
+
+Ingen meny åpnes og intet fokus flyttes ved sideinnlasting. Etter et valgt spørsmål flyttes fokus til svarets overskrift. Lasteindikatoren bruker valgt knapp og en tilgjengelig statusmelding også når søk er skjult. Utløpte svar fjerner fakta og handlingslenker, men beholder muligheten til å spørre på nytt. Lyd krever fortsatt brukerens handling.
 
 | Side | Valg og kilder |
 |---|---|
 | Kursoversikt | Finn mitt kurs / velg nivå åpner eksisterende kursfilter og nivåfelt. Nybegynnerkurs filtrerer den offentlige katalogen. Dette er ikke den kommende kursveilederen i #7. |
-| Kursdetalj | Kursstart, faktisk neste/siste kurskveld, sted/rom/adresse, nivå og påmeldingsstatus fra RegiNor. Påmelding eller venteliste vises bare når kilden tillater det; stengt, fullt, avlyst eller utløpt kurs får ingen slik handling. |
+| Kursdetalj | Kursnavn/nivå, periode, frist, faktisk neste/siste kurskveld, sted/rom/adresse og påmeldingsstatus fra RegiNor. Påmelding eller venteliste vises bare når kilden tillater det; stengt, fullt, avlyst eller utløpt kurs får ingen slik handling. |
 | Arrangement | Tid/sted for konkret TEC-forekomst. Avlyste/utløpte datoer får status og kildelenke, men ingen billettinvitasjon. Gjeldende handling leder til leverandørens forekomstside, eller RegiNors periodeside når TEC eies av den. Ingen billettadresse konstrueres. Redaksjonelt koblet FAQ/rytme prioriteres over den generelle kalenderknappen; ved begge koblinger finnes billettlenken under tid/sted. |
 | FAQ/artikkel | Eksplisitt koblet oppfølgingsspørsmål og Beat-rytme. FAQ uten eksplisitt spørsmål kan bruke andre publiserte spørsmål i samme redaksjonelle emne. Ellers tilbys FAQ-søk på sidetittelen. |
 | Medlemskap | Aktive konfigurerte produkter, deres faktiske medlemsår og godkjente vilkår. Norsk reservevilkår merkes med norsk språk. Datoen på datamaskinen brukes aldri som medlemsår. |
@@ -42,15 +48,15 @@ RegiNors konfigurerte offentlige WordPress-side og kursarkivet tilbyr samme kurs
 
 ## API, levetid og personvern
 
-`POST /context/help` under `salsanor-assistent/v1` tar JSON med `url`, `lang` og valgfritt `intent`: `overview`, `details`, `level`, `registration` eller `membership`. Andre felt avvises. Svaret inneholder validert `context`, `subject`, `facts`, `actions`, valgfri `source`/`message` samt `now`/`expires_at`. Meny/handlingsknapp og spørsmål revaliderer URL-en gjennom `resolve_page_context` og leser kildene igjen. Ingen innsendt gruppe-/forekomst-ID brukes som adgangsbillett.
+`POST /context/help` under `salsanor-assistent/v1` tar JSON med `url`, `lang` og valgfritt `intent`: `overview`, `details`, `level`, `registration` eller `membership`. Andre felt avvises. Svaret inneholder validert `context`, `subject`, `facts`, `actions`, valgfri `headline`/`answer_title`/`status`/`source`/`message` samt `now`/`expires_at`. Meny/handlingsknapp og spørsmål revaliderer URL-en gjennom `resolve_page_context` og leser kildene igjen. Ingen innsendt gruppe-/forekomst-ID brukes som adgangsbillett.
 
 `POST /ask` kan i generell søkemodus ta `context_url` i JSON-kroppen. FAQ-avgrenset søk ignorerer dette. Navngitte andre emner merkes `context_override`; visningen skifter da til søk på hele nettstedet. Statistikken følger eksisterende innstilling og filtrering. Bare søk måles, ikke automatiske menyoppslag; sideadresse, fakta og referanser lagres ikke i statistikken.
 
-Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 60 sekunder, kortere ved kildegrense, kurskveld eller arrangementsstart/-slutt. Utløpte fakta/lenker fjernes. Side-/språkbytte, skjult fane og bfcache forkaster gammel visning; sent nettverkssvar kan ikke gjeninnføre den. Oppslag har tidsavbrudd etter ti sekunder. Feil lar de vanlige inngangene stå tilgjengelige. Ingen ny lagring i nettleseren.
+Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 60 sekunder, kortere ved kildegrense, påmeldingsfrist, kurskveld eller arrangementsstart/-slutt. Utløpte fakta/lenker fjernes. Side-/språkbytte, skjult fane og bfcache forkaster gammel visning; sent nettverkssvar kan ikke gjeninnføre den. Oppslag har tidsavbrudd etter ti sekunder. Feil lar de vanlige inngangene stå tilgjengelige. Ingen ny lagring i nettleseren.
 
 ## Innføring og kontroll
 
-Versjon 0.10.2 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
+Versjon 0.10.3 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
 
 Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Detaljmodellene i den brede nettlesertesten kommer fra PHP-testene. En separat test i 0.10.1 bruker ekte REST-svar for artikler på tre språk, inkludert brutt omvendt URL-oppslag og avpublisering; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
 

@@ -10,6 +10,13 @@ const LANGUAGES = ['nb' => 'Norwegian', 'en' => 'English', 'es' => 'Spanish'];
 // The English source also identifies the string in WPML String Translation.
 const STRING_CONTEXT = 'SalsaNor-assistent';
 const BOKMAL = [
+    'You are viewing' => 'Du ser på',
+    'Search scope' => 'Søkeområde',
+    'About this page' => 'Om denne siden',
+    'Ask about something else' => 'Spør om noe annet',
+    'Registration deadline' => 'Påmeldingsfrist',
+    'Course period' => 'Kursperiode',
+    'Sign up now' => 'Meld meg på nå',
     'About: %s' => 'Om: %s',
     'Search the whole site' => 'Søk på hele nettstedet',
     'Use this page' => 'Bruk denne siden',
