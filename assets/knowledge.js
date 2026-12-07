@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.1';
+import { beginLoading } from './loading.js?v=0.10.2';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
 export function connectKnowledge(panel, { strings, navigate, emit, courseCard, contextual }) {
     const ask = panel.querySelector('[data-ask]');
@@ -267,6 +267,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
             else void browse();
         }
         if (view === 'events') {
+            if (options.reset) eventForm.reset();
             if (options.window) eventForm.elements.window.value = options.window;
             customDates(); void events(1, true);
         }

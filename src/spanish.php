@@ -34,6 +34,7 @@ const SPANISH = [
     'Upcoming events' => 'Próximos eventos',
     'Linked follow-up question (optional)' => 'Pregunta relacionada (opcional)',
     'Linked rhythm (optional)' => 'Ritmo relacionado (opcional)',
+    'Linked questions and rhythms appear under About the level.' => 'Las preguntas y los ritmos relacionados aparecen en «Sobre el nivel».',
     'No linked rhythm' => 'Sin ritmo relacionado',
     'Saved rhythm is currently unavailable' => 'El ritmo guardado no está disponible actualmente',
     'Optional links are editorial choices. Rhythm choices come from the Beat catalogue; unavailable sources are hidden from visitors.' => 'Los enlaces opcionales son decisiones editoriales. Los ritmos proceden del catálogo Beat; las fuentes no disponibles se ocultan a los visitantes.',

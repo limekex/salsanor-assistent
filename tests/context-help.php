@@ -35,6 +35,10 @@ try {
  }
  update_option(BEAT_CATALOG,['updated_at'=>time(),'machines'=>[['id'=>'salsa','title'=>'Salsa','instruments'=>[['id'=>'clave','title'=>'Clave','programs'=>[['key'=>'0123456789abcdef','title'=>'Son clave','index'=>0]]]]]]]);update_option(OPTION,$settings);
  foreach(['nb','en','es']as$lang)foreach(['article','faq']as$type){$data=hr(get_permalink($pages[$lang][$type]),$lang);hc(count($data['actions'])===2&&$data['actions'][0]['faqId']===$pages[$lang]['follow']&&$data['actions'][1]['selection']['program']==='0123456789abcdef','Editorial FAQ/Beat selections '.$type.' '.$lang);$samples[$lang][$type]=$data;}
+ $faqPage=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'FAQ landing']);$created[]=$faqPage;update_post_meta($faqPage,'_sa_lang','nb');
+ $settings['context_rules'][]=['page_id'=>$faqPage,'type'=>'faq','faq_id'=>$pages['nb']['follow'],'rhythm'=>'salsa/clave/0123456789abcdef'];update_option(OPTION,$settings);
+ $r=hr(get_permalink($faqPage));hc($r['context']['type']==='faq'&&$r['actions'][0]['faqId']===$pages['nb']['follow']&&$r['actions'][1]['view']==='rhythm','Regular public page accepts FAQ mapping and both editorial links');
+ array_pop($settings['context_rules']);update_option(OPTION,$settings);
  // Reproduce an inverse permalink lookup broken by a rewrite/language filter.
  $brokenRewrite=static fn($url)=>'https://unresolvable.invalid/';add_filter('url_to_postid',$brokenRewrite,PHP_INT_MAX);
  try {
@@ -87,6 +91,10 @@ try {
  $settings['context_rules'][]=['page_id'=>$pages['nb']['courses'],'type'=>'exclude'];update_option(OPTION,$settings);hc(hr($url)['actions']===[],'Explicit exclusion offers general help');
  foreach(['nb','en','es']as$lang){$samples[$lang]['home']=hr(home_url('/'),$lang);$samples[$lang]['unknown']=hr(home_url('/missing'),$lang);}
  $clean=validate_context_rules([['page_id'=>$pages['nb']['article'],'type'=>'article','faq_id'=>$pages['nb']['follow'],'rhythm'=>'salsa/clave/0123456789abcdef']]);hc($clean[0]['faq_id']===$pages['nb']['follow'],'Editorial mapping preserved');
+ foreach(['home','courses','membership','exclude']as$type){
+  $clean=validate_context_rules([['page_id'=>$pages['nb']['article'],'type'=>$type,'faq_id'=>'invalid hidden value','rhythm'=>'invalid hidden value','period_id'=>11,'group_id'=>101,'occurrence_id'=>321]])[0];
+  hc($clean['faq_id']===0&&$clean['rhythm']===''&&$clean['period_id']===0&&$clean['occurrence_id']===0,'Irrelevant fields cannot persist or block save for '.$type);
+ }
  $report=['passed'=>true,'checks'=>$n,'wp'=>get_bloginfo('version'),'tec'=>Tribe__Events__Main::VERSION,'notes'=>['Actual WordPress and TEC. RegiNor/WPML fixture contracts; real commercial integrations remain staging checks.']];
  @mkdir(getcwd().'/verification/context-help',0777,true);file_put_contents(getcwd().'/verification/context-help/php.json',wp_json_encode($report,JSON_PRETTY_PRINT));file_put_contents(getcwd().'/verification/context-help/samples.json',wp_json_encode($samples,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));echo wp_json_encode($report),"\n";
 }finally{update_option(OPTION,$old);if($beat===false)delete_option(BEAT_CATALOG);else update_option(BEAT_CATALOG,$beat);foreach($created as$id)wp_delete_post($id,true);$GLOBALS['sa_language']='nb';}

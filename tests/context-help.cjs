@@ -10,7 +10,7 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
  try{
   for(const lang of ['nb','en','es']) {
    const context=await browser.newContext({viewport:{width:320,height:750},reducedMotion:'reduce'});const page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
-   let type='course',intentCalls=[],askCalls=[],hold,failed=false;
+   let type='course',intentCalls=[],askCalls=[],courseCalls=[],eventCalls=[],hold,failed=false;
    const result=intent=>structuredClone(samples[lang][type+(intent==='overview'?'':'Details')]||samples[lang][type]);
    await page.route('**/*',async route=>{
     const req=route.request(),path=routeName(req.url());
@@ -23,7 +23,8 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
     }
     if(path.endsWith('/context'))return route.fulfill({json:samples[lang][type].context});
     if(path.endsWith('/ask')){const body=req.postDataJSON();askCalls.push(body);return route.fulfill({json:body.context_url?samples[lang].courseDetails:{type:'choices',choices:[]}});}
-    if(path.endsWith('/courses'))return route.fulfill({json:{items:[],total:0,filters:{period:[],level:[],style:[]},now:1,expires_at:61}});
+    if(path.endsWith('/courses')){courseCalls.push(new URL(req.url()));return route.fulfill({json:{items:[],total:0,filters:{period:[],level:[],style:[]},now:1,expires_at:61}});}
+    if(path.endsWith('/events')){eventCalls.push(new URL(req.url()));return route.fulfill({json:{items:[],categories:[],more:false}});}
     if(path.endsWith('/rhythms'))return route.fulfill({json:{machines:[{id:'salsa',title:'Salsa',instruments:[{id:'clave',title:'Clave',programs:[{key:'0123456789abcdef',title:'Son clave'}]}]}]}});
     return route.continue();
    });
@@ -57,7 +58,18 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
     await root.locator('.sa-launcher').click();
     if(type!=='unknown') {await menu.locator('button').first().waitFor().catch(async e=>{console.error({lang,type,calls:intentCalls.slice(-3),status:await root.locator('[data-ask-status]').textContent()});throw e;});assert.ok(await menu.locator('button').count()<=3);}
     else {await page.waitForTimeout(100);assert.equal(await menu.isVisible(),false);}
-    if(type==='courses'){await menu.locator('button').first().click();assert.equal(await root.locator('[name="level"]').evaluate(n=>n===document.activeElement),true,await page.evaluate(()=>document.activeElement.outerHTML));}
+    if(type==='courses'){
+     await root.locator('[data-filters]').evaluate(f=>{f.elements.q.value='Old search';f.elements.weekday.value='1';f.elements.show_ongoing.checked=true;f.elements.style.add(new Option('Old style','old'));f.elements.style.value='old';});
+     await menu.locator('button').first().click();assert.equal(await root.locator('[name="level"]').evaluate(n=>n===document.activeElement),true,await page.evaluate(()=>document.activeElement.outerHTML));
+     await page.waitForFunction(()=>!document.querySelector('.sa-loading'));
+     for(const key of ['weekday','style','show_ongoing'])assert.equal(courseCalls.at(-1).searchParams.has(key),false,'Context course action clears '+key);
+     assert.equal(await root.locator('[data-filters] [name="q"]').inputValue(),'');
+    }
+    if(type==='home'){
+     await root.locator('[data-events-filter]').evaluate(f=>{f.elements.window.value='custom';f.elements.from.value='2020-01-01';f.elements.through.value='2020-01-02';f.elements.category.add(new Option('Old category','123'));f.elements.category.value='123';});
+     await menu.locator('button').last().click();await page.waitForFunction(()=>!document.querySelector('.sa-loading'));
+     assert.equal(eventCalls.at(-1).searchParams.get('window'),'next30');assert.equal(eventCalls.at(-1).searchParams.has('category'),false);assert.equal(eventCalls.at(-1).searchParams.has('from'),false);
+    }
     if(type==='article') {await menu.locator('button').last().click();await root.locator('[data-beat-form]').waitFor();assert.equal(await root.locator('[name="instrument"]').inputValue(),'clave');assert.equal(await root.locator('[data-beat-player] iframe').count(),0);}
     await root.locator('[data-close]').click();
    }

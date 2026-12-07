@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.1';
+import { beginLoading } from './loading.js?v=0.10.2';
 
 /** Small, opt-in page shortcuts. Context facts never survive a changed route or expiry. */
 export function connectContextHelp(panel, { strings, navigate }) {

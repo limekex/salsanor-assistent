@@ -1,4 +1,4 @@
-# Sidebevisste handlinger og svar – 0.10.1
+# Sidebevisste handlinger og svar – 0.10.2
 
 Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
 
@@ -20,12 +20,25 @@ Når brukeren åpner assistenten, hentes inntil tre valg over de vanlige inngang
 
 ## Redaksjonelle koblinger
 
-Under **Innstillinger → SalsaNor-assistent → Sidekontekst** kan en kobling få:
+Under **Innstillinger → SalsaNor-assistent → Sidekontekst** vises bare relevante felt:
+
+| Sidetype | Felt etter sidetype og side-/innholds-ID |
+|---|---|
+| Forside, kursoversikt, medlemskap, kun generell hjelp | Ingen ekstra felt |
+| Kursdetalj | Periode, gruppe, valgfritt FAQ-spørsmål og rytme. De to siste vises under «Om nivået». |
+| Arrangementsforekomst | Konkret forekomst, valgfritt FAQ-spørsmål og rytme |
+| FAQ, artikkel | Valgfritt FAQ-spørsmål og rytme |
+
+Skjulte felt er deaktivert og utelates fra lagring/forhåndsvisning. Bytte frem og tilbake før lagring beholder verdiene i skjemaet; ved lagring fjernes verdier som den valgte typen ikke bruker. ID-søk viser fortsatt offentlige sider og innhold på tvers av innholdstyper.
+
+En kobling kan få:
 
 - **Koblet oppfølgingsspørsmål:** dynamisk søk på offentlig FAQ-ID/navn, også på kurskoblinger for nivåforklaring. Riktig oversettelse slås opp ved bruk; private/avpubliserte eller feil språk skjules.
 - **Koblet rytme:** velges fra lokal Beat-katalog med maskin, instrument og programnøkkel. Åpne «Prøv en rytme» hvis katalogen ennå ikke er hentet. Ingen rytme gjettes fra artikkelteksten. Et utgått program erstattes ikke automatisk med et annet.
 
-Koblinger arves etter samme oversettelsesregler som sidekonteksten. Fra 0.10.1 kontrolleres konfigurerte ID-er direkte mot offentlig, språkspesifikk kanonisk adresse før det generelle URL-oppslaget. Dermed er de ikke avhengige av at temaets eller språkpluginens omvendte URL-oppslag fungerer. Ingen koblinger er valgt automatisk. Rytmen velges i widgetskjemaet; brukeren må selv åpne spilleren og starte lyden. Widgeten kontrollerer programmet mot aktuell XML ved åpning.
+Koblinger arves etter samme oversettelsesregler som sidekonteksten. En vanlig publisert WordPress-side kan også settes til FAQ. Fra 0.10.1 kontrolleres konfigurerte ID-er direkte mot offentlig, språkspesifikk kanonisk adresse før det generelle URL-oppslaget. Dermed er de ikke avhengige av at temaets eller språkpluginens omvendte URL-oppslag fungerer. Ingen koblinger er valgt automatisk. Rytmen velges i widgetskjemaet; brukeren må selv åpne spilleren og starte lyden. Widgeten kontrollerer programmet mot aktuell XML ved åpning.
+
+RegiNors konfigurerte offentlige WordPress-side og kursarkivet tilbyr samme kursvalg. Konkrete periode-/gruppeadresser beholder sin identitet selv med en kobling på oversiktssiden. Det samme gjelder daterte TEC-forekomster under en koblet hovedpost. «Kun generell hjelp» gjelder fortsatt også underliggende ruter. Kurs-/kalenderforslag starter med handlingens egne filtre, uten gamle søk, ukedager eller kategorier.
 
 ## API, levetid og personvern
 
@@ -37,7 +50,7 @@ Alle REST-svar bruker eksisterende `no-store`-headere. Fakta lever i maksimalt 6
 
 ## Innføring og kontroll
 
-Versjon 0.10.1 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
+Versjon 0.10.2 bygges som installérbar ZIP med kontrollsum. Ingen Rive-/lydendring eller databasemigrering. For å utelate en side: bruk «Kun generell hjelp» i Sidekontekst. Tilbakeføring til 0.9.2 fjerner sidehjelpen, men beholder eksisterende innstillinger; følg cacheprosedyren i [CACHE.md](../CACHE.md).
 
 Lokale tester dekker offentlige kilder, tre språk, eksplisitte andre kurs/arrangementer, kildefeil, null treff, utløp, avpublisering, tastatur, redusert bevegelse, stillfigur, mobil geometri og axe. Testene bruker faktisk isolert WordPress/TEC, med RegiNor/WPML-kontrakt-fixtures. Detaljmodellene i den brede nettlesertesten kommer fra PHP-testene. En separat test i 0.10.1 bruker ekte REST-svar for artikler på tre språk, inkludert brutt omvendt URL-oppslag og avpublisering; dette er ikke en påstand om ende-til-ende-kontroll mot ekte RegiNor.
 

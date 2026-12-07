@@ -40,6 +40,7 @@ const BOKMAL = [
     'Upcoming events' => 'Kommende arrangementer',
     'Linked follow-up question (optional)' => 'Koblet oppfølgingsspørsmål (valgfritt)',
     'Linked rhythm (optional)' => 'Koblet rytme (valgfritt)',
+    'Linked questions and rhythms appear under About the level.' => 'Koblede spørsmål og rytmer vises under «Om nivået».',
     'No linked rhythm' => 'Ingen koblet rytme',
     'Saved rhythm is currently unavailable' => 'Lagret rytme er for øyeblikket utilgjengelig',
     'Optional links are editorial choices. Rhythm choices come from the Beat catalogue; unavailable sources are hidden from visitors.' => 'Valgfrie koblinger bestemmes redaksjonelt. Rytmevalgene hentes fra Beat-katalogen; utilgjengelige kilder skjules for besøkende.',

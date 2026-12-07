@@ -1,0 +1,63 @@
+{
+  "version": "0.10.2",
+  "php": {
+    "context": {
+      "passed": true,
+      "checks": 366,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "notes": [
+        "Isolated WordPress and actual TEC; synthetic RegiNor/WPML contracts and decorated Pro occurrence objects. Real WPML/TEC Pro staging remains open."
+      ]
+    },
+    "contextHelp": {
+      "passed": true,
+      "checks": 95,
+      "wp": "7.1.4",
+      "tec": "6.18.5",
+      "notes": [
+        "Actual WordPress and TEC. RegiNor/WPML fixture contracts; real commercial integrations remain staging checks."
+      ]
+    }
+  },
+  "browser": [
+    {
+      "suite": "context-settings",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":[\"Page/content lookup by ID and title for every page type, with keyboard selection\",\"Every page type shows and enables only its supported fields\",\"Inline loading, unresolved-text validation, stale response rejection and outside close\",\"Keyboard pagination reaches later identical titles; failed page is retried and double clicks are ignored\",\"Group selection fills period; changing period clears group and filters choices\",\"Lookup failure preserves no stale ID; Escape and retry work\",\"Missing real RegiNor yields general preview even for a selected fixture course\",\"Actual TEC choice includes occurrence ID and date\",\"Saving stores numeric ID and restores its name on reload\",\"Optional editorial FAQ lookup is searchable and persists alongside the rhythm selector\",\"Clicking elsewhere does not cancel saved-label hydration\",\"Preview does not save unsaved exclusion\",\"Duplicate mappings rejected without losing previous settings\",\"Preview timeout reports an error and ignores a late response\",\"Keyboard add/remove focus and clearing all mappings\"],\"axeAudits\":4}\n"
+    },
+    {
+      "suite": "context-help",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":12,\"audits\":6,\"pageErrors\":[]}\n"
+    },
+    {
+      "suite": "context-help-live",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":4,\"errors\":[]}\n"
+    },
+    {
+      "suite": "context",
+      "exitCode": 0,
+      "output": "{\"passed\":true,\"checks\":[\"Only allowlisted URL and language sent; tracking, fragment and form values absent\",\"Immutable public context\",\"pushState clears identity synchronously and refreshes\",\"Out-of-order response cannot restore old course, even when fetch ignores abort\",\"Language mutation invalidates and resolves\",\"Unsupported, duplicate, array and preview selectors do not transmit\",\"Source error, expired response and language mismatch clear context\",\"Expiration invalidates before pending replacement\",\"Stalled request times out and retries automatically\",\"Synthetic bfcache lifecycle clears and revalidates\",\"Hidden tab clears context; return revalidates\",\"Deactivation disposes timers, observers and pending state\",\"Missing endpoint is a no-op\",\"Actual browser back/forward returns the correct identity\"],\"pageErrors\":[],\"actualBackUsedBFCache\":true,\"bfcacheLifecycleAlsoTestedSynthetically\":true}\n"
+    }
+  ],
+  "productionObservation": {
+    "version": "0.10.0",
+    "coursePageId": 26311,
+    "/kurs/": "unknown",
+    "/kursrekke/": "courses",
+    "/kursperioder/": "HTTP 404"
+  },
+  "limitations": [
+    "Real WPML, RegiNor and TEC Pro integrations still need staging verification.",
+    "Dated event route was verified through actual TEC repository with synthetic occurrence decoration.",
+    "No production install or new manual screen reader/device signoff."
+  ],
+  "validation": {
+    "phpSyntaxFiles": 18,
+    "javascriptSyntaxFiles": 18,
+    "buildChecks": 7,
+    "packagedFiles": 217
+  }
+}

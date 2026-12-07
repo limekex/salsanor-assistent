@@ -55,7 +55,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
             await choose(row,'page_id',String(account.faq),account.faq,true);assert.match(await search(row,'page_id').inputValue(),/partner/);
             for(const type of ['home','courses','course','event','faq','article','membership','exclude']){
                 await row.locator('[data-rule-key="type"]').selectOption(type);await choose(row,'page_id','partner',account.faq);
+                const expected={home:['page_id'],courses:['page_id'],course:['page_id','period_id','group_id','faq_id','rhythm'],event:['page_id','occurrence_id','faq_id','rhythm'],faq:['page_id','faq_id','rhythm'],article:['page_id','faq_id','rhythm'],membership:['page_id'],exclude:['page_id']}[type];
+                assert.deepEqual(await row.locator('[data-context-field]:visible').evaluateAll(fields=>fields.map(f=>f.dataset.contextField)),expected,'Relevant fields for '+type);
+                for(const field of await row.locator('[data-context-field]').all())assert.equal(await field.locator('[data-rule-key]').isDisabled(),!(await field.isVisible()));
             }checks.push('Page/content lookup by ID and title for every page type, with keyboard selection');
+            checks.push('Every page type shows and enables only its supported fields');
             await page.evaluate(()=>{window.originalLookupFetch=window.fetch;window.fetch=(url,options)=>originalLookupFetch(url,{...options,signal:undefined});});
             const height=(await row.locator('[data-context-field="page_id"]').boundingBox()).height;
             await search(row,'page_id').fill('old race');await row.locator('[data-context-field="page_id"].sa-lookup-busy').waitFor();
@@ -107,6 +111,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
                 assert.equal(await page.locator('.sa-settings').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);await page.screenshot({path:out+'/lookup-'+width+'.png',fullPage:true});
                 await search(rows.first(),'page_id').press('Escape');
             }
+            let pendingPreview;
+            const previewUrl=url=>url.searchParams.get('rest_route')==='/salsanor-assistent/v1/context/preview';
+            await page.route(previewUrl,route=>{pendingPreview=route;});await page.clock.install();
+            await preview.locator('button').click();for(let i=0;i<30&&!pendingPreview;i++)await page.waitForTimeout(50);assert.ok(pendingPreview);
+            await page.clock.runFor(10001);assert.equal(await status.textContent(),await preview.getAttribute('data-error'));
+            await pendingPreview.fulfill({json:{type:'article',page:{title:'Stale preview',url:base}}}).catch(()=>{});
+            assert.equal(await preview.locator('[data-context-result]').innerText(),'');await page.unroute(previewUrl);await page.clock.resume();checks.push('Preview timeout reports an error and ignores a late response');
             await rows.first().locator('[data-remove-context]').focus();await page.keyboard.press('Enter');assert.equal(await add.evaluate(n=>document.activeElement===n),true);await save();assert.equal(await rows.count(),0);checks.push('Keyboard add/remove focus and clearing all mappings');
         } finally {await restore();}
         assert.deepEqual(errors,[]);await fs.writeFile(out+'/settings.json',JSON.stringify({passed:true,checks,audits,pageErrors:errors},null,2)+'\n');console.log(JSON.stringify({passed:true,checks,axeAudits:audits.length}));

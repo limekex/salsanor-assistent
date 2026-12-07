@@ -90,11 +90,12 @@ function context_permalink(int $id, string $code): string
 }
 
 /** Resolve configured pages even when a theme/language rewrite cannot reverse their permalink. */
-function context_configured_page(string $url, string $code, array $rules): \WP_Post|false|null
+function context_configured_page(string $url, string $code, array $rules, int $coursePage = 0): \WP_Post|false|null
 {
     $ids = array_column($rules, 'page_id');
     foreach (options()['pages'] as $pages) $ids = array_merge($ids, array_values($pages));
     $ids[] = (int) get_option('page_on_front');
+    $ids[] = $coursePage;
     $matches = [];
     foreach (array_unique(array_map('intval', $ids)) as $id) {
         $id = context_translated_id($id, $code);
@@ -103,6 +104,17 @@ function context_configured_page(string $url, string $code, array $rules): \WP_P
     }
     // Never guess between multiple public objects sharing an address.
     return count($matches) > 1 ? false : ($matches ? reset($matches) : null);
+}
+
+/** An unrelated provider failure must not suppress WordPress/FAQ context. */
+function context_course_page(string $code): ?\WP_Post
+{
+    try {
+        return is_callable([PublicSite::class, 'pageId']) ? context_public_post(PublicSite::pageId(), $code) : null;
+    } catch (\Throwable $error) {
+        do_action('salsanor_assistent_context_error', $error);
+        return null;
+    }
 }
 
 function context_general(string $lang, string $code, string $reason = 'unresolved'): array
@@ -199,7 +211,7 @@ function context_apply_rule(array $rule, \WP_Post $page, string $lang, string $c
         if ($result['type'] === 'event') $result['page'] = ['id' => $page->ID, 'post_type' => $page->post_type, 'title' => plain($page->post_title), 'url' => context_permalink($page->ID, $code)];
         return $result;
     }
-    if (!isset(CONTEXT_TYPES[$type]) || ($type === 'faq' && $page->post_type !== 'avada_faq')) return context_general($lang, $code);
+    if (!isset(CONTEXT_TYPES[$type])) return context_general($lang, $code);
     return context_record($type, $page, ['source' => 'wordpress', 'post_id' => $page->ID], $lang, $code, 'override');
 }
 
@@ -211,7 +223,8 @@ function resolve_page_context(string $input, string $lang, string $code, ?array 
         $rules ??= options()['context_rules'];
         parse_str((string) wp_parse_url($url, PHP_URL_QUERY), $query);
         $base = remove_query_arg(['rnl_course', 'rnl_period'], $url);
-        $page = context_configured_page($base, $code, $rules);
+        $coursePage = context_course_page($code);
+        $page = context_configured_page($base, $code, $rules, $coursePage?->ID ?? 0);
         if ($page === false) return $general;
         if (!$page) {
             $postId = (int) url_to_postid($base);
@@ -222,52 +235,61 @@ function resolve_page_context(string $input, string $lang, string $code, ?array 
             $page = context_public_post($postId, $code);
             if ($page && !context_same_url($base, context_permalink($page->ID, $code), $code)) $page = null;
         }
-        // Exclusions and explicit mappings on real WordPress pages take precedence.
-        if ($page && ($rule = context_rule($page->ID, $rules, $code))) return context_apply_rule($rule, $page, $lang, $code);
-        $coursePage = is_callable([PublicSite::class, 'pageId']) ? context_public_post(PublicSite::pageId(), $code) : null;
+        $hasCourseQuery = isset($query['rnl_course']) || isset($query['rnl_period']);
+        $rule = $page ? context_rule($page->ID, $rules, $code) : null;
+        // A host-page mapping must not replace the identity of a concrete provider route.
+        if ($rule && (!$hasCourseQuery || $rule['type'] === 'exclude')) return context_apply_rule($rule, $page, $lang, $code);
         $types = [];
         if ($page) foreach (['courses', 'membership'] as $type) {
             foreach (options()['pages'][$type] ?? [] as $id) if (context_translated_id((int) $id, $code) === $page->ID) $types[$type] = true;
         }
-        $courseLanding = $page && (($coursePage && $page->ID === $coursePage->ID) || isset($types['courses']));
-        if (isset($query['rnl_course']) || isset($query['rnl_period'])) {
+        $courseLanding = $page && (($coursePage && $page->ID === $coursePage->ID) || isset($types['courses']) || ($rule['type'] ?? '') === 'courses');
+        if ($courseLanding) $types['courses'] = true;
+        if ($hasCourseQuery) {
             if (!$courseLanding || count($types) > 1) return $general;
             $catalog = context_catalog(); $period = (int) ($query['rnl_period'] ?? 0);
             if (isset($query['rnl_course'])) return context_course($catalog, $period, (int) $query['rnl_course'], $page, $lang, $code);
             return isset($catalog['periods'][$period]) ? context_record('courses', $page, ['source' => 'reginor', 'period_id' => $period], $lang, $code, 'automatic', $catalog['expires_at'] ?? null) : $general;
         }
-        if ($coursePage && is_callable([PublicRoutes::class, 'resolve']) && PublicRoutes::enabled()) {
+        // Classify resolved WordPress pages before consulting unrelated URL adapters.
+        if ($page && $page->post_type !== 'tribe_events') {
+            if (context_same_url($url, context_home($code), $code)) $types['home'] = true;
+            if ($page->post_type === 'avada_faq') $types['faq'] = true;
+            if ($page->post_type === 'post') $types['article'] = true;
+            return count($types) === 1 ? context_record(array_key_first($types), $page, ['source' => 'wordpress', 'post_id' => $page->ID], $lang, $code) : $general;
+        }
+        if (!$page && context_same_url($url, context_home($code), $code) && get_option('show_on_front') !== 'page') {
+            return context_record('home', null, ['source' => 'wordpress'], $lang, $code);
+        }
+        try { if (!$page && $coursePage && is_callable([PublicRoutes::class, 'resolve']) && PublicRoutes::enabled()) {
             $index = PublicRoutes::url(0, null, $code);
-            if (context_same_url($url, $index, $code)) return ($rule = context_rule($coursePage->ID, $rules, $code))
-                ? context_apply_rule($rule, $coursePage, $lang, $code) : context_record('courses', $coursePage, ['source' => 'wordpress', 'post_id' => $coursePage->ID], $lang, $code);
+            $hostRule = context_rule($coursePage->ID, $rules, $code);
+            if (context_same_url($url, $index, $code)) return ($hostRule['type'] ?? '') === 'exclude'
+                ? context_general($lang, $code, 'excluded') : context_record('courses', $coursePage, ['source' => 'wordpress', 'post_id' => $coursePage->ID], $lang, $code);
             $prefix = trailingslashit((string) wp_parse_url($index, PHP_URL_PATH)); $path = (string) wp_parse_url($url, PHP_URL_PATH);
             if (str_starts_with($path, $prefix)) {
                 $parts = explode('/', trim(substr($path, strlen($prefix)), '/')); if (count($parts) > 2) return $general;
                 $catalog = context_catalog(); $selection = PublicRoutes::resolve($catalog, $parts[0], $parts[1] ?? '', $code);
                 if (!$selection || !context_same_url($url, PublicRoutes::url((int) $selection['period'], $selection['group'], $code), $code)) return $general;
-                if ($rule = context_rule($coursePage->ID, $rules, $code)) return context_apply_rule($rule, $coursePage, $lang, $code);
+                if (($hostRule['type'] ?? '') === 'exclude') return context_general($lang, $code, 'excluded');
                 return $selection['group'] ? context_course($catalog, (int) $selection['period'], (int) $selection['group'], $coursePage, $lang, $code)
                     : context_record('courses', $coursePage, ['source' => 'reginor', 'period_id' => (int) $selection['period']], $lang, $code, 'automatic', $catalog['expires_at'] ?? null);
             }
-        }
+        } } catch (\Throwable $error) { do_action('salsanor_assistent_context_error', $error); }
         $event = context_event_url($url, $lang, $code);
         if ($event !== null) {
-            if ($event['type'] === 'event' && ($rule = context_rule($event['page']['id'], $rules, $code))) return context_apply_rule($rule, context_public_post($event['page']['id'], $code), $lang, $code);
+            // A parent mapping may exclude the series, but cannot replace this dated occurrence.
+            if ($event['type'] === 'event' && (context_rule($event['page']['id'], $rules, $code)['type'] ?? '') === 'exclude') return context_general($lang, $code, 'excluded');
             return $event;
         }
-        if (!$page) return context_same_url($url, context_home($code), $code) && get_option('show_on_front') !== 'page'
-            ? context_record('home', null, ['source' => 'wordpress'], $lang, $code) : $general;
+        if (!$page) return $general;
         if ($page->post_type === 'tribe_events') {
             if (!function_exists('tribe_get_event')) return $general;
             $event = tribe_get_event($page->ID);
             if (!$event || (function_exists('tribe_is_recurring_event') && tribe_is_recurring_event($page->ID))) return $general;
             return context_event_record($event, $lang, $code);
         }
-        if ($courseLanding) $types['courses'] = true;
-        if (context_same_url($url, context_home($code), $code)) $types['home'] = true;
-        if ($page->post_type === 'avada_faq') $types['faq'] = true;
-        if ($page->post_type === 'post') $types['article'] = true;
-        return count($types) === 1 ? context_record(array_key_first($types), $page, ['source' => 'wordpress', 'post_id' => $page->ID], $lang, $code) : $general;
+        return $general;
     } catch (\Throwable $error) {
         do_action('salsanor_assistent_context_error', $error);
         // A failing/missing adapter never leaves a previously selected subject in use.

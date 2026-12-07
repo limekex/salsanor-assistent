@@ -55,14 +55,16 @@
 (() => {
     const rows = document.querySelector('[data-context-rules]'), form = document.querySelector('[data-context-preview]');
     if (!rows || !form) return;
+    const fieldTypes = JSON.parse(rows.dataset.fieldTypes);
     let next = rows.children.length, request;
     function fields(row) {
         const type = row.querySelector('[data-rule-key="type"]').value;
         for (const field of row.querySelectorAll('[data-context-field]')) {
             const key = field.dataset.contextField;
-            field.hidden = !['page_id','faq_id'].includes(key) && !((type === 'course' && ['period_id','group_id'].includes(key)) || (type === 'event' && key === 'occurrence_id'));
-            field.querySelector('input').disabled = field.hidden;
+            field.hidden = !(fieldTypes[type] || ['page_id']).includes(key);
+            field.querySelectorAll('input,select,button').forEach(input => {input.disabled = field.hidden;});
         }
+        row.querySelector('[data-context-course-note]').hidden = type !== 'course';
         rows.salsanorLookups?.sync(row);
     }
     rows.querySelectorAll('[data-context-rule]').forEach(fields);
@@ -79,18 +81,21 @@
         rows.salsanorLookups?.dispose(row); row.remove(); focus.focus();
     });
     form.addEventListener('submit', async event => {
-        event.preventDefault(); request?.abort(); const controller = request = new AbortController();
+        event.preventDefault(); request?.abort(); const controller = request = new AbortController(); let deadline;
         const status = form.querySelector('[data-context-status]'), result = form.querySelector('[data-context-result]');
         result.replaceChildren(); status.textContent = form.dataset.loading;
         const rules = [...rows.children].map(row => Object.fromEntries([...row.querySelectorAll('[data-rule-key]:enabled')].map(input => [input.dataset.ruleKey,input.value])));
         try {
-            const response = await fetch(form.dataset.endpoint,{method:'POST',cache:'no-store',credentials:'same-origin',signal:controller.signal,
-                headers:{'Content-Type':'application/json','X-WP-Nonce':form.dataset.nonce},body:JSON.stringify({url:form.elements.url.value,lang:form.elements.lang.value,rules})});
-            if(!response.ok) throw Error('Preview failed');
-            const data = await response.json(); if(controller.signal.aborted) return;
+            const data = await Promise.race([
+                (async()=>{const response = await fetch(form.dataset.endpoint,{method:'POST',cache:'no-store',credentials:'same-origin',signal:controller.signal,
+                    headers:{'Content-Type':'application/json','X-WP-Nonce':form.dataset.nonce},body:JSON.stringify({url:form.elements.url.value,lang:form.elements.lang.value,rules})});
+                    if(!response.ok) throw Error('Preview failed');return response.json();})(),
+                new Promise((resolve,reject)=>{deadline=setTimeout(()=>{controller.abort();reject(Error('Preview timeout'));},10000);})
+            ]); if(controller.signal.aborted) return;
             status.textContent = JSON.parse(result.dataset.types)[data.type] || '';
             if(data.page) {const p=document.createElement('p'),a=document.createElement('a');a.href=data.page.url;a.textContent=data.page.title;p.append(a);result.append(p);}
             if(data.reference) {const heading=document.createElement('h3'),pre=document.createElement('pre');heading.textContent=result.dataset.referenceLabel;pre.textContent=JSON.stringify(data.reference,null,2);result.append(heading,pre);}
-        } catch {if(!controller.signal.aborted) status.textContent=form.dataset.error;}
+        } catch {if(request===controller) status.textContent=form.dataset.error;}
+        finally {clearTimeout(deadline);}
     });
 })();

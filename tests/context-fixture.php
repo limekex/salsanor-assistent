@@ -11,10 +11,16 @@ class Catalog {
     }
 }
 class PublicSite {
-    public static function pageId(): int { return (int) ($GLOBALS['sa_context_pages'][apply_filters('wpml_current_language',null)]['courses'] ?? 0); }
+    public static function pageId(): int {
+        if (!empty($GLOBALS['sa_context_page_fail'])) throw new \RuntimeException('Synthetic provider page error');
+        return (int) ($GLOBALS['sa_context_pages'][apply_filters('wpml_current_language',null)]['courses'] ?? 0);
+    }
 }
 class PublicRoutes {
-    public static function enabled(): bool { return true; }
+    public static function enabled(): bool {
+        if (!empty($GLOBALS['sa_context_routes_fail'])) throw new \RuntimeException('Synthetic provider rewrite error');
+        return true;
+    }
     public static function url(int $period, ?int $group = null, ?string $language = null): string {
         $language ??= apply_filters('wpml_current_language',null);
         $root = \SalsaNor\Assistant\context_home($language) . 'kursrekke/';

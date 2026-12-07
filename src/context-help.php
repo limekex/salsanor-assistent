@@ -6,7 +6,8 @@ namespace SalsaNor\Assistant;
 /** Public facts are read again for every menu, question and action. No client reference is trusted. */
 function help_action(string $view, string $title, string $lang, array $extra = []): array
 {
-    return ['view' => $view, 'label' => label($lang, $title)] + landing($view, $lang) + $extra;
+    return ['view' => $view, 'label' => label($lang, $title)] + landing($view, $lang) + $extra
+        + (in_array($view, ['courses', 'events'], true) ? ['reset' => true] : []);
 }
 
 function help_clarify(string $lang, string $kind = ''): array
@@ -69,7 +70,7 @@ function help_editorial(array $context, string $lang, string $code): array
     }
     // FAQ topics are editorial relationships too. Never invent follow-up answers.
     try { if (!$links && $context['type'] === 'faq') {
-        $post = context_public_post($page, $code); $current = $post ? faq_record($post, $code) : null;
+        $post = context_public_post($page, $code); $current = $post && $post->post_type === 'avada_faq' ? faq_record($post, $code) : null;
         if ($current && $current['topics']) foreach (faq_candidates($lang, $code)['items'] as $row) {
             if ($row['id'] === $page || $row['lang'] !== $code || !array_intersect(array_column($current['topics'], 'id'), array_column($row['topics'], 'id'))) continue;
             $links[] = ['view' => 'faq', 'faqId' => $row['id'], 'label' => $row['title'], 'url' => $row['url']];

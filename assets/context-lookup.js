@@ -122,8 +122,8 @@
         return controller;
     }
     root.salsanorLookups = {
-        sync(row) { for (const field of row.querySelectorAll('[data-context-field]')) { if (!pickers.has(field)) pickers.set(field,create(field)); pickers.get(field).sync(); } },
-        dispose(row) { for (const field of row.querySelectorAll('[data-context-field]')) { pickers.get(field)?.dispose(); pickers.delete(field); } }
+        sync(row) { for (const field of row.querySelectorAll('.sa-context-picker')) { if (!pickers.has(field)) pickers.set(field,create(field)); pickers.get(field).sync(); } },
+        dispose(row) { for (const field of row.querySelectorAll('.sa-context-picker')) { pickers.get(field)?.dispose(); pickers.delete(field); } }
     };
     document.addEventListener('pointerdown',event=>{ for(const [field,picker] of pickers) if(!field.contains(event.target)) picker.dismiss(); });
 })();
