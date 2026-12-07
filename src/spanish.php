@@ -4,6 +4,19 @@ namespace SalsaNor\Assistant;
 
 /** Built-in Spanish UI; WPML String Translation can override each source string. */
 const SPANISH = [
+    'Course levels' => 'Niveles de cursos',
+    'Short level description' => 'Descripción breve del nivel',
+    'Prior experience and expectations' => 'Experiencia previa y expectativas',
+    'A level description is not available yet. Check the course details or contact us about prior experience.' => 'Todavía no hay una descripción del nivel. Consulta los detalles del curso o contáctanos sobre la experiencia previa.',
+    'Check the level texts. Previous descriptions were kept.' => 'Revisa los textos de los niveles. Se han conservado las descripciones anteriores.',
+    'Levels are collected from RegiNor by ID. Write a short description and explain the expected experience. These texts are used by About the level.' => 'Los niveles se recopilan de RegiNor por ID. Escribe una descripción breve y explica la experiencia esperada. Estos textos se muestran en «Sobre el nivel».',
+    'Leave fields empty to use current RegiNor text. Course-specific prerequisites are kept unless you replace them here. Each language is independent. Saving only changes the assistant.' => 'Deja los campos vacíos para usar el texto actual de RegiNor. Se conservan los requisitos de cada curso salvo que los sustituyas aquí. Cada idioma es independiente. Guardar solo modifica el asistente.',
+    'Some RegiNor level data could not be loaded. Saved descriptions are kept. Reload to try again.' => 'No se pudieron cargar algunos datos de niveles de RegiNor. Se conservan las descripciones guardadas. Recarga la página para intentarlo de nuevo.',
+    'No course levels found in RegiNor yet.' => 'Todavía no se han encontrado niveles en RegiNor.',
+    'This level is currently unavailable. Saved text is only used if RegiNor supplies this level on a public course again.' => 'Este nivel no está disponible actualmente. El texto guardado solo se utilizará si RegiNor vuelve a ofrecer este nivel en un curso público.',
+    'RegiNor level description' => 'Descripción del nivel en RegiNor',
+    'No description in the source.' => 'No hay descripción en la fuente.',
+    'Course-specific prerequisites in RegiNor' => 'Requisitos de cada curso en RegiNor',
     'You are viewing' => 'Estás viendo',
     'Search scope' => 'Ámbito de búsqueda',
     'About this page' => 'Sobre esta página',

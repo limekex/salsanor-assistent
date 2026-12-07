@@ -37,6 +37,10 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
    assert.equal(intentCalls.length,0);assert.equal(await root.locator('.sa-dialog').isVisible(),false);
    await root.locator('.sa-launcher').press('Enter');await menu.locator('button').nth(2).waitFor();
    assert.equal(intentCalls[0].url,base+'/');assert.equal(await root.locator('nav a').count(),6);
+   const ui=JSON.parse(await root.getAttribute('data-strings'));
+   assert.equal(await toggle.getAttribute('aria-label'),ui.contextAll);assert.equal(await toggle.getAttribute('title'),ui.contextAll);
+   assert.equal((await toggle.textContent()).trim(),'');assert.equal(await toggle.locator('svg').getAttribute('aria-hidden'),'true');
+   const iconBox=await toggle.boundingBox();assert.ok(iconBox.width>=44&&iconBox.height>=44,'Search icon retains 44px target');
    assert.equal(await menu.locator('button').evaluateAll(nodes=>nodes.some(n=>n===document.activeElement)),false,'Async shortcuts do not take focus');
    assert.equal(await root.locator('[data-mascot-still]').isVisible(),true);
    assert.equal(await root.locator('[data-ask]').isVisible(),false,'Context home hides search');
@@ -78,15 +82,26 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
    await page.setViewportSize({width:320,height:750});await page.clock.runFor(50);
    await root.locator('[data-faq-search] textarea').fill('When does this course start?');await root.locator('[data-faq-search] button').click();await root.locator('.sa-context-facts').waitFor();assert.equal(askCalls.at(-1).context_url,base+'/');
    await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');assert.equal(await root.locator('.sa-context-facts').count(),0);
+   assert.equal(await toggle.getAttribute('aria-label'),ui.contextUsePage);assert.equal(await toggle.getAttribute('title'),ui.contextUsePage);
    await root.locator('[data-faq-search] textarea').fill('Bachata');await root.locator('[data-faq-search] button').click();await page.waitForFunction(()=>!document.querySelector('.sa-loading'));assert.equal('context_url' in askCalls.at(-1),false);
    await root.locator('[data-close]').click();assert.equal(await root.locator('.sa-launcher').evaluate(n=>n===document.activeElement),true);
    await root.locator('.sa-launcher').press('Enter');assert.equal(await toggle.getAttribute('aria-pressed'),'true');assert.equal(await root.locator('[data-ask]').isVisible(),true);await root.locator('[data-close]').click();
    checks.push('Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search '+lang);
-   for(type of ['courses','event','article','faq','membership','home','unknown']){
+   for(type of ['course','courses','event','article','faq','membership','home','unknown']){
     await page.evaluate(type=>{history.replaceState({},'','/'+type+'/');dispatchEvent(new PopStateEvent('popstate'));},type);
     await root.locator('.sa-launcher').click();
     if(type!=='unknown') {await menu.locator('button').first().waitFor().catch(async e=>{console.error({lang,type,calls:intentCalls.slice(-3),status:await root.locator('[data-ask-status]').textContent()});throw e;});assert.ok(await menu.locator('button').count()<=3);}
     else {await page.waitForTimeout(100);assert.equal(await menu.isVisible(),false);}
+    const band=root.locator('[data-page-scope]');
+    if(type!=='unknown') {
+     assert.equal(await root.locator('[data-page-caption]').textContent(),samples[lang][type].subject,'Current subject for '+type);
+     for(const width of [320,1280]) {
+      await page.setViewportSize({width,height:750});await page.clock.runFor(100);
+      await page.waitForFunction(()=>{const h=document.querySelector('.sa-header').getBoundingClientRect(),s=document.querySelector('[data-page-scope]').getBoundingClientRect();return Math.abs(h.x-s.x)<2&&Math.abs(h.width-s.width)<2&&Math.abs(h.bottom-s.y)<2;});
+      assert.equal(await band.isVisible(),true,'Full-width caption below header: '+type+' '+width+' '+lang);
+     }
+     await page.setViewportSize({width:320,height:750});await page.clock.runFor(100);
+    } else assert.equal(await band.isVisible(),false,'Unknown context has no misleading caption');
     if(type==='courses'){
      await root.locator('[data-filters]').evaluate(f=>{f.elements.q.value='Old search';f.elements.weekday.value='1';f.elements.show_ongoing.checked=true;f.elements.style.add(new Option('Old style','old'));f.elements.style.value='old';});
      await menu.locator('button').first().click();assert.equal(await root.locator('[name="level"]').evaluate(n=>n===document.activeElement),true,await page.evaluate(()=>document.activeElement.outerHTML));
@@ -107,7 +122,7 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
     }
     await root.locator('[data-close]').click();
    }
-   checks.push('All page types and exact editorial rhythm without autoplay '+lang);
+   checks.push('All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay '+lang);
    type='course';await page.evaluate(()=>{history.replaceState({},'','/fresh-course/');dispatchEvent(new PopStateEvent('popstate'));});
    await root.locator('.sa-launcher').click();await menu.locator('button').nth(2).waitFor();
    await menu.locator('button').first().click();await root.locator('.sa-context-facts').waitFor();

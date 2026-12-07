@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.4';
+import { beginLoading } from './loading.js?v=0.10.5';
 
 /** Small, opt-in page shortcuts. Context facts never survive a changed route or expiry. */
 export function connectContextHelp(panel, { strings, navigate }) {
@@ -33,11 +33,16 @@ export function connectContextHelp(panel, { strings, navigate }) {
         scope.hidden = !opened || (!title && !all);
         caption.textContent = all ? strings.contextAll : title;
         prefix.textContent = all ? strings.contextScope : strings.contextViewing;
-        toggle.textContent = all ? strings.contextUsePage : strings.contextAll;
+        const label = all ? strings.contextUsePage : strings.contextAll;
+        toggle.setAttribute('aria-label', label); toggle.title = label;
+        toggle.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+            + (all ? '<path d="M14 3H6v18h12V7zM14 3v5h4M13 11l-3 3 3 3M10 14h6"/>' : '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>') + '</svg>';
         toggle.setAttribute('aria-pressed', String(all));
     }
     function action(item) {
         const control = node(item.view ? 'button' : 'a', item.label);
+        // Keep the decorative CSS chevron out of the accessible name.
+        control.setAttribute('aria-label', item.label);
         if (item.view) {
             control.type = 'button';
             control.addEventListener('click', () => {
