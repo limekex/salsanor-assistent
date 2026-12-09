@@ -30,8 +30,15 @@ function editorial_action(int $id,string $action,int $faq=0): int|\WP_Error
     if ($previous && (int)$previous<$time-60) $release($previous);
     $token=$time.'|'.wp_generate_uuid4();
     if (!add_option($lock,$token,'',false)) return new \WP_Error('busy');
+    $created=0;$key=hash('sha256',$row['lang'].'|'.$row['phrase']);
+    // Roll back only the untouched draft created by this request. Never remove
+    // an existing draft or content changed/published by another integration.
+    $rollback=static function() use (&$created,$key,$row):void {
+        $post=$created ? get_post($created) : null;
+        if ($post && $post->post_type==='avada_faq' && $post->post_status==='draft' && $post->post_content==='' && $post->post_title===$row['phrase']
+            && get_post_meta($created,'_sa_editorial_phrase',true)===$key) wp_delete_post($created,true);
+    };
     try {
-        $key=hash('sha256',$row['lang'].'|'.$row['phrase']);
         if ($action==='link') {
             if (!editorial_faq($faq,$row['lang']) || !current_user_can('edit_post',$faq)) return new \WP_Error('invalid_faq');
             $settings=options();$aliases=$settings['faq_aliases'];
@@ -43,7 +50,7 @@ function editorial_action(int $id,string $action,int $faq=0): int|\WP_Error
             // Use the same validated submission as the settings form, including its
             // WordPress sanitize_option callback; direct faq_aliases would be ignored.
             $submission=['_section'=>'knowledge','faq_aliases_text'=>implode("\n",array_map(fn($alias)=>$alias['lang'].' | '.$alias['id'].' | '.$alias['phrase'],$aliases))];
-            if (!update_option(OPTION,$submission)) return new \WP_Error('save_failed');
+            if (!update_option(OPTION,$submission) || options()['faq_aliases']!==$aliases) return new \WP_Error('save_failed');
             return $faq;
         }
         $type=get_post_type_object('avada_faq');
@@ -59,12 +66,16 @@ function editorial_action(int $id,string $action,int $faq=0): int|\WP_Error
         if ($row['lang']!==$default && !has_action('wpml_set_element_language_details')) return new \WP_Error('language_unavailable');
         $post=wp_insert_post(['post_type'=>'avada_faq','post_status'=>'draft','post_title'=>$row['phrase'],'post_content'=>'','meta_input'=>['_sa_editorial_phrase'=>$key]],true);
         if (is_wp_error($post)) return $post;
+        $created=$post;
         if (has_action('wpml_set_element_language_details')) do_action('wpml_set_element_language_details',['element_id'=>$post,'element_type'=>'post_avada_faq','trid'=>false,'language_code'=>site_language($row['lang']),'source_language_code'=>null]);
         if ((supported_language(faq_language($post) ?? '') ?? $default)!==$row['lang']) {
-            wp_delete_post($post,true);return new \WP_Error('language_unavailable');
+            $rollback();return new \WP_Error('language_unavailable');
         }
         return $post;
-    } catch (\Throwable) {return new \WP_Error('save_failed');}
+    } catch (\Throwable) {
+        try {$rollback();} catch (\Throwable) { /* Preserve content if cleanup also fails. */ }
+        return new \WP_Error('save_failed');
+    }
     finally {$release($token);}
 }
 function register_editorial(): void

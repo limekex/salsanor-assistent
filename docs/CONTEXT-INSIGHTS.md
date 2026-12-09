@@ -1,4 +1,4 @@
-# Nyttemåling og redaksjonell arbeidsliste – 0.11.0
+# Nyttemåling og redaksjonell arbeidsliste – 0.11.1
 
 Implementerer [issue #5](https://github.com/limekex/salsanor-assistent/issues/5) på arbeidsgrenen `feat/context-insights`, etter sidehjelpen i 0.10.8. Ikke installert i produksjon. Automatiske invitasjoner (#6) og veilederen (#7) er fortsatt egne funksjoner.
 
@@ -22,7 +22,7 @@ Rapporten teller hendelser, ikke unike personer. Et klikk på påmeldingslenken 
 |---|---|---|
 | `panel_opened` | tom streng | Manuell panelåpning. |
 | `context_shown` | tom streng | Sideforslag faktisk vist i åpent panel. |
-| `action_selected` | `courses`, `details`, `level`, `registration`, `membership`, `contact`, `faq`, `events`, `rhythm`, `search`, `source` | Valg i panel/sidehjelp og lenker videre. |
+| `action_selected` | `courses`, `details`, `level`, `registration`, `membership`, `contact`, `faq`, `events`, `rhythm`, `search`, `context`, `source` | Valg i panel/sidehjelp og lenker videre. `search` åpner nettsøk; `context` går tilbake til sidehjelp. |
 | `answer_rated` | `helpful`, `unhelpful` | Brukerens eksplisitte svarvurdering. |
 | `invitation_shown`, `invitation_opened` | tom streng | Reservert for #6; ingen automatiske hendelser i denne leveransen. |
 | `invitation_dismissed` | `not_now`, `disabled` | Reservert for #6. |
@@ -52,7 +52,7 @@ Arbeidslisten samler de 50 hyppigste kombinasjonene av gjenkjent frase/språk fr
 
 Administrator velger en offentlig FAQ gjennom eksisterende ID-/navnesøk. Lagreknappen validerer språk, synlighet og redigeringsrettighet på nytt og lagrer et godkjent synonym. Eksisterende synonymer bevares; en motstridende kobling erstattes ikke automatisk. Den kan redigeres eksplisitt under «Spørsmål og kalender». Maksimum 200 synonymer gjelder fortsatt.
 
-«Opprett eller åpne utkast» oppretter et ekte Avada FAQ-utkast med bare den gjenkjente frasen som spørsmål og tomt svar. Gjentatt innsending åpner samme utkast, også når språkfiltre ellers skjuler det. Et utkast i papirkurven erstattes ikke automatisk. Utløpte/slettede søkerader kan ikke brukes fra et gammelt skjema. WPML setter språk når tilgjengelig; hvis riktig språk ikke kan bekreftes, leveres ikke et feilmerket utkast.
+«Opprett eller åpne utkast» oppretter et ekte Avada FAQ-utkast med bare den gjenkjente frasen som spørsmål og tomt svar. Gjentatt innsending åpner samme utkast, også når språkfiltre ellers skjuler det. Et utkast i papirkurven erstattes ikke automatisk. Utløpte/slettede søkerader kan ikke brukes fra et gammelt skjema. WPML setter språk når tilgjengelig; hvis riktig språk ikke kan bekreftes, leveres ikke et feilmerket utkast. Fra 0.11.1 ryddes et nytt, urørt utkast også opp når språktilordningen kaster en feil. Eksisterende eller endret innhold slettes ikke. FAQ-koblingen leses tilbake etter lagring, så avviste endringer ikke bekreftes som lagret.
 
 Ingen tekst publiseres, ingen FAQ endres og intet synonym opprettes uten eksplisitt redaktørhandling. Rettigheter og nonce kontrolleres. En kort serverlås beskytter gjentatte samtidige innsendinger; denne er ikke en besøksidentifikator. Manuelt opprettede FAQ-utkast og godkjente synonymer er redaksjonelt innhold og slettes ikke når statistikken utløper.
 
@@ -64,7 +64,7 @@ Ingen Google-tag installeres eller aktiveres. En eventuell GA4/GTM-kobling følg
 
 ## Kontroll og videreføring
 
-[Leveransekontrollen](releases/0.11.0.md) skiller lokale API-/nettlesertester fra fysiske mobiler, manuell skjermleser og faktiske kommersielle integrasjoner. #5 holdes åpen for review og akseptanse. Ingen produksjonsinnstilling er endret av arbeidet.
+[Leveransekontrollen](releases/0.11.0.md) og [reviewrettingene](releases/0.11.1.md) skiller lokale API-/nettlesertester fra fysiske mobiler, manuell skjermleser og faktiske kommersielle integrasjoner. #5 holdes åpen for review og akseptanse. Ingen produksjonsinnstilling er endret av arbeidet. `tests/insights-review.php` og `tests/insights-review.cjs` dekker de reproduserte feilene fra kodegjennomgangen.
 
 Regresjonene ligger i `tests/insights.php` og `tests/insights.cjs`. De krever den eksisterende, isolerte WordPress-fixturen `/tmp/salsanor-phase-b-wp` på port 9418, med `tests/phase-b-fixture.php` som midlertidig MU-plugin. PHP-testen tømmer teststatistikk og må bare brukes i denne engangsinstallasjonen. Nettlesertesten bruker de genererte `verification/context-help/samples.json` fra `tests/context-help.php` og den lokale admin-testkontoen i `/tmp/sa-phase-b-account.json`.
 

@@ -1,7 +1,7 @@
 // Local, optional aggregates. Never copy an internal event or DOM text into analytics.
 const values = {
     panel_opened:[''], context_shown:[''],
-    action_selected:['courses','details','level','registration','membership','contact','faq','events','rhythm','search','source'],
+    action_selected:['courses','details','level','registration','membership','contact','faq','events','rhythm','search','context','source'],
     answer_rated:['helpful','unhelpful'], invitation_shown:[''], invitation_opened:[''], invitation_dismissed:['not_now','disabled'], guide_completed:['courses'],
 };
 export function connectInsights(panel, {strings}) {
@@ -18,7 +18,15 @@ export function connectInsights(panel, {strings}) {
     const route=()=>panel.salsanorContext?.request();
     const identity=()=>JSON.stringify(route() || null);
     let routeKey=identity();
-    function clearAnswer() {activeRating?.group.remove();activeRating=undefined;answerKey='';}
+    function clearAnswer() {
+        const focused=activeRating?.group.contains(document.activeElement), target=activeRating?.target;
+        activeRating?.group.remove();activeRating=undefined;answerKey='';
+        if(focused && panel.querySelector('.sa-dialog')?.open) {
+            const heading=target?.isConnected && !target.closest('[hidden]') ? target.closest('[data-view]')?.querySelector('h2') : null;
+            const fallback=heading || panel.querySelector('.sa-header h2');
+            if(fallback){fallback.tabIndex=-1;fallback.focus({preventScroll:true});}
+        }
+    }
     function reset() {clearAnswer();seen.clear();ratings.clear();view='';generation++;}
     function beginView(next) {clearAnswer();if(next!==view){seen.clear();ratings.clear();view=next;generation++;}}
     async function measure(event,value='') {
@@ -63,7 +71,7 @@ export function connectInsights(panel, {strings}) {
                 if(current===generation){ratings.set(rated,saved);finishRating(rated,saved);}
             });buttons.push(button);
         }
-        group.append(caption,...buttons,status);footer.prepend(group);activeRating={group,status,buttons,caption,rated};
+        group.append(caption,...buttons,status);footer.prepend(group);activeRating={group,status,buttons,caption,rated,target};
         if(ratings.has(rated))finishRating(rated,ratings.get(rated));
     }
     function finishRating(rated,saved) {
@@ -80,7 +88,7 @@ export function connectInsights(panel, {strings}) {
         if(event.button!==0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)return;
         const control=event.target.closest('[data-sa-action], [data-go], [data-page-toggle]');
         if(!control || control.closest('[hidden]') || control.disabled || control.getAttribute('aria-disabled')==='true')return;
-        const value=control.hasAttribute('data-page-toggle')?'search':control.dataset.saAction || control.dataset.go;
+        const value=control.dataset.saAction || (control.hasAttribute('data-page-toggle')?'search':control.dataset.go);
         void measure('action_selected',value);
     },true);
     panel.addEventListener('panel_opened',()=>{routeKey=identity();reset();beginView('home');void measure('panel_opened');});

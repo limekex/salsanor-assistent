@@ -5,7 +5,7 @@ namespace SalsaNor\Assistant;
 // Bounded categories only. No object IDs, URLs or free text are stored here.
 const INSIGHT_VALUES = [
     'panel_opened' => [''], 'context_shown' => [''],
-    'action_selected' => ['courses','details','level','registration','membership','contact','faq','events','rhythm','search','source'],
+    'action_selected' => ['courses','details','level','registration','membership','contact','faq','events','rhythm','search','context','source'],
     'answer_rated' => ['helpful','unhelpful'],
     'invitation_shown' => [''], 'invitation_opened' => [''], 'invitation_dismissed' => ['not_now','disabled'],
     'guide_completed' => ['courses'],
@@ -98,7 +98,7 @@ function insight_names(): array
 function insight_value_names(): array
 {
     return ['courses'=>'Courses','details'=>'Time and venue','level'=>'About the level','registration'=>'Registration link clicked','membership'=>'Membership','contact'=>'Contact',
-        'faq'=>'FAQ answer','events'=>'Calendar','rhythm'=>'Try a rhythm','search'=>'Search the whole site','source'=>'Read the original answer',
+        'faq'=>'FAQ answer','events'=>'Calendar','rhythm'=>'Try a rhythm','search'=>'Search the whole site','context'=>'Use this page','source'=>'Read the original answer',
         'helpful'=>'Helpful','unhelpful'=>'Not helpful','not_now'=>'Not now','disabled'=>'Tips disabled','answer'=>'FAQ answer','choices'=>'Suggestions',
         'actions'=>'Suggested action','no_match'=>'No results','contextual'=>'Help with this page','error'=>'Source unavailable'];
 }

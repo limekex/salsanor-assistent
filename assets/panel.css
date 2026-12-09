@@ -362,5 +362,4 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 .sa .sa-answer-rating [data-rating="unhelpful"] { color:#b32632; }
 .sa .sa-answer-rating button:hover { background:#f4efeb; }
 .sa .sa-answer-rating [role="status"] { overflow-wrap:anywhere; }
-.sa .sa-answer-rating [role="status"]:empty { display:none; }
 .sa .sa-answer-rating [aria-disabled="true"] { cursor:wait; }
