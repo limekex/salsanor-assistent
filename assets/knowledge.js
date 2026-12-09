@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.6';
+import { beginLoading } from './loading.js?v=0.10.8';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
 export function connectKnowledge(panel, { strings, navigate, emit, courseCard, contextual }) {
     const ask = panel.querySelector('[data-ask]');
@@ -22,9 +22,9 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
     const begin = () => { cancel(); return request = new AbortController(); };
     const current = (controller) => !controller.signal.aborted && panel.querySelector('.sa-dialog').open;
     const normalClick = (event) => !event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-    function answerMode(active, title = strings.contextAnswer) {
+    function answerMode(active, title = strings.contextAnswer || strings.contextPage || headingText) {
         // Cached older HTML must keep its usable search until the page cache is refreshed.
-        if(!searchAgain) return;
+        if(!searchAgain) {if(active)heading.textContent=title;return;}
         faqView.toggleAttribute('data-answer-mode',active);
         search.hidden=active;
         topic.closest('label').hidden=active || search.dataset.scope==='all';

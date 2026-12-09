@@ -1,27 +1,39 @@
-import { beginLoading } from './loading.js?v=0.10.6';
+import { beginLoading } from './loading.js?v=0.10.8';
 
 /** Small, opt-in page shortcuts. Context facts never survive a changed route or expiry. */
 export function connectContextHelp(panel, { strings, navigate }) {
-    const scope = panel.querySelector('[data-page-scope]'), caption = panel.querySelector('[data-page-caption]');
-    const toggle = panel.querySelector('[data-page-toggle]'), menu = panel.querySelector('[data-page-actions]');
-    const prefix = panel.querySelector('[data-page-prefix]'), ask = panel.querySelector('[data-ask]');
-    const contextStatus = panel.querySelector('[data-context-status]');
-    if(!scope || !toggle || !menu || !prefix || !ask || !contextStatus || !panel.querySelector('[data-general-caption]') || !panel.dataset.contextHelpUrl) return {cancel(){},show(){},url:()=>'',render(result,target){target.textContent=strings.contextError || '';}};
+    const header = panel.querySelector('.sa-header'), body = panel.querySelector('.sa-body');
+    const menu = panel.querySelector('[data-page-actions]'), ask = panel.querySelector('[data-ask]');
+    if(!header || !body || !menu || !ask || !panel.dataset.contextHelpUrl) return {cancel(){},show(){},url:()=>'',render(result,target){target.textContent=strings.contextError || '';}};
+    const node = (tag, text) => { const n = document.createElement(tag); if(text) n.textContent = text; return n; };
+    // One shared header field for every page type and dialog view. Upgrade cached
+    // pre-0.10.3 markup too, where "About: title" lived inside the scrolling body.
+    const scope = panel.querySelector('[data-page-scope]') || node('div');
+    const toggle = scope.querySelector('[data-page-toggle]') || node('button');
+    const prefix = node('small'), caption = node('strong'), scopeText = node('div');
+    prefix.dataset.pagePrefix = ''; caption.dataset.pageCaption = ''; scopeText.append(prefix, caption);
+    toggle.type = 'button'; toggle.dataset.pageToggle = '';
+    scope.classList.add('sa-page-scope'); scope.dataset.pageScope = ''; scope.hidden = true;
+    scope.replaceChildren(scopeText, toggle); header.after(scope);
+    const viewing = strings.contextViewing || strings.contextAbout?.replace('%s','').replace(/:\s*$/,'').trim() || strings.contextPage;
+    let contextStatus = panel.querySelector('[data-context-status]');
+    if(!contextStatus) {contextStatus=node('p');contextStatus.dataset.contextStatus='';contextStatus.setAttribute('role','status');body.prepend(contextStatus);}
+    let generalCaption = panel.querySelector('[data-general-caption]');
+    if(!generalCaption) {generalCaption=node('p',panel.querySelector('.sa-secondary')?.getAttribute('aria-label'));generalCaption.dataset.generalCaption='';generalCaption.className='sa-general-caption';generalCaption.hidden=true;menu.after(generalCaption);}
     let all = false, signature = '', request, generation = 0, timer, expiry = 0, opened = false, activeResult, disposed = false;
     const route = () => panel.salsanorContext?.request();
     const key = () => { const r = route(); return r ? r.url + '|' + r.lang : ''; };
-    const node = (tag, text) => { const n = document.createElement(tag); if(text) n.textContent = text; return n; };
     function cancel() { generation++; request?.abort(); request = undefined; clearTimeout(timer); }
     function homeContext(active) {
         panel.classList.toggle('sa-has-context', active);
-        panel.querySelector('[data-general-caption]').hidden = !active;
+        generalCaption.hidden = !active;
         // A late response must not remove the control someone is already typing in.
         ask.hidden = active && !ask.contains(document.activeElement);
     }
     ask.addEventListener('focusout', () => queueMicrotask(() => homeContext(panel.classList.contains('sa-has-context'))));
     function clear() {
         cancel(); menu.replaceChildren(); menu.hidden = true; expiry = 0; homeContext(false);
-        contextStatus.textContent='';
+        contextStatus.textContent=''; scopeLabel();
         if (activeResult?.isConnected) {
             const focused=activeResult.contains(document.activeElement), message=node('p', strings.contextExpired);
             message.tabIndex=-1; message.setAttribute('role','status');
@@ -32,7 +44,8 @@ export function connectContextHelp(panel, { strings, navigate }) {
     function scopeLabel(title = '') {
         scope.hidden = !opened || (!title && !all);
         caption.textContent = all ? strings.contextAll : title;
-        prefix.textContent = all ? strings.contextScope : strings.contextViewing;
+        prefix.textContent = all ? strings.contextScope || '' : viewing;
+        prefix.hidden = !prefix.textContent;
         const label = all ? strings.contextUsePage : strings.contextAll;
         toggle.setAttribute('aria-label', label); toggle.title = label;
         toggle.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
@@ -57,7 +70,13 @@ export function connectContextHelp(panel, { strings, navigate }) {
     function render(result, target) {
         target.replaceChildren(); activeResult = target;
         if(Number.isFinite(result.expires_at) && result.expires_at<=result.now){target.append(node('p',strings.contextExpired));return;}
-        const heading = node('h3', result.headline || result.subject || strings.contextClarify); heading.tabIndex=-1; target.append(heading);
+        const contextual = result.context && result.context.type !== 'unknown';
+        // Page identity belongs in the shared field. A distinct course/level headline
+        // remains answer content; a repeated event/article/member page title does not.
+        const title = result.headline && result.headline !== result.subject ? result.headline
+            : contextual ? '' : result.subject || strings.contextClarify;
+        const heading = title ? node('h3', title) : null;
+        if(heading) {heading.tabIndex=-1;target.append(heading);}
         if(result.status?.label) {const status=node('p',result.status.label);status.className='sa-context-status';target.append(status);}
         if (result.message) target.append(node('p', result.message));
         const facts = node('dl'); facts.className = 'sa-context-facts';
@@ -71,7 +90,8 @@ export function connectContextHelp(panel, { strings, navigate }) {
         if(result.source?.url) {const link = node('a',result.source.label); link.href = result.source.url; link.className='sa-context-source'; target.append(link);}
         if(result.context?.type==='unknown')scopeLabel();
         if(result.context && result.context.type !== 'unknown') scopeLabel(result.subject);
-        heading.focus({preventScroll:true});
+        const focusTarget = heading || target.closest('[data-view]')?.querySelector('h2') || target;
+        focusTarget.tabIndex=-1; focusTarget.focus({preventScroll:true});
         clearTimeout(timer);
         if(Number.isFinite(result.now) && Number.isFinite(result.expires_at)) {
             expiry = performance.now() + Math.max(0,Math.min(60000,(result.expires_at-result.now)*1000));
@@ -121,16 +141,21 @@ export function connectContextHelp(panel, { strings, navigate }) {
     });
     panel.addEventListener('panel_opened',()=>{opened=true;if(signature!==key())all=false;signature=key();scopeLabel();void load();});
     panel.addEventListener('panel_closed',()=>{opened=false;clear();scope.hidden=true;});
-    panel.addEventListener('assistant_context_changed',()=>{
+    panel.addEventListener('assistant_context_changed',event=>{
         if(!opened)return;
         const next=key();
         if(signature!==next || document.hidden) { signature=next;all=false;clear();scopeLabel();panel.dispatchEvent(new CustomEvent('assistant_help_scope_changed'));if(!document.hidden && panel.dataset.active==='home')void load(); }
+        // A freshly validated unknown page invalidates an existing title too.
+        // Ignore the temporary unknown snapshot emitted while a refresh is pending.
+        else if(!all && event.detail?.type==='unknown' && Number.isFinite(event.detail.expires_at)) clear();
     });
     window.addEventListener('pagehide',clear);
     window.addEventListener('pageshow',event=>{if(event.persisted && opened){clear();if(panel.dataset.active==='home')void load();}});
     const tick=setInterval(()=>{
         if(!opened)return;
         if(key()!==signature || document.hidden) { signature=key();all=false;clear();scopeLabel();panel.dispatchEvent(new CustomEvent('assistant_help_scope_changed'));if(!document.hidden&&panel.dataset.active==='home')void load(); }
+        // Navigating cancels request timers, but the shared header still expires.
+        else if(expiry && performance.now()>=expiry) {clear();if(panel.dataset.active==='home')void load();}
     },500);
     const dispose=()=>{disposed=true;clear();clearInterval(tick);scope.hidden=true;};
     panel.addEventListener('assistant_disabled',dispose);

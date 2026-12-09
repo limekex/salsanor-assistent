@@ -1,4 +1,4 @@
-# Sidebevisste handlinger og svar – 0.10.6
+# Sidebevisste handlinger og svar – 0.10.8
 
 Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på grunnlaget fra [#3](PAGE-CONTEXT.md). Dette er deterministisk hjelp med offentlige kilder, uten AI eller automatiske invitasjoner.
 
@@ -7,6 +7,10 @@ Implementerer [#4](https://github.com/limekex/salsanor-assistent/issues/4) på g
 Når brukeren åpner assistenten, får inntil tre sidespesifikke valg hovedplassen. «Du ser på» med sidens emne ligger i en stripe i full bredde rett under topplinjen. De seks vanlige inngangene beholdes som mindre lenker under «Mer hjelp». Hjemmesøket skjules når relevant sidehjelp finnes, men en sen respons skjuler ikke et felt brukeren allerede skriver i.
 
 Kontekststripen er felles for kursoversikt, kursdetalj, arrangement, FAQ, artikkel, medlemskap og relevant forsidehjelp. Den ligger i full bredde under topplinjen, utenfor den rullbare svardelen, også på mobil. Ukjent eller utelatt side viser ingen misvisende sidetittel. Søkeikonet til høyre åpner søk på hele nettstedet; i generell modus byttes det til et side-/tilbakeikon som gjenoppretter sidehjelpen. Begge har oversatt tilgjengelig navn, hjelpetekst og minst 44 × 44 px trykkflate. Ikonet beskriver neste handling og bruker ikke av/på-status. Lange sidetitler starter øverst i den rullbare stripen, slik at de første linjene ikke klippes bort.
+
+Fra 0.10.7 normaliseres feltet ved oppstart også når eldre cached HTML plasserer «Om: …» inne i svardelen eller mangler prefiks og hjelpeelementer. Det samme feltet beholdes ved bytte mellom kurs, medlemskap, kontakt, FAQ, arrangementer og rytmespiller. Sidetittelen gjentas ikke som en løs overskrift i sidesvar. Et eget svar eller et kursnavn med nivå kan fortsatt ha en innholdsoverskrift som skiller seg fra sidekonteksten.
+
+Fra 0.10.8 tømmes også det felles feltet når gyldigheten utløper etter et visningsbytte, eller når en ny kontekstkontroll bekrefter at siden ikke lenger er tilgjengelig. Den åpne visningen beholdes. På hjemvisningen kan en langsom oppfriskning hente nye valg etter utløp uten å beholde gammel sidetittel. Eldre oversettelser bruker en meningsfull reserveoverskrift for sidesvar og gjentar ikke søkeområdet i begge tekstlinjer.
 
 Et konkret kurs-, arrangements- eller FAQ-svar vises uten søkefelt, emnevelger og generelle bunnlenker. Svartypen er en liten overskrift, mens emnet og fakta får størst plass. Ingen trekkspill brukes. «Spør om noe annet» åpner søk og flytter fokus dit; «Søk på hele nettstedet» åpner søk uten sideavgrensning. «Bruk denne siden» går tilbake til sidevalgene. Søkeområdet beholdes ved lukk/åpne på samme side og nullstilles ved side-/språkbytte.
 
@@ -31,6 +35,8 @@ Ingen meny åpnes og intet fokus flyttes ved sideinnlasting. Etter et valgt spø
 Under **Innstillinger → SalsaNor-assistent → Kursnivåer** samles nivåene fra RegiNor med stabil nivå-ID. Administrasjonen leser også redigerbare nivåer uten aktive offentlige kurs gjennom RegiNors rettighetskontrollerte repository. Gjeldende nivåbeskrivelse og dedupliserte kursvise forkunnskaper vises som redaksjonelt grunnlag, per språk. Ulike kurskrav slås ikke sammen til én automatisk tekst.
 
 Hvert nivå har to valgfrie felt på norsk, engelsk og spansk: **Kort nivåbeskrivelse** og **Forkunnskaper og forventninger**, inntil 700 tegn hver. Lagrede tekster endrer bare assistenten. Tom beskrivelse bruker RegiNors `level_help`; tomme forkunnskaper bruker det aktuelle kursets `level`. En tekst på ett språk brukes ikke som redaksjonell reserve på et annet; kildetekst følger RegiNors egen WPML-oversettelse/reserve.
+
+[Forberedte nivåtekster på nb/en/es](editorial/course-level-texts.md) bygger på SalsaNors offentlige RegiNor-nivåsider, kontrollert 7.–8. desember 2026. Utkastene gjelder beskrivelsesfeltet og bevarer kursvise forkunnskaper; de er ikke lagt inn eller aktivert automatisk.
 
 «Om nivået» og nivåspørsmål om denne siden viser disse tekstene. Identiske tekster vises bare én gang. Ingen beskrivelse eller forkunnskaper gjettes ut fra nivånavnet. Manglende tekst gir en kort beskjed med vei til kursinformasjon. Lange kildetekster avkortes til maksimalt 1200 tegn per del, med ellipsis og beholdt kildelenke; HTML og kortkoder kjøres ikke. Påmeldingsstatus og knapper følger fortsatt den offentlige kilden.
 
