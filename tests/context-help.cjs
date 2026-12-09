@@ -127,6 +127,7 @@ const routeName=url=>new URL(url).searchParams.get('rest_route')||new URL(url).p
    await root.locator('.sa-launcher').click();await menu.locator('button').nth(2).waitFor();
    await menu.locator('button').first().click();await root.locator('.sa-context-facts').waitFor();
    await page.clock.runFor(61000);assert.equal(await root.locator('.sa-context-facts').count(),0);assert.equal(await root.locator('[data-faq-results] a').count(),0);
+   assert.equal(await root.locator('[data-page-scope]').isVisible(),false,'Expired answer also clears its shared subject');
    assert.equal(await root.locator('[data-search-again]').isVisible(),true,'Expired answer keeps a route to fresh help');
    await root.locator('[data-back]').click();await menu.locator('button').nth(2).waitFor();await menu.locator('button').first().click();await root.locator('.sa-context-facts').waitFor();
    await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));assert.equal(await root.locator('.sa-context-facts').count(),0);

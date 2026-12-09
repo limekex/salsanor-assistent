@@ -47,14 +47,19 @@ const base='http://127.0.0.1:9418',out='verification/context-help';
     html=html.replace(/<small data-page-prefix>.*?<\/small>/s,'').replace(/<p[^>]*data-general-caption[^>]*>.*?<\/p>/s,'').replace(/<p data-context-status[^>]*>.*?<\/p>/s,'').replace(/<button[^>]*data-search-again[^>]*>.*?<\/button>/s,'');
     return r.fulfill({response,body:html});
    }
+   if(path.endsWith('/context/help'))return r.fulfill({json:samples.course});
+   if(path.endsWith('/context'))return r.fulfill({json:samples.course.context});
    if(path.endsWith('/ask'))return r.fulfill({json:{type:'answer',answer:{id:123,title:'Public answer',html:'<p>Still usable.</p>',url:base+'/faq/'}}});
    return r.continue();
   });
   await cached.goto(base);await cached.waitForFunction(()=>document.querySelector('.sa-launcher').tagName==='BUTTON');
   const legacy=cached.locator('#salsanor-assistent');await legacy.locator('.sa-launcher').press('Enter');
-  await legacy.locator('[data-ask] textarea').fill('Question');await legacy.locator('[data-ask] button').click();await legacy.getByRole('heading',{name:'Public answer'}).waitFor();
+  await legacy.locator('[data-page-actions] button').first().waitFor();
+  assert.equal(await legacy.locator('.sa-body [data-page-scope]').count(),0);
+  await legacy.locator('[data-page-toggle]').click();
+  await legacy.locator('[data-faq-search] textarea').fill('Question');await legacy.locator('[data-faq-search] button').click();await legacy.getByRole('heading',{name:'Public answer'}).waitFor();
   assert.equal(await legacy.locator('[data-faq-search]').isVisible(),true);
-  checks.push('Older cached markup remains usable with current scripts and visible search');
+  checks.push('Older cached markup gains the context header field and keeps search usable');
   assert.deepEqual(errors,[]);const report={passed:true,checks,pageErrors:errors};await fs.writeFile(out+'/answer-ui.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

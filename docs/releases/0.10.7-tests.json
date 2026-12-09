@@ -1,0 +1,597 @@
+{
+  "version": "0.10.7",
+  "passed": true,
+  "scope": {
+    "passed": true,
+    "checks": [
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "article"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "faq"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "event"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "membership"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "courses"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "home"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "type": "course"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "article"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "faq"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "event"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "membership"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "courses"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "home"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "type": "course"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "article"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "faq"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "event"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "membership"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "courses"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "home"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "type": "course"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "article"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "faq"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "event"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "membership"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "courses"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "home"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "type": "course"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "article"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "faq"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "event"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "membership"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "courses"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "home"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "type": "course"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "article"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "faq"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "event"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "membership"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "courses"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "home"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "type": "course"
+      }
+    ],
+    "views": [
+      {
+        "markup": "current",
+        "lang": "nb",
+        "view": "courses"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "view": "membership"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "view": "contact"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "view": "faq"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "view": "events"
+      },
+      {
+        "markup": "current",
+        "lang": "nb",
+        "view": "rhythm"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "view": "courses"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "view": "membership"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "view": "contact"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "view": "faq"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "view": "events"
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "view": "rhythm"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "view": "courses"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "view": "membership"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "view": "contact"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "view": "faq"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "view": "events"
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "view": "rhythm"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "view": "courses"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "view": "membership"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "view": "contact"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "view": "faq"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "view": "events"
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "view": "rhythm"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "view": "courses"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "view": "membership"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "view": "contact"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "view": "faq"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "view": "events"
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "view": "rhythm"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "view": "courses"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "view": "membership"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "view": "contact"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "view": "faq"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "view": "events"
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "view": "rhythm"
+      }
+    ],
+    "audits": [
+      {
+        "markup": "current",
+        "lang": "nb",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "markup": "current",
+        "lang": "en",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "markup": "current",
+        "lang": "es",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "markup": "cached",
+        "lang": "nb",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "markup": "cached",
+        "lang": "en",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "markup": "cached",
+        "lang": "es",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "contextHelp": {
+    "passed": true,
+    "checks": [
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search nb",
+      "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay nb",
+      "Expired facts and bfcache never keep an old registration link nb",
+      "Stale route response rejected and source error retains general help nb",
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search en",
+      "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay en",
+      "Expired facts and bfcache never keep an old registration link en",
+      "Stale route response rejected and source error retains general help en",
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search es",
+      "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay es",
+      "Expired facts and bfcache never keep an old registration link es",
+      "Stale route response rejected and source error retains general help es"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "nb",
+        "width": 1024,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "nb",
+        "width": 320,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "nb",
+        "width": 1024,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 1024,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 1024,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 1024,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 320,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 1024,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "answerUI": {
+    "passed": true,
+    "checks": [
+      "Contextual home at desktop and mobile with real browser clock",
+      "Long subject scrolls inside the context band without hiding the answer body",
+      "200 percent text size keeps the registration action reachable without horizontal overflow",
+      "Older cached markup gains the context header field and keeps search usable"
+    ],
+    "pageErrors": []
+  },
+  "accessibilityAudits": 18,
+  "buildChecks": 7,
+  "package": {
+    "filename": "salsanor-assistent-v0.10.7.zip",
+    "files": 218,
+    "bytes": 19311312,
+    "sha256": "4ee532656983c647e9868c88f9aac819dff200bf06e303275ab00b1aa5f08d8e",
+    "sourceVerified": true
+  },
+  "limitations": [
+    "Local WordPress with controlled API samples.",
+    "No production deployment or new manual VoiceOver/NVDA approval."
+  ]
+}
