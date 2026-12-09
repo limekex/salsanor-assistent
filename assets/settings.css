@@ -78,3 +78,8 @@
     .sa-settings .sa-language-grid, .sa-settings .sa-field-grid { grid-template-columns: 1fr; }
     .sa-settings .nav-tab { padding: .5rem; white-space: normal; }
 }
+
+.sa-settings .sa-report-scroll { overflow-x:auto; margin-bottom:1rem; }
+.sa-settings .sa-report-scroll table { min-width:640px; }
+.sa-settings .sa-report-scroll:focus-visible { outline:2px solid #3858e9; outline-offset:2px; }
+.sa-settings [data-context-rule] h3 { overflow-wrap:anywhere; }

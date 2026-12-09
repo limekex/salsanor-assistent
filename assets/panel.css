@@ -136,10 +136,11 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 .sa .sa-search-field > button:hover { background: var(--sa-red-dark); }
 .sa .sa-search-notice { display: block; font-size: .75rem; line-height: 1.4; color: var(--sa-ink); }
 .sa :is(button,a,input,textarea,select):focus-visible { outline: 3px solid #235ba8; outline-offset: 3px; }
-.sa .sa-panel > [data-orchestra-open] {
-    position: absolute; right: 5px; bottom: 5px; z-index: 2; margin: 0;
-    min-width: 32px;
-    min-height: 32px;
+.sa .sa-panel-footer { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: .4rem; min-height: 44px; padding: 0 .3rem .3rem 1.15rem; }
+.sa .sa-panel-footer > [data-orchestra-open], .sa .sa-panel > [data-orchestra-open] {
+    flex: none; margin: 0;
+    min-width: 44px;
+    min-height: 44px;
     padding: 6px;
     border: 0;
     background: transparent;
@@ -147,6 +148,13 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
     color: #7b6e67;
     font: 400 13px/1 system-ui, sans-serif;
 }
+.sa .sa-panel > [data-orchestra-open] {
+    position: absolute; right: 5px; bottom: 5px; z-index: 2; margin: 0;
+    min-width: 32px;
+    min-height: 32px;
+}
+.sa .sa-panel-footer > [data-orchestra-open]:hover,
+.sa .sa-panel-footer > [data-orchestra-open]:focus-visible,
 .sa .sa-panel > [data-orchestra-open]:hover,
 .sa .sa-panel > [data-orchestra-open]:focus-visible { color: var(--sa-red-dark); background: #f4efeb; }
 @media (pointer: coarse) {
@@ -247,6 +255,7 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
 }
 .sa .sa-dialog .sa-header { border-radius: 1.2rem 1.2rem 0 0; }
 .sa .sa-dialog .sa-body { border-radius: 0 0 1.2rem 1.2rem; padding-bottom: 3rem; }
+.sa .sa-panel:has(> .sa-panel-footer) > .sa-body { border-radius: 0; padding-bottom: .35rem; }
 .sa input, .sa select, .sa textarea { font-size: max(16px, 1rem); }
 .sa .sa-dialog .sa-panel::after {
     content: ""; position: absolute; width: 16px; height: 16px; background: var(--sa-paper);
@@ -345,3 +354,13 @@ html:has(.sa-dialog[open]), html:has(.sa-fallback:target) { overflow: hidden; }
     .sa .sa-page-scope { padding-inline: .85rem; }
     .sa.sa-has-context [data-view="home"] nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.sa .sa-answer-rating { display:flex; gap:.2rem; align-items:center; min-width:0; margin-inline-end:auto; font-size:.75rem; line-height:1.35; }
+.sa .sa-rating-caption { min-width:0; overflow-wrap:anywhere; }
+.sa .sa-answer-rating button { display:grid; place-items:center; flex:none; width:44px; min-height:44px; padding:10px; border:0; background:transparent; }
+.sa .sa-answer-rating [data-rating="helpful"] { color:#24703c; }
+.sa .sa-answer-rating [data-rating="unhelpful"] { color:#b32632; }
+.sa .sa-answer-rating button:hover { background:#f4efeb; }
+.sa .sa-answer-rating [role="status"] { overflow-wrap:anywhere; }
+.sa .sa-answer-rating [role="status"]:empty { display:none; }
+.sa .sa-answer-rating [aria-disabled="true"] { cursor:wait; }

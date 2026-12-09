@@ -1,61 +1,71 @@
-# Nyttemåling og redaksjonell arbeidsliste – issue #5
+# Nyttemåling og redaksjonell arbeidsliste – 0.11.0
 
-Arbeid åpnet 9. desember 2026 fra 0.10.8 (`40c5c06a7be40216962b6115e0870d182f76c5d1`). [Issue #5](https://github.com/limekex/salsanor-assistent/issues/5) følger etter brukerens avslutning av #4 og leverer grunnlaget for invitasjonspiloten i #6.
+Implementerer [issue #5](https://github.com/limekex/salsanor-assistent/issues/5) på arbeidsgrenen `feat/context-insights`, etter sidehjelpen i 0.10.8. Ikke installert i produksjon. Automatiske invitasjoner (#6) og veilederen (#7) er fortsatt egne funksjoner.
 
-**Status:** kartlegging og implementeringsplan. Dette dokumentet beskriver planlagt arbeid. Ingen ny måling, arbeidsliste eller brukerfunksjon er implementert eller aktivert av denne endringen.
+## Bruk
 
-## Kontrollert kodegrunnlag
+**Innstillinger → SalsaNor-assistent → Søkestatistikk → Aktiver søke- og bruksstatistikk** styrer både eksisterende frasestatistikk og nye bruksmålinger. Valget er av som standard; et eksisterende aktivt statistikkvalg videreføres. Siden viser separate rapporter for bruk og søk, samt en redaksjonell arbeidsliste. Svar i assistenten får små «Nyttig / Ikke nyttig»-knapper når måling er aktivert.
 
-| Grunnlag | Finnes nå | Arbeid i #5 |
+Rapporten teller hendelser, ikke unike personer. Et klikk på påmeldingslenken er et klikk; pluginen har ingen bekreftelse på bestilling, betaling eller påmelding. Veilederfullføring betyr bare at veilederen er fullført. Tallene er retningsgivende og ikke botfiltrerte.
+
+## Hendelser og API
+
+`POST /salsanor-assistent/v1/insights` tar JSON, maksimalt 3072 byte:
+
+```json
+{"schema":1,"event":"action_selected","value":"registration","lang":"nb","context_url":"https://www.salsanor.no/kurs/"}
+```
+
+`context_url` er valgfri og maksimalt 2048 tegn. URL-en brukes bare til et nytt offentlig kontekstoppslag; den lagres ikke i statistikken og returneres ikke i målehendelsen. Klienten kan ikke sende sidetype eller innholds-ID som et bekreftet kildegrunnlag. Ukjent, utelatt, avpublisert eller utilgjengelig kilde gir `unknown`. En ukjent side telles ikke som et vist sidespesifikt forslag. Bare `nb`, `en` og `es` godtas som målespråk.
+
+| Hendelse | Tillatte verdier | Produsent |
 |---|---|---|
-| `src/statistics.php` | Valgfri lokal søkestatistikk, begrenset ordliste, daglige aggregater på språk/resultat, 30 dagers lagring, sletting og størrelsesgrenser. | Hendelser fordelt på sidetype, felles opprydding/sletting og rapport. |
-| `src/questions.php` | `/ask` måler bare når forespørselen ber om det; `record_search` kontrollerer serverinnstillingen. | Bevare dette skillet og knytte gyldig sidetype til eksplisitte søk uten å lagre sideadresse eller innholdsreferanser. |
-| `assets/knowledge.js` | `assistant_search_measured` med språk, resultatkategori og antall treff. Ingen søkefrase i DOM-hendelsen. | Tillatt hendelsesskjema, deduplisering og eventuelle vurderingskontroller. |
-| `assets/panel.js` | Interne panel-/svarhendelser; enkelte eksisterende detaljer inneholder FAQ-ID. | Egen filtrert målekanal. Interne hendelsesdetaljer skal ikke videresendes ukritisk til analyse. |
-| `assets/context-help.js`, `assets/context.js` | Fersk offentlig sidekontekst, synlige sidehandlinger, utløp og generell modus. | Måle faktisk synlig hjelp og valgte handlinger uten å telle bakgrunnsoppfriskning som nye visninger. |
-| `src/settings.php`, `src/faq.php` | Godkjente FAQ-synonymer, kontroll av publiserte FAQ-ID-er og frasetest uten måling. | Gjenbruke valideringen i en redaksjonell arbeidsliste med eksplisitte lagringshandlinger. |
+| `panel_opened` | tom streng | Manuell panelåpning. |
+| `context_shown` | tom streng | Sideforslag faktisk vist i åpent panel. |
+| `action_selected` | `courses`, `details`, `level`, `registration`, `membership`, `contact`, `faq`, `events`, `rhythm`, `search`, `source` | Valg i panel/sidehjelp og lenker videre. |
+| `answer_rated` | `helpful`, `unhelpful` | Brukerens eksplisitte svarvurdering. |
+| `invitation_shown`, `invitation_opened` | tom streng | Reservert for #6; ingen automatiske hendelser i denne leveransen. |
+| `invitation_dismissed` | `not_now`, `disabled` | Reservert for #6. |
+| `guide_completed` | `courses` | Reservert for #7. |
+| `search_result` | `courses`, `answer`, `choices`, `actions`, `no_match`, `contextual`, `error` | Kun intern servermåling etter eksplisitt søk; avvises på hendelsesendepunktet. |
 
-[Eksisterende søkestatistikk](../SEARCH-STATISTICS.md) er fortsatt beskrivelsen av funksjonen som faktisk er levert.
+Ukjente felter, kategorier, språk og feil typer avvises. Serverens gjeldende innstilling er avgjørende, også når klienten har eldre cached HTML. Avslått måling returnerer `accepted: false`. Gyldige tellere som faktisk økes returnerer `accepted: true` med kun `schema`, `event`, `value`, `language` og `page_type` som måledata. Kilde-/statistikkfeil skal ikke hindre brukerens handling.
 
-## Foreslått hendelsesskjema
+`/ask` beholder frasestatistikken. Når `measure: true`, kan `measurement_context_url` oppgi sidens adresse for statistikk uavhengig av søkets avgrensning. Et skifte til nettstedssøk endrer dermed ikke svaret tilbake til sidekontekst. Adresse og forespørselstekst lagres ikke i hendelsestabellen. `search_measured` er sann bare når den filtrerte søketellingen lyktes.
 
-Én intern måleadapter skal godta et begrenset skjema: skjemaversjon, hendelsesnavn, `nb/en/es`, validert sidetype og eventuelle forhåndsdefinerte handlings-/resultatkategorier. Den skal ikke sende DOM-tekst, søkefrase, rå URL, kurs-/FAQ-/forekomst-ID, skjemaverdier eller besøksidentifikatorer til eksterne analyseverktøy. Lokal frasestatistikk forblir i eksisterende filtrerte søkelager.
+## Lagring, avvisning og levetid
 
-| Hendelse | Hva den betyr | Leveranse |
-|---|---|---|
-| `context_shown` | Relevante sidevalg er faktisk synlige i et åpent panel. | #5 |
-| `panel_opened` | Brukeren åpner assistentpanelet. | #5; skill målekanalen fra eksisterende intern hendelse. |
-| `action_selected` | En bestemt kategori handling velges, som kursinfo, påmeldingslenke eller rytme. | #5; dette er et klikk, aldri bekreftet påmelding eller kjøp. |
-| `answer_rated` | Brukeren gir eksplisitt nyttig/ikke nyttig-vurdering. | #5; små tilgjengelige knapper på svaret, uten ekstra fritekst. |
-| `invitation_shown`, `invitation_opened`, `invitation_dismissed` | En ekte invitasjon vises, velges eller avvises. | Kontrakt i #5; produsent i #6. Ingen konstruerte hendelser før funksjonen finnes. |
-| `guide_completed` | Brukeren fullfører veilederens spørsmål. | Kontrakt i #5; produsent i #7. Betyr ikke at et kurs er bestilt. |
+- Eksisterende `sa_search_stats` med ordliste/persondatafilter og 1000 oppføringer beholdes uten skjemamigrering. Ukjente fraser telles uten tekst og rekonstrueres aldri.
+- Nye `sa_help_stats` samler dag, språk, sidetype, hendelse, tillatt verdikategori og antall. Ingen IP, bruker-ID, besøks-ID, henviser, URL, innholds-ID, fritekst eller nøyaktig hendelsestid lagres der. Nye buckets avvises ved 5000 rader; samtidige forespørsler kan gi et lite overslag. Hver teller stopper på 99 999.
+- Begge lagre beholder inneværende dag og foregående 29 dager i Oslo. Cron, nye målinger og rapportlesing rydder utløpte data. Avslått måling stanser nye rader; tidligere data beholdes til utløp eller manuell sletting.
+- «Slett alle bruksmålinger» tømmer hendelsestabellen. «Slett all statistikk» tømmer begge tabeller. Enkeltfraser kan fortsatt slettes. Rettighet `manage_options` og WordPress-nonce kreves.
+- Automatisk oppfriskning av samme åpne visning gir ikke ny eksponering. I én visning telles en hendelses-/handlingskategori én gang, og ett konkret svar kan vurderes én gang. Ny visning, reell panelåpning, rute-/språkbytte eller bfcache-retur starter ny deduplisering. Identiteten holdes bare i minnet; ingen cookie eller besøks-ID opprettes. Bakgrunnsfaner sender ikke nye målinger.
+- Nettverksfeil forsøkes ikke automatisk på nytt. Dette er bevisst best-effort-måling; lenker må virke selv når måling feiler. UI viser om en svarvurdering ikke kunne lagres.
 
-Søk beholder de eksisterende resultatkategoriene og den eksterne hendelsen `assistant_search_measured`. Ingen dobbel telling innføres ved samtidig bruk av gammel og ny målekanal.
+Svarvurderingen ligger i den eksisterende bunnlinjen, til venstre for orkesternoten. «Var dette nyttig?», grønn tommel opp og rød tommel ned står på samme linje. Ikonene har egne skjermlesernavn og 44 px trykkflater. Etter lagret vurdering erstattes teksten og begge ikonene med «Takk for tilbakemeldingen». Tastaturfokus følger bekreftelsen. Feltet fjernes ved visningsbytte, nytt søk, utløp og lukking; det legges ingen vurderingsrad inn i selve svaret.
 
-Deduplisering skal skje i minnet for samme synlige visning, handling og gjeldende svar. Automatisk oppfriskning, dobbeltklikk og ny rendering av samme svar gir ikke nye visninger. En faktisk ny åpning eller ny navigasjon må ha eksplisitt definert levetid. Tilbake/frem, skjult fane, språkbytte og utløpt kontekst skal inngå i testene. Ingen varig besøks-ID opprettes for å deduplisere. Rapporten er aggregert bruk, ikke unike personer eller botfiltrert konverteringsmåling.
+Server-/sikkerhetsverktøy kan ha egen logging av forespørselskropper; pluginens statistikk kontrollerer ikke slik ekstern logging. Dette er samme avgrensning som for eksisterende søke- og kontekstendepunkter.
 
-## Arbeidspakker
+## Redaksjonell arbeidsliste
 
-- [ ] **Lagring og grenser:** utvid lokal statistikk uten å miste eksisterende oppføringer. Bruk dag, språk, sidetype, hendelse og tillatte kategorier som aggregater. Sett eksplisitte grenser for kategoriantall, radantall, forespørselsstørrelse og tellere. Serverens statistikkvalg avgjør om data lagres, også med gammel cached HTML.
-- [ ] **Levetid og sletting:** behold inneværende dag pluss 29 dager, opprydding via Cron/lesing/skriving og eksplisitt sletting. Deaktivering stopper nye målinger. Statistikkfeil må aldri blokkere hjelp, lenker eller lyd.
-- [ ] **Frontend:** legg til én måleadapter med tillatte felter og deduplisering. Koble den til synlig sidehjelp, eksplisitte valg og svarvurdering. Visning må ikke ta fokus, og vurderinger må ha norske, engelske og spanske tilgjengelige navn og rolige statusmeldinger.
-- [ ] **Rapport:** vis separate tall for eksponering, åpning, klikk, vurdering, manglende treff og kildefeil. Ukjent sidetype merkes eksplisitt. Ikke beregn påmeldingsrate uten bekreftelse fra påmeldingssystemet.
-- [ ] **Arbeidsliste:** prioriter lagrede, gjenkjente fraser uten gode treff. Skill manglende treff fra teknisk kildefeil; forslag er mulige forbedringsbehov, ikke sikkert feil svar. Utelatt fritekst skal ikke rekonstrueres eller bli grunnlag for et tekstutkast.
-- [ ] **Redaksjonelle handlinger:** tilby søkbar kobling til offentlig FAQ på riktig språk med eksplisitt lagring av synonym, eller opprettelse av et redigerbart FAQ-utkast. Bruk WordPress-rettigheter og nonce, bevar eksisterende synonymer, og håndter avpublisering, språkbytte, kapasitet og gjentatt innsending. Ingen automatisk publisering, synonymendring eller AI-generering.
-- [ ] **Ekstern analyse:** dokumenter en valgfri bro til nettstedets eksisterende GA4/GTM-oppsett med bare tillatte kategorier. Lokal rapport skal fungere alene. Pluginen aktiverer ingen Google-tag eller overstyrer nettstedets analysevalg.
+Arbeidslisten samler de 50 hyppigste kombinasjonene av gjenkjent frase/språk fra «Ingen treff» og «Forslag». Kildefeil vises i søkerapporten og fremstilles ikke som sikkert innholdsbehov. Et forslag er et mulig forbedringsbehov, ikke bevis på et dårlig svar. Fraser med en gyldig, publisert FAQ-kobling på riktig språk skjules fra arbeidslisten; historiske søketall beholdes.
 
-## Kontroller før review og release
+Administrator velger en offentlig FAQ gjennom eksisterende ID-/navnesøk. Lagreknappen validerer språk, synlighet og redigeringsrettighet på nytt og lagrer et godkjent synonym. Eksisterende synonymer bevares; en motstridende kobling erstattes ikke automatisk. Den kan redigeres eksplisitt under «Spørsmål og kalender». Maksimum 200 synonymer gjelder fortsatt.
 
-| Kontroll | Forventet bevis |
-|---|---|
-| Måling av, inkludert gammel cached klient | Ingen nye søke- eller hendelsesoppføringer; ingen nye eksterne målehendelser. |
-| Filtrering og feltavvisning | Personopplysninger og ukjente ord beholdes ikke som fraser; nye målefelter avviser fritekst/identifikatorer. |
-| Deduplisering og tilbake/frem | Samme visning telles én gang; reell ny interaksjon telles etter dokumentert levetid. |
-| Datoer, grenser og sletting | Kontrollert 30-dagers vindu i Oslo, sommertid, atomiske tellere, størrelsesgrenser og sletting av begge datatyper. |
-| Kilder og rettigheter | Utløpt/ukjent side får ikke gammel sidetype; ugyldig/private/feilspråklig FAQ kan ikke kobles; uautorisert redigering avvises. |
-| Redaksjonell flyt | Manuell kobling/utkast er sporbar og idempotent; eksisterende synonymer bevares; ingen publisering uten redaktørhandling. |
-| Måltall | Påmeldingsklikk og veilederfullføring kan ikke bli registrert som kjøp eller bekreftet påmelding. |
-| UI og språk | Tastatur, fokus, nb/en/es, mobil geometri og axe; fysisk mobil og manuell skjermleser rapporteres separat. |
-| Pakke | Review, relevante regresjoner, versjonert ZIP og SHA-256 ved kodeleveranse. |
+«Opprett eller åpne utkast» oppretter et ekte Avada FAQ-utkast med bare den gjenkjente frasen som spørsmål og tomt svar. Gjentatt innsending åpner samme utkast, også når språkfiltre ellers skjuler det. Et utkast i papirkurven erstattes ikke automatisk. Utløpte/slettede søkerader kan ikke brukes fra et gammelt skjema. WPML setter språk når tilgjengelig; hvis riktig språk ikke kan bekreftes, leveres ikke et feilmerket utkast.
 
-Første implementeringstrinn er hendelsesvalidering og lokal lagring med tester for måling av, dataminimering, utløp, sletting og duplikater. Deretter kobles frontend og rapport, før redaksjonelle handlinger legges til. #5 holdes åpen til leveransen er implementert og verifisert. #3s separate kontrollhistorikk og tidligere dokumenterte begrensninger endres ikke av arbeidsåpningen.
+Ingen tekst publiseres, ingen FAQ endres og intet synonym opprettes uten eksplisitt redaktørhandling. Rettigheter og nonce kontrolleres. En kort serverlås beskytter gjentatte samtidige innsendinger; denne er ikke en besøksidentifikator. Manuelt opprettede FAQ-utkast og godkjente synonymer er redaksjonelt innhold og slettes ikke når statistikken utløper.
+
+## Ekstern analyse
+
+Lokal statistikk fungerer uten Google. `assistant_usage_measured` bobler som DOM-hendelse først etter serverens aksept, med bare kategoriene beskrevet over. Eksisterende `assistant_search_measured` beholder språk, resultatkategori og treffantall; nye skript krever nå serverens `search_measured: true`. Gamle interne `answer_shown`-hendelser kan inneholde FAQ-ID og skal ikke kobles ukritisk til ekstern analyse.
+
+Ingen Google-tag installeres eller aktiveres. En eventuell GA4/GTM-kobling følger nettstedets analysevalg. Se [eksemplet og datagrensene](../SEARCH-STATISTICS.md).
+
+## Kontroll og videreføring
+
+[Leveransekontrollen](releases/0.11.0.md) skiller lokale API-/nettlesertester fra fysiske mobiler, manuell skjermleser og faktiske kommersielle integrasjoner. #5 holdes åpen for review og akseptanse. Ingen produksjonsinnstilling er endret av arbeidet.
+
+Regresjonene ligger i `tests/insights.php` og `tests/insights.cjs`. De krever den eksisterende, isolerte WordPress-fixturen `/tmp/salsanor-phase-b-wp` på port 9418, med `tests/phase-b-fixture.php` som midlertidig MU-plugin. PHP-testen tømmer teststatistikk og må bare brukes i denne engangsinstallasjonen. Nettlesertesten bruker de genererte `verification/context-help/samples.json` fra `tests/context-help.php` og den lokale admin-testkontoen i `/tmp/sa-phase-b-account.json`.
+
+Kjør PHP-testen fra pluginmappen. Kjør deretter `php tests/insights-fixture.php` for kontrollerte FAQ-er/innstillinger, og `node salsanor-assistent/tests/insights.cjs` fra den overordnede arbeidsmappen. Avslutt med `php tests/insights-fixture.php restore` fra pluginmappen og fjern den midlertidige MU-pluginen. Oppsettet er det samme som i leveransekontrollen; testkontoens passord skal ikke legges i repoet. Byggetesten `python3 tests/build-release.py` krever ikke WordPress.

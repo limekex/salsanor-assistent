@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.8';
+import { beginLoading } from './loading.js?v=0.11.0';
 /** Public FAQ/calendar views. Requests are cancelled on navigation or dialog close. */
 export function connectKnowledge(panel, { strings, navigate, emit, courseCard, contextual }) {
     const ask = panel.querySelector('[data-ask]');
@@ -17,9 +17,9 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
     const searchCaption = search.querySelector('[data-search-caption]'), searchText = searchCaption?.textContent;
     let request, courseTimer, courseQuery, faqPage = 1, eventPage = 1, eventParams;
     const node = (tag, text) => { const n = document.createElement(tag); if (text) n.textContent = text; return n; };
-    const anchor = (title, url) => { const a = node('a', title); a.href = url; return a; };
+    const anchor = (title, url) => { const a = node('a', title); a.href = url; a.dataset.saAction='source'; return a; };
     const cancel = () => { request?.abort(); request = undefined; clearTimeout(courseTimer); courseQuery = undefined; };
-    const begin = () => { cancel(); return request = new AbortController(); };
+    const begin = () => { cancel(); panel.salsanorInsights?.clearAnswer(); return request = new AbortController(); };
     const current = (controller) => !controller.signal.aborted && panel.querySelector('.sa-dialog').open;
     const normalClick = (event) => !event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     function answerMode(active, title = strings.contextAnswer || strings.contextPage || headingText) {
@@ -62,6 +62,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
     function question(item) {
         const article = node('article'); article.className = 'sa-result-summary';
         const link = anchor(item.title, item.url); link.dataset.faqId = item.id;
+        link.dataset.saAction='faq';
         article.append(link);
         if (item.excerpt) article.append(node('p', item.excerpt + ' …'));
         if (item.norwegian) article.append(node('small', strings.norwegian));
@@ -77,11 +78,13 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
         body.innerHTML = item.html;
         article.append(heading, body, anchor(strings.source, item.url));
         faqResults.replaceChildren(article); faqStatus.textContent = '';
+        panel.salsanorInsights?.answer(faqResults,'faq:'+item.id);
         heading.focus({ preventScroll: true });
         emit('answer_shown', { view: 'faq', id: item.id });
     }
     function actionLink(action) {
         const link = anchor(action.label, action.url);
+        link.dataset.saAction=action.kind==='registration'?'registration':action.view || 'source';
         if (action.view) link.addEventListener('click', event => {
             if (!normalClick(event)) return;
             event.preventDefault(); navigate(action.view, action);
@@ -149,10 +152,10 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
         const requestRoute = panel.salsanorContext?.request(), started = performance.now();
         const controller = begin(); const done = beginLoading(status, strings.loading, controller.signal, status === faqStatus ? faqResults : undefined);
         try {
-            const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure, ...(scope==='all' && contextual?.url() ? {context_url:contextual.url()} : {}) });
+            const result = await read(url(panel.dataset.askUrl), controller, { query: phrase, scope, measure, ...(measure ? {measurement_context_url:requestRoute?.url || ''}:{}), ...(scope==='all' && contextual?.url() ? {context_url:contextual.url()} : {}) });
             if (!current(controller) || JSON.stringify(requestRoute)!==JSON.stringify(panel.salsanorContext?.request())) return;
             if(result.type==='contextual' && Number.isFinite(result.expires_at))result.expires_at-=(performance.now()-started)/1000;
-            if (measure) panel.dispatchEvent(new CustomEvent('assistant_search_measured', { bubbles: true, detail: {
+            if (measure && result.search_measured===true) panel.dispatchEvent(new CustomEvent('assistant_search_measured', { bubbles: true, detail: {
                 language: panel.lang, outcome: result.courses?.items?.length ? 'courses' : result.type,
                 result_count: (result.courses?.items?.length || 0) + (result.choices?.length || 0) + (result.articles?.length || 0) + (result.answer || result.facts?.length ? 1 : 0),
             } }));
@@ -178,7 +181,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
             faqResults.replaceChildren(); faqStatus.textContent = strings.faqError;
         } finally { done(); }
     });
-    panel.addEventListener('assistant_help_scope_changed',()=>{cancel();answerMode(false);faqResults.replaceChildren();faqStatus.textContent='';});
+    panel.addEventListener('assistant_help_scope_changed',()=>{cancel();panel.salsanorInsights?.clearAnswer();answerMode(false);faqResults.replaceChildren();faqStatus.textContent='';});
     ask.addEventListener('submit', event => {
         event.preventDefault();
         const measure = panel.dataset.searchStatistics === 'true';
@@ -199,6 +202,7 @@ export function connectKnowledge(panel, { strings, navigate, emit, courseCard, c
     function eventCard(item) {
         const article = node('article'); article.className = 'sa-result sa-event-result';
         const title = node('h3'); const link = anchor(item.title, item.url);
+        link.dataset.saAction='events';
         title.append(link); article.append(title);
         if (item.norwegian) { article.lang = 'nb'; article.append(node('small', strings.norwegian)); }
         if (item.type === 'course_period') article.append(node('strong', strings.coursePeriod));

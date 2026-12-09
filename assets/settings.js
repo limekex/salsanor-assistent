@@ -54,7 +54,8 @@
 
 (() => {
     const rows = document.querySelector('[data-context-rules]'), form = document.querySelector('[data-context-preview]');
-    if (!rows || !form) return;
+    if (!rows) return;
+    if (!form) {rows.querySelectorAll('[data-context-rule]').forEach(row=>rows.salsanorLookups?.sync(row));return;}
     const fieldTypes = JSON.parse(rows.dataset.fieldTypes);
     let next = rows.children.length, request;
     function fields(row) {

@@ -1,0 +1,295 @@
+{
+  "version": "0.11.0",
+  "date": "2026-12-09",
+  "passed": true,
+  "base": "40c5c06a7be40216962b6115e0870d182f76c5d1",
+  "insightsPHP": {
+    "passed": true,
+    "checks": 131,
+    "notes": [
+      "Isolated WordPress/SQLite with modeled WPML; no production changes."
+    ]
+  },
+  "insightsBrowser": {
+    "passed": true,
+    "checks": [
+      "Visible context, dedupe, keyboard rating, bounded external schema and cached opt-out nb",
+      "Visible context, dedupe, keyboard rating, bounded external schema and cached opt-out en",
+      "Visible context, dedupe, keyboard rating, bounded external schema and cached opt-out es",
+      "Real admin nonce submission, wrong-language rejection, searchable FAQ linking and desktop/mobile reports"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "view": "rating",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "nb",
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "view": "rating",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "view": "rating",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "view": "admin",
+        "width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "view": "admin",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "contextPHP": {
+    "passed": true,
+    "checks": 117,
+    "wp": "7.1.4",
+    "tec": "6.18.5",
+    "notes": [
+      "Actual WordPress and TEC. RegiNor/WPML fixture contracts; real commercial integrations remain staging checks."
+    ]
+  },
+  "contextBrowser": {
+    "passed": true,
+    "checks": [
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search nb",
+      "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay nb",
+      "Expired facts and bfcache never keep an old registration link nb",
+      "Stale route response rejected and source error retains general help nb",
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search en",
+      "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay en",
+      "Expired facts and bfcache never keep an old registration link en",
+      "Stale route response rejected and source error retains general help en",
+      "Compact shortcuts, no auto-open/focus, still figure, keyboard, scoped question and general search es",
+      "All page types have full-width subject below header on mobile/desktop; exact editorial rhythm without autoplay es",
+      "Expired facts and bfcache never keep an old registration link es",
+      "Stale route response rejected and source error retains general help es"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "nb",
+        "width": 1024,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "nb",
+        "width": 320,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "nb",
+        "width": 1024,
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 1024,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "width": 320,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "en",
+        "width": 1024,
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "width": 320,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 1024,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "width": 320,
+        "view": "answer",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "lang": "es",
+        "width": 1024,
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      }
+    ],
+    "pageErrors": []
+  },
+  "scopeReview": {
+    "passed": true,
+    "checks": [
+      {
+        "lang": "nb",
+        "scenario": "expiry"
+      },
+      {
+        "lang": "nb",
+        "scenario": "unpublished"
+      },
+      {
+        "lang": "nb",
+        "scenario": "cached"
+      },
+      {
+        "lang": "nb",
+        "scenario": "refresh"
+      },
+      {
+        "lang": "en",
+        "scenario": "expiry"
+      },
+      {
+        "lang": "en",
+        "scenario": "unpublished"
+      },
+      {
+        "lang": "en",
+        "scenario": "cached"
+      },
+      {
+        "lang": "en",
+        "scenario": "refresh"
+      },
+      {
+        "lang": "es",
+        "scenario": "expiry"
+      },
+      {
+        "lang": "es",
+        "scenario": "unpublished"
+      },
+      {
+        "lang": "es",
+        "scenario": "cached"
+      },
+      {
+        "lang": "es",
+        "scenario": "refresh"
+      }
+    ],
+    "failures": [],
+    "pageErrors": []
+  },
+  "enhancements": {
+    "passed": true,
+    "checks": 36,
+    "note": "Isolated WordPress; synthetic RegiNor and WPML contracts"
+  },
+  "syntax": {
+    "passed": true,
+    "phpFiles": 21,
+    "jsFiles": 18,
+    "gitDiffCheck": true
+  },
+  "releaseBuild": {
+    "passed": true,
+    "checks": [
+      "Hidden directories and development files excluded",
+      "Header/constant consistency",
+      "Runtime contract consistency",
+      "No stale plugin cache URLs",
+      "Matching orchestra/Rive versions",
+      "Failed validation preserves prior ZIP",
+      "Reproducible ZIP after timestamp changes"
+    ],
+    "sha256": "98d144509a8138c0912ac5c5dcc81a7e5c24c5bdd41aff8096ff5ef4f11ee490"
+  },
+  "package": {
+    "file": "salsanor-assistent-v0.11.0.zip",
+    "bytes": 19324567,
+    "files": 221,
+    "sha256": "98d144509a8138c0912ac5c5dcc81a7e5c24c5bdd41aff8096ff5ef4f11ee490",
+    "allFilesMatchSource": true,
+    "installedInProduction": false
+  },
+  "visualInspection": [
+    "Norwegian and Spanish rating: caption and green/red thumb icons share the orchestra note footer.",
+    "Norwegian success: thanks replaces caption and icons; keyboard focus retained on confirmation.",
+    "390px admin: horizontally scrollable report tables; searchable editorial actions remain visible."
+  ],
+  "limitations": [
+    "Isolated local WordPress/SQLite with controlled frontend responses and modeled WPML/RegiNor.",
+    "No production installation or settings changes.",
+    "No physical iOS/Android keyboard, VoiceOver or NVDA acceptance for these new flows.",
+    "20 axe audits report no violations; incomplete color-contrast checks remain in the reports.",
+    "Actual WPML/RegiNor/TEC Pro, LiteSpeed/Cloudflare and concurrent MySQL behavior remain unverified.",
+    "Invitation and course-guide events are contracts for later issues, not active features."
+  ],
+  "temporaryFixtureRemoved": true
+}
