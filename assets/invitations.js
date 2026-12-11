@@ -1,4 +1,4 @@
-import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.0';
+import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.1';
 
 const TEXT = {
     nb:{title:'Et tips fra SalsaNor',notNow:'Ikke nå',off:'Slå av tips',on:'Slå på tips',pause:'Pause bevegelser',resume:'Gjenoppta bevegelser',preferences:'Assistentvalg',loading:'Kontrollerer …',expired:'Tipset er ikke lenger tilgjengelig.',localOnly:'Valget kunne ikke lagres for senere besøk.',offSaved:'Tips er slått av.',onSaved:'Tips er slått på. Tidligere pauser og frekvensgrenser gjelder fortsatt.'},
@@ -34,7 +34,7 @@ export function connectInvitations(panel, {open, preferences}) {
     const history = invitationHistory({storage,locks:navigator.locks,disabled:()=>preferences.current().tipsDisabled});
     const element = (tag, value, className='') => {const node=document.createElement(tag);node.textContent=value;node.className=className;return node;};
     const button = (value, action) => {const node=element('button',value);node.type='button';node.addEventListener('click',action);return node;};
-    const announcer=element('span','','screen-reader-text');announcer.setAttribute('role','status');panel.append(announcer);
+    const announcer=element('span','','sa-visually-hidden');announcer.setAttribute('role','status');panel.append(announcer);
     const box=element('section','','sa-invitation');box.hidden=true;box.setAttribute('aria-label',text.title);
     const message=element('p',''),controls=element('div','','sa-invitation-actions');
     const action=button('',()=>void activate()),dismiss=button(text.notNow,()=>void dismissTip()),disable=button(text.off,()=>disableTips());
@@ -42,22 +42,26 @@ export function connectInvitations(panel, {open, preferences}) {
     const content=element('div','','sa-invitation-content');
     action.className='sa-invitation-primary';controls.append(action,dismiss,disable);content.append(message,controls);box.append(content);panel.append(box);
     const choices=element('div','','sa-visitor-preferences');choices.setAttribute('role','group');choices.setAttribute('aria-label',text.preferences);
+    // A modal makes outside live regions inert. Announce preference changes inside it.
+    const preferenceStatus=element('span','','sa-visually-hidden');preferenceStatus.setAttribute('role','status');
     const tipsButton=button('',()=>{
         const next=!preferences.current().tipsDisabled, saved=preferences.set('tipsDisabled',next);
-        announcer.textContent=saved?(next?text.offSaved:text.onSaved):text.localOnly;
+        preferenceStatus.textContent=saved?(next?text.offSaved:text.onSaved):text.localOnly;
     });
-    const motionButton=button('',()=>{if(!preferences.set('motionPaused',!preferences.current().motionPaused))announcer.textContent=text.localOnly;});
-    choices.append(tipsButton,motionButton);panel.querySelector('[data-view="home"]')?.append(choices);
+    const motionButton=button('',()=>{const saved=preferences.set('motionPaused',!preferences.current().motionPaused);preferenceStatus.textContent=saved?'':text.localOnly;});
+    choices.append(tipsButton,motionButton,preferenceStatus);panel.querySelector('[data-view="home"]')?.append(choices);
     function renderPreferences() {
         const pref=preferences.current();tipsButton.textContent=pref.tipsDisabled?text.on:text.off;
         motionButton.textContent=pref.motionPaused?text.resume:text.pause;
     }
     renderPreferences();
-    let stopped=false,suspended=false,orchestra=false,quiet=false,visible=null,busy=false,request,policy,signature='',elapsed=0,lastTick=performance.now(),nextRead=0,lastTouch=0,validUntil=0,closeAt=0,epoch=0,sequence=0;
+    let stopped=false,suspended=false,orchestra=false,quiet=false,visible=null,busy=false,request,policy,signature='',elapsed=0,lastTick=performance.now(),nextRead=0,lastTouch=0,validUntil=null,closeAt=0,epoch=0,sequence=0;
     const dirty=new Set();
     const route=()=>panel.salsanorContext?.request();
     const identity=()=>JSON.stringify(route()||null);
     const showing=()=>!box.hidden;
+    // Some platforms pause performance.now() during system sleep. Either clock may expire a lease.
+    const expired=deadline=>!deadline||performance.now()>=deadline.monotonic||Date.now()>=deadline.wall;
     function blocked() {
         if(stopped||suspended||quiet||panel.hidden||document.hidden||!document.hasFocus()||preferences.current().tipsDisabled||orchestra
             ||panel.classList.contains('sa-shortcuts-open')||document.querySelector('dialog[open],.awb-off-canvas-wrap.awb-show'))return true;
@@ -69,11 +73,12 @@ export function connectInvitations(panel, {open, preferences}) {
     function hide(restore=false) {
         if(showing())panel.dispatchEvent(new CustomEvent('invitation_attention_end'));
         const focused=box.contains(document.activeElement);box.hidden=true;visible=null;announcer.textContent='';
-        if(restore&&focused&&!panel.querySelector('.sa-dialog')?.open)launcher.focus({preventScroll:true});
+        if(restore&&focused&&!suspended&&!document.hidden&&document.hasFocus()&&!panel.hidden
+            &&!panel.classList.contains('sa-shortcuts-open')&&!document.querySelector('dialog[open],.awb-off-canvas-wrap.awb-show'))launcher.focus({preventScroll:true});
     }
-    function cancel() {request?.abort();request=undefined;busy=false;}
+    function cancel() {epoch++;request?.abort();request=undefined;busy=false;}
     function invalidate() {
-        epoch++;cancel();hide(true);elapsed=0;policy=undefined;nextRead=0;validUntil=0;lastTick=performance.now();
+        cancel();hide(true);elapsed=0;policy=undefined;nextRead=0;validUntil=null;lastTick=performance.now();preferenceStatus.textContent='';
         text=TEXT[panel.lang]||TEXT.nb;box.setAttribute('aria-label',text.title);choices.setAttribute('aria-label',text.preferences);
         iconButton(dismiss,text.notNow,'snooze');iconButton(disable,text.off,'off');renderPreferences();
     }
@@ -97,7 +102,7 @@ export function connectInvitations(panel, {open, preferences}) {
     function measure(event,value='') {void panel.salsanorInsights?.invitation(box,event,value);}
     function display(data, key, deadline) {
         visible={...data.invitation,key};validUntil=deadline;closeAt=performance.now()+data.policy.display_seconds*1000;
-        message.textContent=visible.text;iconButton(action,visible.action.label,visible.action.kind==='help'?'help':'link');action.disabled=false;box.lang=visible.lang;
+        message.textContent=visible.text;iconButton(action,visible.action.label,visible.action.kind==='help'?'help':'link');action.removeAttribute('aria-disabled');box.lang=visible.lang;
         box.dataset.invitationSequence=String(++sequence);
         box.hidden=false;position();announcer.textContent=visible.text;measure('invitation_shown');
         panel.dispatchEvent(new CustomEvent('invitation_attention'));
@@ -105,15 +110,16 @@ export function connectInvitations(panel, {open, preferences}) {
     async function read(id) {
         const snapshot=route();if(!snapshot||!endpoint)return null;
         const key=JSON.stringify(snapshot),pending=new AbortController();request?.abort();request=pending;
-        const started=performance.now(),timeout=setTimeout(()=>pending.abort(),8000);
+        const started=performance.now(),wallStarted=Date.now(),timeout=setTimeout(()=>pending.abort(),8000);
         try {
             const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',signal:pending.signal,
                 headers:{'Content-Type':'application/json',...(nonce?{'X-WP-Nonce':nonce}:{})},body:JSON.stringify({...snapshot,...(id?{id}:{})})});
             if(!response.ok)throw Error('Invitation unavailable');const data=await response.json();
             if(request!==pending||pending.signal.aborted||key!==identity()||!validPolicy(data.policy)||data.schema!==1||typeof data.enabled!=='boolean'
                 ||!Number.isFinite(data.now)||!Number.isFinite(data.expires_at))return null;
-            const deadline=started+Math.min(60,Math.max(0,data.expires_at-data.now))*1000;
-            if(deadline<=performance.now())return null;
+            const lifetime=Math.min(60,Math.max(0,data.expires_at-data.now))*1000;
+            const deadline={monotonic:started+lifetime,wall:wallStarted+lifetime};
+            if(expired(deadline))return null;
             if(data.invitation){const item=data.invitation;
                 if(!/^[a-zA-Z0-9_-]{1,64}$/.test(item.id)||!/^[a-f0-9]{64}$/.test(item.revision)||item.lang!==panel.lang||typeof item.text!=='string'||!item.text
                     ||typeof item.action?.label!=='string'||!['help','link','registration'].includes(item.action.kind))return null;
@@ -130,21 +136,25 @@ export function connectInvitations(panel, {open, preferences}) {
         if(showing()){
             // Let people finish reading/using a focused or hovered tip; source validity still wins.
             if(box.matches(':hover')||box.contains(document.activeElement))closeAt+=delta;
-            if(time>=validUntil||time>=closeAt){hide(true);return;}
+            if(expired(validUntil)||time>=closeAt){hide(true);return;}
             position();return;
         }
-        if(!history.available()||!route())return;
-        if(time-lastTouch>=15000){lastTouch=time;await history.touch();}
         elapsed+=delta;
-        if(busy||time<nextRead)return;
-        if(policy){if(elapsed<policy.delay_seconds*1000||!await history.allowed(policy))return;}
+        if(!history.available()||!route()||busy)return;
         busy=true;const generation=epoch;
-        const result=await read();if(generation!==epoch)return;busy=false;
-        if(!result||blocked()||result.key!==signature){nextRead=performance.now()+60000;return;}
-        const {data,deadline}=result;policy=data.policy;
-        nextRead=performance.now()+(data.enabled?15000:300000);
-        if(!data.enabled||!data.invitation||elapsed<policy.delay_seconds*1000)return;
-        await history.claim(policy,data.invitation.id,()=>!blocked()&&identity()===result.key&&performance.now()<deadline,()=>display(data,result.key,deadline));
+        try {
+            if(time-lastTouch>=15000){lastTouch=time;await history.touch();}
+            if(generation!==epoch||blocked()||key!==identity()||time<nextRead)return;
+            if(policy&&(elapsed<policy.delay_seconds*1000||!await history.allowed(policy)))return;
+            if(generation!==epoch||blocked()||key!==identity())return;
+            const result=await read();if(generation!==epoch)return;
+            if(!result||blocked()||result.key!==signature){nextRead=performance.now()+60000;return;}
+            const {data,deadline}=result;policy=data.policy;
+            nextRead=performance.now()+(data.enabled?15000:300000);
+            if(!data.enabled||!data.invitation||elapsed<policy.delay_seconds*1000)return;
+            await history.claim(policy,data.invitation.id,()=>generation===epoch&&!blocked()&&identity()===result.key
+                &&elapsed>=policy.delay_seconds*1000&&!expired(deadline),()=>display(data,result.key,deadline));
+        } finally {if(generation===epoch)busy=false;}
     }
     async function dismissTip() {
         if(!visible)return;measure('invitation_dismissed','not_now');quiet=true;hide(true);cancel();await history.dismiss(policy);
@@ -154,10 +164,10 @@ export function connectInvitations(panel, {open, preferences}) {
         const saved=preferences.set('tipsDisabled',true);announcer.textContent=saved?text.offSaved:text.localOnly;
     }
     async function activate() {
-        if(!visible||busy)return;const chosen=visible;busy=true;action.disabled=true;iconButton(action,text.loading,'busy',true);
-        const fresh=await read(chosen.id);busy=false;
+        if(!visible||busy)return;const chosen=visible,generation=epoch;busy=true;action.setAttribute('aria-disabled','true');iconButton(action,text.loading,'busy',true);
+        const fresh=await read(chosen.id);if(generation!==epoch)return;busy=false;
         if(!visible||visible!==chosen||blocked())return;
-        if(!fresh?.data.enabled||fresh.data.invitation?.id!==chosen.id||fresh.data.invitation.revision!==chosen.revision||performance.now()>=validUntil){
+        if(!fresh?.data.enabled||fresh.key!==identity()||fresh.data.invitation?.id!==chosen.id||fresh.data.invitation.revision!==chosen.revision||expired(validUntil)||expired(fresh.deadline)){
             hide(true);announcer.textContent=text.expired;return;
         }
         measure('invitation_opened');quiet=true;hide();

@@ -80,7 +80,11 @@ export function connectPreferences(panel) {
     function set(key, value) {
         if (!['tipsDisabled','motionPaused'].includes(key) || typeof value !== 'boolean') return false;
         const next = {...current(),[key]:value}; let saved = true;
-        try {localStorage.setItem(PREFERENCES_KEY,JSON.stringify(next));volatile=undefined;} catch {saved=false;volatile=next;}
+        try {
+            const raw=JSON.stringify(next);localStorage.setItem(PREFERENCES_KEY,raw);
+            if(localStorage.getItem(PREFERENCES_KEY)!==raw)throw Error('Preferences did not persist');
+            volatile=undefined;
+        } catch {saved=false;volatile=next;}
         memory=next; panel.dataset.motionPaused=String(next.motionPaused);
         panel.dispatchEvent(new CustomEvent('assistant_preferences_changed',{detail:{...next}}));return saved;
     }

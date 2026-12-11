@@ -1,16 +1,16 @@
-import { connectContextHelp } from './context-help.js?v=0.12.0';
-import { connectInsights } from './insights.js?v=0.12.0';
-import { connectPreferences } from './invitation-history.js?v=0.12.0';
-import { connectInvitations } from './invitations.js?v=0.12.0';
-import { connectPageContext } from './context.js?v=0.12.0';
-import { beginLoading } from './loading.js?v=0.12.0';
-import { connectPopover } from './popover.js?v=0.12.0';
-import { connectBeat } from './beat.js?v=0.12.0';
-import { connectBubble } from './bubble.js?v=0.12.0';
-import { connectShortcuts } from './shortcuts.js?v=0.12.0';
-import { connectKnowledge } from './knowledge.js?v=0.12.0';
-import { connectMascot } from './mascot.js?v=0.12.0';
-import { connectOrchestra } from './orchestra/modal.js?v=0.12.0';
+import { connectContextHelp } from './context-help.js?v=0.12.1';
+import { connectInsights } from './insights.js?v=0.12.1';
+import { connectPreferences } from './invitation-history.js?v=0.12.1';
+import { connectInvitations } from './invitations.js?v=0.12.1';
+import { connectPageContext } from './context.js?v=0.12.1';
+import { beginLoading } from './loading.js?v=0.12.1';
+import { connectPopover } from './popover.js?v=0.12.1';
+import { connectBeat } from './beat.js?v=0.12.1';
+import { connectBubble } from './bubble.js?v=0.12.1';
+import { connectShortcuts } from './shortcuts.js?v=0.12.1';
+import { connectKnowledge } from './knowledge.js?v=0.12.1';
+import { connectMascot } from './mascot.js?v=0.12.1';
+import { connectOrchestra } from './orchestra/modal.js?v=0.12.1';
 
 const root = document.querySelector('#salsanor-assistent');
 if (root) { connectPageContext(root); enhance(root); }
