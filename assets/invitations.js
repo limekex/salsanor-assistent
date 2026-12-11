@@ -1,4 +1,5 @@
-import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.3';
+import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.4';
+import {validWeightedItems} from './invitation-rotation.js?v=0.12.4';
 
 const TEXT = {
     nb:{title:'Et tips fra SalsaNor',notNow:'Ikke nå',off:'Slå av tips',on:'Slå på tips',pause:'Pause bevegelser',resume:'Gjenoppta bevegelser',preferences:'Assistentvalg',loading:'Kontrollerer …',expired:'Tipset er ikke lenger tilgjengelig.',localOnly:'Valget kunne ikke lagres for senere besøk.',offSaved:'Tips er slått av.',onSaved:'Tips er slått på. Tidligere pauser og frekvensgrenser gjelder fortsatt.'},
@@ -122,12 +123,16 @@ export function connectInvitations(panel, {open, preferences}) {
             const lifetime=Math.min(60,Math.max(0,data.expires_at-data.now))*1000;
             const deadline={monotonic:started+lifetime,wall:wallStarted+lifetime};
             if(expired(deadline))return null;
-            if(data.invitation){const item=data.invitation;
+            const invitations=data.invitations===undefined?(data.invitation?[{...data.invitation,weight:data.invitation.weight??1}]:[]):data.invitations;
+            if(!validWeightedItems(invitations))return null;
+            for(const item of invitations){
                 if(!/^[a-zA-Z0-9_-]{1,64}$/.test(item.id)||!/^[a-f0-9]{64}$/.test(item.revision)||item.lang!==panel.lang||typeof item.text!=='string'||!item.text
                     ||typeof item.action?.label!=='string'||!['help','link','registration'].includes(item.action.kind))return null;
                 if(item.action.kind==='link'){const url=new URL(item.action.url,location.href);if(url.origin!==location.origin||!['https:','http:'].includes(url.protocol))return null;}
                 if(item.action.kind==='registration'){const url=new URL(item.action.url);if(url.protocol!=='https:'||url.username||url.password||(url.port&&url.port!=='443'))return null;}
             }
+            if(id&&invitations.some(item=>item.id!==id))return null;
+            data.invitations=invitations;data.invitation=invitations[0]??null;
             return {data,key,deadline};
         } catch {return null;} finally {clearTimeout(timeout);if(request===pending)request=undefined;}
     }
@@ -154,9 +159,9 @@ export function connectInvitations(panel, {open, preferences}) {
             const {data,deadline}=result;policy=data.policy;
             // A configured short delay must not be stretched by the normal polling interval.
             nextRead=performance.now()+(data.enabled?Math.min(15000,Math.max(0,policy.delay_seconds*1000-elapsed)||15000):300000);
-            if(!data.enabled||!data.invitation||elapsed<policy.delay_seconds*1000)return;
-            await history.claim(policy,data.invitation.id,()=>generation===epoch&&!blocked()&&identity()===result.key
-                &&elapsed>=policy.delay_seconds*1000&&!expired(deadline),()=>display(data,result.key,deadline));
+            if(!data.enabled||!data.invitations.length||elapsed<policy.delay_seconds*1000)return;
+            await history.claimFrom(policy,data.invitations,()=>generation===epoch&&!blocked()&&identity()===result.key
+                &&elapsed>=policy.delay_seconds*1000&&!expired(deadline),invitation=>display({...data,invitation},result.key,deadline));
         } finally {if(generation===epoch)busy=false;}
     }
     async function dismissTip() {

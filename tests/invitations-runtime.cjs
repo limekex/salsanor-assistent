@@ -7,16 +7,17 @@ const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
  const fixture=JSON.parse(await fs.readFile('/tmp/sa-invitations-fixture-state.json','utf8')),checks=[],audits=[],errors=[];
  const check=(ok,name)=>{assert.ok(ok,name);checks.push(name);};
- async function scenario({width=1280,lang='nb',reduced=false,seed,unavailable=false,overrides={}}={}) {
+ async function scenario({width=1280,lang='nb',reduced=false,seed,unavailable=false,overrides={},historySeed}={}) {
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:reduced?'reduce':'no-preference'}),page=await context.newPage();
   page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
-  const state={requests:[],metrics:[],enabled:true,valid:true,revision:'a'.repeat(64),kind:'registration',url:'https://registration.example.invalid/course',ttl:60,hold:null};
+  const state={requests:[],metrics:[],enabled:true,valid:true,revision:'a'.repeat(64),kind:'registration',url:'https://registration.example.invalid/course',ttl:60,hold:null,pool:null};
   await page.clock.install({time:new Date('2026-12-11T11:00:00Z')});await page.clock.pauseAt(new Date('2026-12-11T11:00:01Z'));
-  await context.addInitScript(({seed,unavailable,PREFS})=>{
+  await context.addInitScript(({seed,unavailable,PREFS,HISTORY,historySeed})=>{
    window.riveCalls=[];
+   if(historySeed)localStorage.setItem(HISTORY,JSON.stringify(historySeed));
    if(seed)localStorage.setItem(PREFS,JSON.stringify(seed));
    if(unavailable)Object.defineProperty(navigator,'locks',{value:undefined});
-  },{seed,unavailable,PREFS});
+  },{seed,unavailable,PREFS,HISTORY,historySeed});
   await context.route('**/*',async route=>{
    const req=route.request(),url=decodeURIComponent(req.url());
    if(url==='https://registration.example.invalid/course')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Registration fixture</title><p>Test destination</p>'});
@@ -24,6 +25,11 @@ const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:
    if(/\/rive\/adapter\.js/.test(url))return route.fulfill({contentType:'text/javascript',body:'export async function mount(){return {handle:(type)=>window.riveCalls.push(type),destroy:()=>window.riveCalls.push("destroy")};}'});
    if(/\/invitations(?:$|[&?])/.test(url)){
     const body=req.postDataJSON();state.requests.push(body);if(state.hold)await state.hold;
+    if(state.pool){
+     const invitations=state.enabled&&state.valid?state.pool.filter(item=>!body.id||item.id===body.id):[];
+     return route.fulfill({json:{schema:1,enabled:state.enabled,policy:{...policy,...overrides},now:1000,expires_at:1000+state.ttl,invitation:invitations[0]??null,invitations}}).catch(()=>{});
+    }
+
     return route.fulfill({json:{schema:1,enabled:state.enabled,policy:{...policy,...overrides},now:1000,expires_at:1000+state.ttl,
      invitation:state.enabled&&state.valid?{id:'runtime-tip',revision:state.revision,type:'activity',lang,text:{nb:'Visste du at ny kursrekke starter om bare 9 dager?',en:'Did you know? The next course starts in just 9 days.',es:'¿Sabías que el próximo curso empieza en solo 9 días?'}[lang],action:{kind:state.kind,label:{nb:'Meld deg på nå',en:'Sign up now',es:'Inscríbete ahora'}[lang],...(state.url?{url:state.url}:{})}}:null}}).catch(()=>{});
    }
@@ -38,6 +44,20 @@ const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:
   return {context,page,panel,box,state,advance,show};
  }
  try {
+  {
+   const yesterday=Date.parse('2026-12-10T10:00:00Z');
+   const s=await scenario({historySeed:{v:1,lastActive:yesterday,count:1,dismissed:false,sessionIds:['heavy'],shown:[{id:'heavy',at:yesterday}],snoozeUntil:0}});
+   const make=(id,weight)=>({id,weight,revision:'a'.repeat(64),type:'help',lang:'nb',text:'Tips '+id,action:{kind:'help',label:'Vis hjelp'}});
+   s.state.pool=[make('heavy',100),make('alternative',25)];await s.show();
+   check((await s.box.textContent()).includes('Tips alternative'),'A repeat-paused high-weight message lets a lower-weight invitation appear');
+   check(await s.page.evaluate(key=>JSON.parse(localStorage.getItem(key)).shown.at(-1).id==='alternative',HISTORY),'Only the visible weighted choice consumes history');
+   await s.box.locator('.sa-invitation-primary').click();await s.panel.locator('.sa-dialog[open]').waitFor();
+   check(s.state.requests.at(-1).id==='alternative','Weighted action validates the displayed ID, never the pool leader');await s.context.close();
+  }
+  {
+   const s=await scenario();s.state.pool=[{id:'bad',weight:0}];await s.advance(65000);
+   check(!await s.box.isVisible()&&!s.state.metrics.length,'Malformed weighted pools never display or produce statistics');await s.context.close();
+  }
   for(const height of [20,60,85]) {
    const s=await scenario({overrides:{delay_seconds:10,bubble_height_percent:height}});
    await s.advance(9000);check(!await s.box.isVisible(),'Ten-second delay is not early at height '+height);

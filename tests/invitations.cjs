@@ -51,6 +51,15 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   assert.equal((await previewResult()).reason,'disabled');await root.locator('[data-inv-setting="enabled"]').check();
   let data=await previewResult();assert.equal(data.invitation.text,'Vil du vite mer om siden?');
   const firstId=data.invitation.id;
+  await field('priority').fill('100');await root.locator('[data-add-invitation]').click();
+  const second=root.locator('[data-invitation]').last(),secondField=key=>second.locator('[data-inv-key="'+key+'"]');
+  await secondField('enabled').check();await secondField('lang').selectOption('nb');await secondField('text').fill('Et annet tips');await secondField('action_label').fill('Vis hjelp');await secondField('priority').fill('25');
+  await secondField('from').fill('2026-12-01T00:00');await secondField('until').fill('2027-02-01T00:00');
+  const weighted=await previewResult();assert.equal(weighted.reason,'rotation');assert.equal(weighted.invitations.length,2);
+  assert.equal(await preview.locator('.sa-invitation-preview-card').count(),2);const shares=await preview.locator('.sa-invitation-share').allTextContents();assert.ok(shares[0].includes('80%')&&shares[1].includes('20%'));
+  checks.push('Preview shows all eligible invitations with relative weighted shares');
+  await second.locator('[data-remove-invitation]').click();await field('priority').fill('50');
+
   for(const lang of ['nb','en','es']){
    await field('lang').selectOption(lang);await preview.locator('[name="lang"]').selectOption(lang);await preview.locator('[name="url"]').fill(fixture.pages[lang].url);
    data=await previewResult();assert.equal(data.invitation.lang,lang);assert.equal(await preview.locator('.sa-invitation-preview-card').getAttribute('lang'),lang);

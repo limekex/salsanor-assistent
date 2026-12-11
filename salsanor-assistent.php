@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SalsaNor-assistent
  * Description: Kurs, medlemskap, spørsmål og kalender for SalsaNor.
- * Version: 0.12.3
+ * Version: 0.12.4
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Text Domain: salsanor-assistent
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 const FILE = __FILE__;
-const VERSION = '0.12.3';
+const VERSION = '0.12.4';
 foreach (['languages', 'navigation', 'cache', 'settings', 'seasons', 'courses', 'course-levels', 'faq', 'events', 'statistics', 'insights', 'editorial', 'questions', 'beat', 'context', 'context-settings', 'context-lookup', 'context-help', 'invitations', 'invitation-settings', 'panel'] as $module) {
     require __DIR__ . '/src/' . $module . '.php';
 }

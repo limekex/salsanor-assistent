@@ -1,4 +1,4 @@
-import { seasons } from '../season-catalog.js?v=0.12.3';
+import { seasons } from '../season-catalog.js?v=0.12.4';
 
 /** One renderer, two native stage layouts, ten independently clocked artboards.
  * The nested musicians in the scenery are hidden through its existing ViewModel.

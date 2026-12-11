@@ -38,7 +38,7 @@ function invitation_fields(array $row, string $index, string $lang): void
         <?php invitation_picker($base . '[target_page_id]', $prefix . 'target', 'page_id', 'Only this pilot page (optional)', (int) ($row['target_page_id'] ?? 0), $lang, 'target_page_id'); ?>
         <div class="sa-field sa-wide"><?php invitation_field_label($lang, 'Approved message', $prefix . 'text'); ?><textarea id="<?= esc_attr($prefix . 'text') ?>" rows="2" required maxlength="240" name="<?= esc_attr($base . '[text]') ?>" data-inv-key="text"><?= esc_textarea($row['text'] ?? '') ?></textarea></div>
         <div class="sa-field"><?php invitation_field_label($lang, 'Action label', $prefix . 'action_label'); ?><input id="<?= esc_attr($prefix . 'action_label') ?>" type="text" required maxlength="60" name="<?= esc_attr($base . '[action_label]') ?>" data-inv-key="action_label" value="<?= esc_attr($row['action_label'] ?? '') ?>"></div>
-        <div class="sa-field"><?php invitation_field_label($lang, 'Priority (highest wins)', $prefix . 'priority'); ?><input id="<?= esc_attr($prefix . 'priority') ?>" type="number" min="0" max="100" required name="<?= esc_attr($base . '[priority]') ?>" data-inv-key="priority" value="<?= (int) ($row['priority'] ?? 50) ?>"></div>
+        <div class="sa-field"><?php invitation_field_label($lang, 'Priority (display weight)', $prefix . 'priority'); ?><input id="<?= esc_attr($prefix . 'priority') ?>" type="number" min="0" max="100" required name="<?= esc_attr($base . '[priority]') ?>" data-inv-key="priority" value="<?= (int) ($row['priority'] ?? 50) ?>"></div>
         <?php foreach (['from' => 'Starts at (Oslo)', 'until' => 'Ends before (Oslo)'] as $key => $title): ?>
             <div class="sa-field"><?php invitation_field_label($lang, $title, $prefix . $key); ?><input id="<?= esc_attr($prefix . $key) ?>" type="datetime-local" required min="2000-01-01T00:00" max="2099-12-31T23:59" name="<?= esc_attr($base . '[' . $key . ']') ?>" data-inv-key="<?= esc_attr($key) ?>" value="<?= esc_attr($row[$key] ?? '') ?>"></div>
         <?php endforeach; ?>
@@ -96,6 +96,7 @@ function invitation_preview_form(string $lang): void
     ?><section class="sa-settings-box">
         <h2><?= esc_html(label($lang, 'Preview invitation')) ?><?php invitation_help($lang, 'Preview invitation'); ?></h2>
         <form data-invitation-preview data-endpoint="<?= esc_url(rest_url(REST . '/invitations/preview')) ?>" data-nonce="<?= esc_attr(wp_create_nonce('wp_rest')) ?>"
+            data-share="<?= esc_attr(label($lang, 'Weight {weight}: approximately {share} when all shown invitations are eligible. Visitor cooldowns may change this distribution.')) ?>"
             data-loading="<?= esc_attr(label($lang, 'Loading …')) ?>" data-error="<?= esc_attr(label($lang, 'Could not preview. Check the page URL, invitation fields and Oslo times, then try again.')) ?>"
             data-reasons="<?= esc_attr(wp_json_encode(array_map(static fn ($text) => label($lang, $text), INVITATION_REASONS))) ?>">
             <div class="sa-field-grid">

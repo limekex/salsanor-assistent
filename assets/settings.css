@@ -87,6 +87,7 @@
 .sa-settings .sa-pilot-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.75rem; margin-bottom:.75rem; }
 .sa-settings .sa-invitation-preview-card { border:1px solid #c3c4c7; border-radius:8px; padding:.75rem 1rem; background:#fff; overflow-wrap:anywhere; }
 .sa-settings .sa-invitation-action-sample { font-weight:600; }
+.sa-settings .sa-invitation-preview-card + .sa-invitation-preview-card { margin-top:.75rem; }
 .sa-settings [data-invitation-result] { overflow-wrap:anywhere; }
 .sa-settings [data-invitation-preview] button { margin-top:.75rem; }
 @media (max-width:600px) { .sa-settings .sa-pilot-row { grid-template-columns:1fr; } }

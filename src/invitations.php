@@ -22,7 +22,7 @@ const INVITATION_REASONS = [
     'language' => 'No invitation text is configured for this language.', 'target' => 'The page does not match this invitation.',
     'scheduled' => 'The invitation has not started.', 'expired' => 'The invitation has expired.',
     'source' => 'The public source is missing, unavailable, cancelled or already started.',
-    'priority' => 'Another eligible invitation has higher priority.', 'empty' => 'No invitation matches this page, language and time.',
+    'eligible' => 'Eligible for weighted rotation.', 'rotation' => 'Eligible invitations share impressions according to their weights.', 'empty' => 'No invitation matches this page, language and time.',
 ];
 
 function invitation_defaults(): array
@@ -55,7 +55,7 @@ function invitation_boolean(mixed $value): bool
     return (bool) $value;
 }
 
-/** Validate the entire section atomically. Overlaps are intentional and resolved by priority. */
+/** Validate the entire section atomically. Overlapping messages participate in weighted rotation. */
 function validate_invitations(mixed $input): array
 {
     if (!is_array($input) || array_diff(array_keys($input), array_keys(invitation_defaults()))) throw new \InvalidArgumentException('settings');
@@ -106,11 +106,11 @@ function validate_invitations(mixed $input): array
     return $clean;
 }
 
-/** Pure selection over a validated config/context and an injected public-source reader. No writes or metrics. */
+/** Collect every eligible public invitation. Visitor history and weighted rotation stay in the browser. */
 function select_invitation(array $settings, array $context, string $lang, \DateTimeImmutable $clock, callable $read): array
 {
     $time = $clock->getTimestamp();
-    $result = ['schema' => 1, 'now' => $time, 'expires_at' => $time + 60, 'invitation' => null, 'reason' => 'empty', 'candidates' => [],
+    $result = ['schema' => 1, 'now' => $time, 'expires_at' => $time + 60, 'invitation' => null, 'invitations' => [], 'reason' => 'empty', 'candidates' => [],
         'enabled' => $settings['enabled'], 'policy' => array_intersect_key($settings, INVITATION_LIMITS),
         'delay_seconds' => $settings['delay_seconds'], 'max_per_session' => $settings['max_per_session']];
     if (!$settings['enabled']) return array_replace($result, ['reason' => 'disabled']);
@@ -128,33 +128,41 @@ function select_invitation(array $settings, array $context, string $lang, \DateT
             : ($time < $from ? 'scheduled' : ($time >= $until ? 'expired' : ''))));
         if ($reason === 'scheduled') $result['expires_at'] = min($result['expires_at'], $from);
         if (!$reason) {
-            // Re-read even lower-priority candidates so preview diagnoses a missing source accurately.
-            try { $source = $read($row, $context, $clock); } catch (\Throwable) { $source = null; }
-            if (!$source || ($source['expires_at'] ?? 0) <= $time || empty($source['action'])) $reason = 'source';
-            else {
-                $result['expires_at'] = min($result['expires_at'], $until, $source['expires_at']);
-                if ($result['invitation']) $reason = 'priority';
+            try {
+                $source = $read($row, $context, $clock);
+                if (!$source || ($source['expires_at'] ?? 0) <= $time || empty($source['action'])) $reason = 'source';
                 else {
-                    $message = $row['text'];
+                    $message = $row['text']; $expiry = min($until, $source['expires_at']);
                     if ($row['type'] === 'activity') {
                         $start = isset($source['starts_at']) ? new \DateTimeImmutable($source['starts_at']) : null;
                         if (!$start || $start <= $clock) $reason = 'source';
                         else {
                             $days = $clock->setTimezone(oslo())->setTime(0, 0)->diff($start->setTimezone(oslo())->setTime(0, 0))->days;
                             $message = strtr($message, ['{days}' => (string) $days, '{date}' => help_date($source['starts_at'], 'Europe/Oslo', $lang, false)]);
-                            $result['expires_at'] = min($result['expires_at'], $start->getTimestamp());
+                            $expiry = min($expiry, $start->getTimestamp());
                         }
                     }
                     if (!$reason) {
-                        $reason = 'selected'; $result['reason'] = 'selected';
-                        $result['invitation'] = ['id' => $row['id'], 'type' => $row['type'], 'lang' => $lang, 'text' => $message,
-                            'action' => array_replace($source['action'], ['label' => $row['action_label']])];
-                        $result['invitation']['revision'] = hash('sha256', wp_json_encode([$row, $source['starts_at'] ?? null, $result['invitation']]));
+                        $reason = 'eligible';
+                        $item = ['id' => $row['id'], 'type' => $row['type'], 'lang' => $lang, 'text' => $message,
+                            'weight' => max(1, $row['priority']), 'action' => array_replace($source['action'], ['label' => $row['action_label']])];
+                        $item['revision'] = hash('sha256', wp_json_encode([$row, $source['starts_at'] ?? null, $item]));
+                        $result['invitations'][] = $item;
+                        $result['expires_at'] = min($result['expires_at'], $expiry);
                     }
                 }
-            }
+            } catch (\Throwable) { $reason = 'source'; }
         }
         $result['candidates'][] = ['id' => $row['id'], 'text' => $row['text'], 'lang' => $row['lang'], 'reason' => $reason];
+    }
+    if ($result['invitations']) {
+        // Keep the single-item response for existing clients and pinned action validation.
+        $result['invitation'] = $result['invitations'][0];
+        $result['reason'] = count($result['invitations']) === 1 ? 'selected' : 'rotation';
+        if (count($result['invitations']) === 1) {
+            foreach ($result['candidates'] as &$candidate) if ($candidate['reason'] === 'eligible') $candidate['reason'] = 'selected';
+            unset($candidate);
+        }
     }
     return $result;
 }
@@ -219,7 +227,7 @@ function invitation_preview(array $config, string $url, string $lang, string $co
     try {
         $context = resolve_page_context($url, $lang, $code);
         $result = select_invitation($config, $context, $lang, $clock, __NAMESPACE__ . '\\invitation_source');
-        if (!options()['enabled']) $result = array_replace($result, ['invitation' => null, 'reason' => 'assistant_disabled', 'candidates' => []]);
+        if (!options()['enabled']) $result = array_replace($result, ['invitation' => null, 'invitations' => [], 'reason' => 'assistant_disabled', 'candidates' => []]);
         return $result + ['preview' => true, 'context' => $context, 'timezone' => 'Europe/Oslo'];
     } finally { remove_filter('salsanor_assistent_now', $filter, PHP_INT_MAX); }
 }
