@@ -1,13 +1,14 @@
-import { connectContextHelp } from './context-help.js?v=0.10.8';
-import { connectPageContext } from './context.js?v=0.10.8';
-import { beginLoading } from './loading.js?v=0.10.8';
-import { connectPopover } from './popover.js?v=0.10.8';
-import { connectBeat } from './beat.js?v=0.10.8';
-import { connectBubble } from './bubble.js?v=0.10.8';
-import { connectShortcuts } from './shortcuts.js?v=0.10.8';
-import { connectKnowledge } from './knowledge.js?v=0.10.8';
-import { connectMascot } from './mascot.js?v=0.10.8';
-import { connectOrchestra } from './orchestra/modal.js?v=0.10.8';
+import { connectContextHelp } from './context-help.js?v=0.11.1';
+import { connectInsights } from './insights.js?v=0.11.1';
+import { connectPageContext } from './context.js?v=0.11.1';
+import { beginLoading } from './loading.js?v=0.11.1';
+import { connectPopover } from './popover.js?v=0.11.1';
+import { connectBeat } from './beat.js?v=0.11.1';
+import { connectBubble } from './bubble.js?v=0.11.1';
+import { connectShortcuts } from './shortcuts.js?v=0.11.1';
+import { connectKnowledge } from './knowledge.js?v=0.11.1';
+import { connectMascot } from './mascot.js?v=0.11.1';
+import { connectOrchestra } from './orchestra/modal.js?v=0.11.1';
 
 const root = document.querySelector('#salsanor-assistent');
 if (root) { connectPageContext(root); enhance(root); }
@@ -116,6 +117,7 @@ function enhance(panel) {
         const detail = item.actions.find(action => action.kind === 'details');
         if (detail) {
             const info = link('', detail.url); info.className = 'sa-result-info';
+            info.dataset.saAction='details';
             info.setAttribute('aria-label', `${detail.label} · ${item.title}`); info.title = detail.label;
             info.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/></svg>';
             article.append(info);
@@ -140,6 +142,7 @@ function enhance(panel) {
         footer.append(status);
         for (const action of item.actions.filter(action => action !== detail)) {
             const anchor = link(action.label, action.url);
+            anchor.dataset.saAction=action.kind==='registration'?'registration':'details';
             anchor.setAttribute('aria-label', `${action.label} · ${item.title}`);
             if (action.kind === 'registration' && action.letsreg) anchor.dataset.rnlLetsreg = item.id;
             footer.append(anchor);
@@ -196,7 +199,7 @@ function enhance(panel) {
             if (current.signal.aborted || !dialog.open) return;
             for (const product of result.items.memberships) {
                 const article = element('article');
-                article.append(link(`${product.label} · ${product.host}`, product.url));
+                const membershipLink=link(`${product.label} · ${product.host}`, product.url);membershipLink.dataset.saAction='membership';article.append(membershipLink);
                 if (product.rule) {
                     const rule = element('p', product.rule);
                     if (product.norwegian) {
@@ -219,6 +222,7 @@ function enhance(panel) {
     function show(next, focus = true, options = {}) {
         cancel();
         view = next;
+        panel.salsanorInsights?.beginView(next);
         panel.dataset.active = next;
         const selected = views.find((section) => section.dataset.view === next);
         for (const section of views) section.hidden = section !== selected;
@@ -287,6 +291,7 @@ function enhance(panel) {
         if (next !== view) history.push(view);
         show(next, true, options);
     };
+    panel.salsanorInsights = connectInsights(panel, {strings});
     const contextual = connectContextHelp(panel, { strings, navigate });
     const knowledge = connectKnowledge(panel, { strings, emit, courseCard: card, navigate, contextual });
     connectMascot(panel);

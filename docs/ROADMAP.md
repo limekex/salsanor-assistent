@@ -1,6 +1,6 @@
 # Roadmap for SalsaNor-assistenten
 
-**Oppdatert 7. desember 2026.** Utgangspunkt: plugin 0.8.7 og Rive v1.18. Sidekontekst-grunnlaget i #3 er implementert og gjennomgått i 0.9.2, med søkbare ID-/navnefelt; [kontrakt og åpne stagingkontroller](PAGE-CONTEXT.md) følger leveransen. Merge av kode lukker ikke de gjenstående stagingkontrollene. Sidebevisste handlinger og svar i #4 er implementert i 0.10.2 for lokal kontroll og staging; se [funksjon og avvik](CONTEXTUAL-HELP.md). Øvrige funksjoner nedenfor er planlagte.
+**Oppdatert 9. desember 2026.** Gjeldende kodegrunnlag på arbeidsgrenen for #5 er plugin 0.11.1 og Rive v1.18. Sidekontekst-grunnlaget i #3 er implementert og gjennomgått, med søkbare ID-/navnefelt; [kontrakt og åpne stagingkontroller](PAGE-CONTEXT.md) følger leveransen. #3 beholder sin egen status og dokumenterte begrensninger. Sidebevisste handlinger og svar i #4 er levert gjennom 0.10.8 og saken er lukket etter brukerens uttrykkelige beskjed; se [funksjon](CONTEXTUAL-HELP.md) og [siste review](releases/0.10.8.md). Nyttemåling og redaksjonell arbeidsliste i #5 er implementert for lokal kontroll og review; se [funksjon, skjema og begrensninger](CONTEXT-INSIGHTS.md). Målingen følger eksisterende av/på-valg og er ikke installert i produksjon av oss. Øvrige funksjoner nedenfor er planlagte.
 
 Målet er en SalsaNor-vert som hjelper besøkende fra nysgjerrighet til kursvalg og den første dansekvelden, og deretter gir dem flere måter å oppleve musikken og miljøet på.
 
@@ -77,6 +77,8 @@ Første pilot foreslås med minst **45 sekunder på synlig side** og **maksimalt
 | [#13 QR-vert og undervisningsvisning](https://github.com/limekex/salsanor-assistent/issues/13) | P3 | Senere | #3, #4, #8, #9 |
 
 Start med **#3 → #4 → grunnmålingen i #5 → #6**, med brukerens staginggodkjenning i #2 som dokumentert utgangspunkt. Dette gir en nyttig første pilot før kursveileder, nye animasjoner eller språkmodell er nødvendig.
+
+**Aktuelt arbeid:** #4 er avsluttet etter brukerens beskjed. #5 er implementert på arbeidsgrenen og skal gjennom review og akseptanse før invitasjonene i #6. Lukking av #4 innebærer ikke at tidligere uutførte manuelle kontroller er registrert som bestått.
 
 ## Felles ferdigkrav
 

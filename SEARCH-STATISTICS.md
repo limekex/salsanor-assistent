@@ -1,6 +1,6 @@
-# Søkestatistikk fra 0.7.0
+# Søke- og bruksstatistikk – 0.11.0
 
-Aktiver under **Innstillinger → SalsaNor-assistent → Søkestatistikk**. Funksjonen er av som standard. Tøm sidecache etter aktivering slik at gjester får riktig informasjonstekst og måleinnstilling.
+Aktiver under **Innstillinger → SalsaNor-assistent → Søkestatistikk**. Funksjonen er av som standard. Fra 0.11.0 styrer samme valg også lokal telling av panelåpninger, synlige sideforslag, handlingsklikk og svarvurderinger; se [skjema, arbeidsliste og grenser](docs/CONTEXT-INSIGHTS.md). Tøm sidecache etter aktivering slik at gjester får riktig informasjonstekst og måleinnstilling.
 
 Under søkefeltet vises «Søk brukes til å forbedre svarene. Unngå personopplysninger.» Det er ingen samtykkeboks. Engelsk og spansk har tilsvarende tekst. Når målingen er av, vises bare påminnelsen om å unngå personopplysninger.
 
@@ -14,13 +14,13 @@ Dette innebærer også at enkelte nyttige, nye faguttrykk ikke beholdes. Ordlist
 
 Oppføringer beholdes i inneværende dag og de foregående 29 dagene, med opprydding ved daglig WordPress Cron, nye målinger og åpning av rapporten. Rapporten viser de 100 mest brukte oppføringene. Databasen begrenses til 1000 oppføringer og 99 999 treff per oppføring. Dette er retningsgivende søkestatistikk, ikke unike personer eller botfiltrert besøksstatistikk.
 
-Administratorer med `manage_options` kan slette enkeltoppføringer eller hele statistikken. Skjemaene bruker WordPress-nonce. Deaktivering stanser ny lagring, men eksisterende oppføringer beholdes til utløp eller sletting. Tabellnavnet er nettstedets tabellprefiks etterfulgt av `sa_search_stats`.
+Administratorer med `manage_options` kan slette enkeltoppføringer eller hele statistikken. «Slett all statistikk» tømmer både søk og bruksmålinger, mens «Slett alle bruksmålinger» beholder søkefrasene. Skjemaene bruker WordPress-nonce. Deaktivering stanser ny lagring, men eksisterende oppføringer beholdes til utløp eller sletting. Tabellnavnet er nettstedets tabellprefiks etterfulgt av `sa_search_stats`.
 
 ## Analytics og Search Console
 
 Den lokale rapporten fungerer uten Google-konto. Ingen søketekst eller statistikk sendes automatisk til Google i denne versjonen.
 
-Etter et målt søk med vellykket svar sender frontend DOM-hendelsen `assistant_search_measured`. Den inneholder bare `language`, `outcome` og `result_count`. Den kan kobles til nettstedets eksisterende GA4/GTM-oppsett. Resultattallet gjelder treff som vises i assistenten, og hendelsen er ingen bekreftelse på at en databaserad ble lagret. Den inneholder ingen fritekst.
+Etter et målt søk med vellykket svar sender frontend DOM-hendelsen `assistant_search_measured`. Den inneholder bare `language`, `outcome` og `result_count`. Den kan kobles til nettstedets eksisterende GA4/GTM-oppsett. Resultattallet gjelder treff som vises i assistenten. Fra 0.11.0 krever de nye skriptene at serveren bekrefter at søketellingen lyktes, slik at en gammel aktiv måleinnstilling i sidecache ikke alene utløser hendelsen. Den inneholder ingen fritekst.
 
 Eksempel for et nettsted som allerede har WordPress Consent API og Google Tag Manager:
 
@@ -46,3 +46,24 @@ Dette eksemplet er dokumentasjon og lastes ikke av pluginen. GTM-taggen må oppr
 ## Bruk målingen til bedre svar
 
 Se særlig på kjente fraser med «Ingen treff» eller «Forslag». Rediger et offentlig Avada FAQ-svar og koble aktuelle formuleringer til FAQ-ID-en under **Spørsmål og kalender**. Test frasene der uten å øke statistikken. Kurstider og påmeldingsstatus skal fortsatt komme fra RegiNor, ikke fra en statisk FAQ med dato som blir gammel.
+
+## Valgfri kobling av brukshendelser
+
+Dette er kun et eksempel for et nettsted som allerede har Consent API og GTM; pluginen laster det ikke. Ingen rå hendelsesobjekter videresendes. Påmeldingsklikk skal ikke mappes til `purchase` eller en bekreftet påmelding.
+
+```js
+document.addEventListener('assistant_usage_measured', ({detail}) => {
+    if (typeof window.wp_has_consent !== 'function'
+        || window.wp_has_consent('statistics') !== true) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+        event: 'assistant_usage',
+        assistant_event: detail.event,
+        assistant_action: detail.value,
+        assistant_language: detail.language,
+        assistant_page_type: detail.page_type,
+    });
+});
+```
+
+Invitasjons- og veilederhendelser er definert i skjemaet, men får først automatiske produsenter i #6 og #7.

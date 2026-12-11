@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.10.8';
+import { beginLoading } from './loading.js?v=0.11.1';
 
 /** Small, opt-in page shortcuts. Context facts never survive a changed route or expiry. */
 export function connectContextHelp(panel, { strings, navigate }) {
@@ -35,6 +35,7 @@ export function connectContextHelp(panel, { strings, navigate }) {
         cancel(); menu.replaceChildren(); menu.hidden = true; expiry = 0; homeContext(false);
         contextStatus.textContent=''; scopeLabel();
         if (activeResult?.isConnected) {
+            panel.salsanorInsights?.clearAnswer();
             const focused=activeResult.contains(document.activeElement), message=node('p', strings.contextExpired);
             message.tabIndex=-1; message.setAttribute('role','status');
             activeResult.replaceChildren(message); activeResult=undefined;
@@ -47,6 +48,7 @@ export function connectContextHelp(panel, { strings, navigate }) {
         prefix.textContent = all ? strings.contextScope || '' : viewing;
         prefix.hidden = !prefix.textContent;
         const label = all ? strings.contextUsePage : strings.contextAll;
+        toggle.dataset.saAction = all ? 'context' : 'search';
         toggle.setAttribute('aria-label', label); toggle.title = label;
         toggle.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
             + (all ? '<path d="M14 3H6v18h12V7zM14 3v5h4M13 11l-3 3 3 3M10 14h6"/>' : '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>') + '</svg>';
@@ -55,6 +57,7 @@ export function connectContextHelp(panel, { strings, navigate }) {
     }
     function action(item) {
         const control = node(item.view ? 'button' : 'a', item.label);
+        control.dataset.saAction=item.kind==='registration'?'registration':item.view==='context'?(item.intent==='membership'?'membership':item.intent || 'details'):item.view || 'source';
         // Keep the decorative CSS chevron out of the accessible name.
         control.setAttribute('aria-label', item.label);
         if (item.view) {
@@ -68,6 +71,7 @@ export function connectContextHelp(panel, { strings, navigate }) {
         return control;
     }
     function render(result, target) {
+        panel.salsanorInsights?.clearAnswer();
         target.replaceChildren(); activeResult = target;
         if(Number.isFinite(result.expires_at) && result.expires_at<=result.now){target.append(node('p',strings.contextExpired));return;}
         const contextual = result.context && result.context.type !== 'unknown';
@@ -87,7 +91,8 @@ export function connectContextHelp(panel, { strings, navigate }) {
         }
         if(facts.children.length) target.append(facts);
         const actions = node('div'); actions.className = 'sa-context-actions'; actions.append(...(result.actions || []).map(action)); target.append(actions);
-        if(result.source?.url) {const link = node('a',result.source.label); link.href = result.source.url; link.className='sa-context-source'; target.append(link);}
+        if(contextual)panel.salsanorInsights?.answer(target,JSON.stringify([result.subject,result.answer_title,result.facts]));
+        if(result.source?.url) {const link = node('a',result.source.label); link.href = result.source.url; link.dataset.saAction='source'; link.className='sa-context-source'; target.append(link);}
         if(result.context?.type==='unknown')scopeLabel();
         if(result.context && result.context.type !== 'unknown') scopeLabel(result.subject);
         const focusTarget = heading || target.closest('[data-view]')?.querySelector('h2') || target;
@@ -124,6 +129,7 @@ export function connectContextHelp(panel, { strings, navigate }) {
                 homeContext(!menu.hidden && result.context?.type!=='unknown');
                 if(focused>=0)(menu.children[Math.min(focused,menu.children.length-1)] || panel.querySelector('[data-ask] textarea')).focus({preventScroll:true});
                 scopeLabel(result.context?.type==='unknown' ? '' : result.subject || strings.contextPage);
+                if(!menu.hidden && result.context?.type!=='unknown')void panel.salsanorInsights?.measure('context_shown');
                 timer=setTimeout(()=>void load(),ttl);
             } else {result.expires_at=result.now+ttl/1000;navigate('faq',{scope:'all',result});}
         } catch {

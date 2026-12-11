@@ -1,5 +1,5 @@
-import { seasons } from './season-catalog.js?v=0.10.8';
-const loadAnimatedAdapter = () => import('./rive/adapter.js?v=0.10.8');
+import { seasons } from './season-catalog.js?v=0.11.1';
+const loadAnimatedAdapter = () => import('./rive/adapter.js?v=0.11.1');
 const props = Object.fromEntries(Object.entries(seasons).map(([key, value]) => [key, value.asset]));
 const figures = new Set(['Guiro', 'Sving', 'Conga', 'Campana', 'Piano', 'Kontrabass', 'Timbales', 'Bongos', 'Maracas', 'Mikrofon']);
 
@@ -29,7 +29,7 @@ export function connectMascot(panel) {
         if (prop) {
             prop.hidden = !host.dataset.season;
             if (prop.hidden) prop.removeAttribute('src');
-            else { prop.dataset.composite = ''; prop.src = new URL(`./figures/seasonal/${host.dataset.figure}-${host.dataset.season}.webp?v=0.10.8`, import.meta.url); }
+            else { prop.dataset.composite = ''; prop.src = new URL(`./figures/seasonal/${host.dataset.figure}-${host.dataset.season}.webp?v=0.11.1`, import.meta.url); }
         }
         adapter?.handle('season_changed', { season: host.dataset.season });
         panel.dispatchEvent(new CustomEvent('appearance_changed', { detail: { figure: host.dataset.figure, season: host.dataset.season } }));
@@ -142,7 +142,7 @@ export function connectMascot(panel) {
             if (host.dataset.figure !== data.figure) {
                 stop();
                 host.dataset.figure = data.figure;
-                still.src = new URL(`./figures/SalsaNor-${data.figure}-A-pose.png?v=0.10.8`, import.meta.url);
+                still.src = new URL(`./figures/SalsaNor-${data.figure}-A-pose.png?v=0.11.1`, import.meta.url);
                 still.width = data.figure === 'Guiro' ? 560 : 1440;
                 still.height = data.figure === 'Guiro' ? 940 : 1520;
             }

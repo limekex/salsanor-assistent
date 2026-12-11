@@ -102,6 +102,11 @@ function render_panel(): string
         $file = 'assets/figures/SalsaNor-Guiro-A-pose.png';
     }
     $strings = [
+        'rateAnswer' => label($lang, 'Was this helpful?'),
+        'helpful' => label($lang, 'Helpful'),
+        'unhelpful' => label($lang, 'Not helpful'),
+        'ratingSaved' => label($lang, 'Thanks for your feedback.'),
+        'ratingUnavailable' => label($lang, 'The rating could not be recorded.'),
         'contextAbout' => label($lang, 'About: %s'),
         'contextViewing' => label($lang, 'You are viewing'),
         'contextScope' => label($lang, 'Search scope'),
@@ -160,6 +165,7 @@ function render_panel(): string
         style="--sa-offset-x: <?= (int) $settings['offset_x'] ?>px; --sa-offset-y: <?= (int) $settings['offset_y'] ?>px; --sa-scale-desktop: <?= (int) $settings['size_desktop'] / 100 ?>; --sa-scale-mobile: <?= (int) $settings['size_mobile'] / 100 ?>; --sa-label-gap: <?= (int) $appearance['label_gap'] ?>px"
         data-shortcuts-enabled="<?= $settings['shortcuts_enabled'] ? 'true' : 'false' ?>"
         data-search-statistics="<?= !empty($settings['search_statistics']) ? 'true' : 'false' ?>"
+        data-insights-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/insights'))) ?>"
         data-shortcuts-selector="<?= esc_attr($settings['shortcuts_selector']) ?>" data-shortcuts-replace="<?= $settings['shortcuts_replace'] ? 'true' : 'false' ?>"
         data-context-help-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/context/help'))) ?>"
         data-context-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/context'))) ?>"
@@ -175,10 +181,10 @@ function render_panel(): string
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
                 <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
                     data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
-                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.10.8') ?>" alt="" decoding="async"
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.11.1') ?>" alt="" decoding="async"
                         width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
                     <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
-                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.10.8') ?>"<?php endif; ?>>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.11.1') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>
@@ -356,7 +362,9 @@ function render_panel(): string
                     <a href="<?= esc_url($primary['contact']['url']) ?>"><?= esc_html(label($lang, 'Go to the contact form')) ?><?= $primary['contact']['norwegian'] ? ' (' . esc_html($strings['norwegian']) . ')' : '' ?></a>
                 </section>
             </div>
-            <button type="button" data-orchestra-open hidden aria-label="<?= esc_attr(label($lang, 'Open the rhythm orchestra')) ?>" title="<?= esc_attr(label($lang, 'Open the rhythm orchestra')) ?>">♪</button>
+            <div class="sa-panel-footer">
+                <button type="button" data-orchestra-open hidden aria-label="<?= esc_attr(label($lang, 'Open the rhythm orchestra')) ?>" title="<?= esc_attr(label($lang, 'Open the rhythm orchestra')) ?>">♪</button>
+            </div>
           </div>
         </div>
     </div>

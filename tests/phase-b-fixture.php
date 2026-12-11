@@ -5,7 +5,7 @@ add_filter('pre_wp_mail', '__return_true');
 add_filter('pre_http_request',static fn()=>new WP_Error('isolated','External network disabled in acceptance fixture'));
 add_action('init',static function(){register_post_type('avada_faq',['public'=>true,'label'=>'FAQ']);register_taxonomy('faq_category','avada_faq',['public'=>true]);});
 add_filter('salsanor_assistent_now',static fn()=>new DateTimeImmutable('2026-12-02T12:00:00+01:00'));
-add_filter('wpml_current_language',static fn()=>($GLOBALS['sa_language'] ?? (($_GET['sa_lang'] ?? '')==='en'?'en':'nb')));
+add_filter('wpml_current_language',static fn()=>($GLOBALS['sa_language'] ?? (in_array(($_GET['sa_lang'] ?? ''), ['nb','en','es'], true) ? $_GET['sa_lang'] : 'nb')));
 add_filter('wpml_default_language',static fn()=>'nb');
 add_action('wpml_switch_language',static function($code){$GLOBALS['sa_language']=$code;});
 add_filter('wpml_element_language_details',static function($value,$args){return (object)['language_code'=>get_post_meta($args['element_id'],'_sa_lang',true) ?: 'nb'];},10,2);

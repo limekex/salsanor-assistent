@@ -26,6 +26,7 @@ function register_knowledge_routes(): void
     register_rest_route(REST, '/ask', ['methods' => 'POST', 'permission_callback' => '__return_true',
         'args' => $lang + ['query' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 200, 'required' => true],
             'context_url' => ['type' => 'string', 'maxLength' => 2048],
+            'measurement_context_url' => ['type' => 'string', 'maxLength' => 2048],
             'scope' => ['type' => 'string', 'enum' => ['all', 'faq']], 'measure' => ['type' => 'boolean']],
         'callback' => static fn ($request) => localized_response($request, static function ($lang, $code) use ($request) {
             $body = $request->get_json_params() ?? [];
@@ -36,7 +37,15 @@ function register_knowledge_routes(): void
             $response = ($body['scope'] ?? '') === 'faq' ? null : contextual_question(trim($body['query']), $contextUrl, $lang, $code);
             $response ??= ask_response(trim($body['query']), $lang, $code, ($body['scope'] ?? '') === 'faq');
             if (($body['measure'] ?? false) === true) {
-                try { record_search(trim($body['query']), $lang, $response->get_data(), $response->get_status()); }
+                try {
+                    $data=$response->get_data();
+                    $data['search_measured']=record_search(trim($body['query']),$lang,$data,$response->get_status());
+                    if ($data['search_measured']) {
+                        $measurementUrl=is_string($body['measurement_context_url'] ?? null) ? $body['measurement_context_url'] : $contextUrl;
+                        record_insight('search_result',search_outcome($data,$response->get_status()),$lang,insight_page_type($measurementUrl,$lang,$code));
+                    }
+                    $response->set_data($data);
+                }
                 catch (\Throwable $error) { /* Optional statistics must not interrupt the answer. */ }
             }
             return $response;

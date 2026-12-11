@@ -63,20 +63,22 @@ function search_outcome(array $data, int $status): string
     return in_array($data['type'] ?? '', ['answer', 'choices', 'actions', 'no_match', 'contextual'], true) ? $data['type'] : 'no_match';
 }
 
-function record_search(string $phrase, string $lang, array $data, int $status): void
+function record_search(string $phrase, string $lang, array $data, int $status): bool
 {
-    if (empty(options()['search_statistics']) || !isset(LANGUAGES[$lang])) return;
+    if (!insights_enabled() || !isset(LANGUAGES[$lang])) return false;
     $phrase = measurable_phrase($phrase) ?? '';
     install_search_stats();
-    if (get_option('sa_search_stats_schema') !== '1') return;
+    if (get_option('sa_search_stats_schema') !== '1') return false;
     prune_search_stats();
     global $wpdb;
     $day = now()->format('Y-m-d'); $outcome = search_outcome($data, $status);
     $hash = hash('sha256', "$day|$lang|$outcome|$phrase"); $table = search_stats_table();
     // Atomic counts; no user ID, IP, cookie ID, referrer or exact timestamp is stored.
-    if ($wpdb->query($wpdb->prepare("UPDATE $table SET hits = hits + 1 WHERE bucket_hash = %s AND hits < 99999", $hash))) return;
-    if ((int) $wpdb->get_var("SELECT COUNT(*) FROM $table") >= 1000) return;
-    $wpdb->query($wpdb->prepare("INSERT IGNORE INTO $table (bucket_hash,day,lang,phrase,outcome,hits) VALUES (%s,%s,%s,%s,%s,1)", $hash, $day, $lang, $phrase, $outcome));
+    $increment=$wpdb->prepare("UPDATE $table SET hits = hits + 1 WHERE bucket_hash = %s AND hits < 99999", $hash);
+    if ($wpdb->query($increment)===1) return true;
+    if ((int) $wpdb->get_var("SELECT COUNT(*) FROM $table") >= 1000) return false;
+    $inserted=$wpdb->query($wpdb->prepare("INSERT IGNORE INTO $table (bucket_hash,day,lang,phrase,outcome,hits) VALUES (%s,%s,%s,%s,%s,1)", $hash, $day, $lang, $phrase, $outcome));
+    return $inserted===1 || ($inserted===0 && $wpdb->query($increment)===1);
 }
 
 function register_search_stats(): void
@@ -90,11 +92,12 @@ function register_search_stats(): void
         if (!current_user_can('manage_options')) wp_die('Forbidden', '', ['response' => 403]);
         check_admin_referer('sa_delete_search_stats');
         global $wpdb;
+        $id = absint($_POST['stat_id'] ?? 0);
         if (get_option('sa_search_stats_schema') === '1') {
-            $id = absint($_POST['stat_id'] ?? 0);
             if ($id) $wpdb->delete(search_stats_table(), ['id' => $id], ['%d']);
             else $wpdb->query('DELETE FROM ' . search_stats_table());
         }
+        if (!$id && get_option('sa_help_stats_schema')==='1') $wpdb->query('DELETE FROM '.insights_table());
         wp_safe_redirect(admin_url('options-general.php?page=salsanor-assistent&tab=statistics')); exit;
     });
 }
@@ -102,20 +105,22 @@ function register_search_stats(): void
 function statistics_settings(array $settings, string $lang): void
 {
     ?>
-    <label><input type="checkbox" name="<?= esc_attr(OPTION) ?>[search_statistics]" value="1" <?php checked(!empty($settings['search_statistics'])); ?>> <?= esc_html(label($lang, 'Enable search statistics')) ?></label>
+    <label><input type="checkbox" name="<?= esc_attr(OPTION) ?>[search_statistics]" value="1" <?php checked(!empty($settings['search_statistics'])); ?>> <?= esc_html(label($lang, 'Enable search and usage statistics')) ?></label>
     <p><?= esc_html(label($lang, 'Counts and recognized search phrases are stored locally for 30 days. Unknown words and possible personal information are counted without the phrase. No visitor identifiers or raw text are sent to Google.')) ?></p>
+    <p><?= esc_html(label($lang, 'Includes page suggestions, action clicks and answer ratings. No visitor identifiers are stored.')) ?></p>
     <?php
 }
 
 function statistics_report(string $lang): void
 {
     if (!current_user_can('manage_options')) return;
+    insights_report($lang);
     prune_search_stats(); global $wpdb;
     $rows = get_option('sa_search_stats_schema') === '1'
         ? $wpdb->get_results('SELECT * FROM ' . search_stats_table() . ' ORDER BY hits DESC, day DESC LIMIT 100', ARRAY_A) : [];
     echo '<h2>' . esc_html(label($lang, 'Searches in the last 30 days')) . '</h2>';
-    if (!$rows) { echo '<p>' . esc_html(label($lang, 'No searches yet.')) . '</p>'; return; }
-    echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html(label($lang, 'Searches in the last 30 days')) . '</caption><thead><tr>';
+    if (!$rows) { echo '<p>' . esc_html(label($lang, 'No searches yet.')) . '</p>'; editorial_report($lang); return; }
+    echo '<div class="sa-report-scroll" tabindex="0" role="region" aria-label="'.esc_attr(label($lang,'Searches in the last 30 days')).'"><table class="widefat striped"><caption class="screen-reader-text">' . esc_html(label($lang, 'Searches in the last 30 days')) . '</caption><thead><tr>';
     foreach (['Question','Language','Result','Count','Date','Delete'] as $column) echo '<th scope="col">' . esc_html(label($lang, $column)) . '</th>';
     echo '</tr></thead><tbody>';
     foreach ($rows as $row) {
@@ -124,7 +129,7 @@ function statistics_report(string $lang): void
         foreach (['lang','outcome','hits','day'] as $field) echo '<td>' . esc_html($field === 'outcome' ? label($lang, $outcomes[$row[$field]] ?? 'No results') : $row[$field]) . '</td>';
         echo '<td>'; search_stats_delete_form((int) $row['id'], $lang); echo '</td></tr>';
     }
-    echo '</tbody></table>'; search_stats_delete_form(0, $lang);
+    echo '</tbody></table></div>'; search_stats_delete_form(0, $lang); editorial_report($lang);
 }
 
 function search_stats_delete_form(int $id, string $lang): void
@@ -132,6 +137,6 @@ function search_stats_delete_form(int $id, string $lang): void
     ?><form method="post" action="<?= esc_url(admin_url('admin-post.php')) ?>">
         <input type="hidden" name="action" value="sa_delete_search_stats"><input type="hidden" name="stat_id" value="<?= $id ?>">
         <?php wp_nonce_field('sa_delete_search_stats'); ?>
-        <button class="button" type="submit"><?= esc_html(label($lang, $id ? 'Delete' : 'Delete all search statistics')) ?></button>
+        <button class="button" type="submit"><?= esc_html(label($lang, $id ? 'Delete' : 'Delete all statistics')) ?></button>
     </form><?php
 }

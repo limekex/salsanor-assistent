@@ -1,0 +1,260 @@
+{
+  "version": "0.11.1",
+  "date": "2026-12-09",
+  "passed": true,
+  "reviewBase": "424048dcde5f23d1af5c129bf7cc7cfddb9dbf7d",
+  "beforePHP": {
+    "passed": false,
+    "checks": [
+      {
+        "name": "Language hook failure is reported",
+        "passed": true
+      },
+      {
+        "name": "Failed language assignment leaves no orphan draft",
+        "passed": false
+      },
+      {
+        "name": "Retry succeeds after language service recovers",
+        "passed": false
+      },
+      {
+        "name": "Rejected synonym save cannot report success when defaults are added",
+        "passed": false
+      },
+      {
+        "name": "Rejected save preserves existing synonyms",
+        "passed": true
+      }
+    ]
+  },
+  "beforeBrowser": {
+    "passed": false,
+    "checks": [
+      {
+        "name": "Removing an expired rating preserves focus in the dialog",
+        "passed": false
+      },
+      {
+        "name": "Returning to page context is not counted as whole-site search",
+        "passed": false
+      },
+      {
+        "name": "A pending vote cannot be counted twice",
+        "passed": true
+      },
+      {
+        "name": "Thanks replaces caption and icons",
+        "passed": true
+      }
+    ]
+  },
+  "afterPHP": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "Language hook failure is reported",
+        "passed": true
+      },
+      {
+        "name": "Failed language assignment leaves no orphan draft",
+        "passed": true
+      },
+      {
+        "name": "Retry succeeds after language service recovers",
+        "passed": true
+      },
+      {
+        "name": "Rollback preserves a draft changed by another integration",
+        "passed": true
+      },
+      {
+        "name": "Rejected synonym save cannot report success when defaults are added",
+        "passed": true
+      },
+      {
+        "name": "Rejected save preserves existing synonyms",
+        "passed": true
+      }
+    ]
+  },
+  "afterBrowser": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "Removing an expired rating preserves focus in the dialog",
+        "passed": true
+      },
+      {
+        "name": "Returning to page context is not counted as whole-site search",
+        "passed": true
+      },
+      {
+        "name": "A pending vote cannot be counted twice",
+        "passed": true
+      },
+      {
+        "name": "Thanks replaces caption and icons",
+        "passed": true
+      }
+    ]
+  },
+  "insightsPHP": {
+    "passed": true,
+    "checks": 134,
+    "notes": [
+      "Isolated WordPress/SQLite with modeled WPML; no production changes."
+    ]
+  },
+  "insightsBrowser": {
+    "passed": true,
+    "checks": [
+      "Visible context, dedupe, keyboard rating, bounded external schema and cached opt-out nb",
+      "Visible context, dedupe, keyboard rating, bounded external schema and cached opt-out en",
+      "Visible context, dedupe, keyboard rating, bounded external schema and cached opt-out es",
+      "Real admin nonce submission, wrong-language rejection, searchable FAQ linking and desktop/mobile reports"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "view": "rating",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "nb",
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "view": "rating",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "view": "rating",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "view": "answer",
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "view": "admin",
+        "width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "view": "admin",
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "scopeReview": {
+    "passed": true,
+    "checks": [
+      {
+        "lang": "nb",
+        "scenario": "expiry"
+      },
+      {
+        "lang": "nb",
+        "scenario": "unpublished"
+      },
+      {
+        "lang": "nb",
+        "scenario": "cached"
+      },
+      {
+        "lang": "nb",
+        "scenario": "refresh"
+      },
+      {
+        "lang": "en",
+        "scenario": "expiry"
+      },
+      {
+        "lang": "en",
+        "scenario": "unpublished"
+      },
+      {
+        "lang": "en",
+        "scenario": "cached"
+      },
+      {
+        "lang": "en",
+        "scenario": "refresh"
+      },
+      {
+        "lang": "es",
+        "scenario": "expiry"
+      },
+      {
+        "lang": "es",
+        "scenario": "unpublished"
+      },
+      {
+        "lang": "es",
+        "scenario": "cached"
+      },
+      {
+        "lang": "es",
+        "scenario": "refresh"
+      }
+    ],
+    "failures": [],
+    "pageErrors": []
+  },
+  "syntax": {
+    "passed": true,
+    "phpFiles": 21,
+    "jsFiles": 18,
+    "gitDiffCheck": true
+  },
+  "releaseBuild": {
+    "passed": true,
+    "checks": [
+      "Hidden directories and development files excluded",
+      "Header/constant consistency",
+      "Runtime contract consistency",
+      "No stale plugin cache URLs",
+      "Matching orchestra/Rive versions",
+      "Failed validation preserves prior ZIP",
+      "Reproducible ZIP after timestamp changes"
+    ],
+    "sha256": "93a6fef1307b0e90239ad58587a2e71dea70d18e4a2a4bc40c70124ba88c6787"
+  },
+  "package": {
+    "file": "salsanor-assistent-v0.11.1.zip",
+    "bytes": 19325024,
+    "files": 221,
+    "sha256": "93a6fef1307b0e90239ad58587a2e71dea70d18e4a2a4bc40c70124ba88c6787",
+    "allFilesMatchSource": true,
+    "installedInProduction": false
+  },
+  "limitations": [
+    "No production installation or merge; user visual review pending.",
+    "Local isolated WordPress/SQLite with modeled WPML/RegiNor and controlled browser responses.",
+    "No new physical mobile, VoiceOver or NVDA approval; 8 axe audits have no reported violations but incomplete color-contrast checks remain.",
+    "Actual commercial integrations, production LiteSpeed/Cloudflare and concurrent MySQL behavior remain unverified."
+  ],
+  "temporaryFixtureRemoved": true
+}
