@@ -5,6 +5,15 @@ namespace SalsaNor\Assistant;
 
 const INVITATION_TYPES = ['help' => 'Help on this page', 'fact' => 'Did you know?', 'activity' => 'Upcoming activity'];
 const INVITATION_SOURCES = ['page' => 'Public page', 'course' => 'Course detail', 'period' => 'Course period', 'event' => 'Event occurrence'];
+const INVITATION_LIMITS = [
+    'delay_seconds' => [45, 3600, 45, 'Visible seconds before invitation'],
+    'max_per_session' => [1, 3, 1, 'Maximum invitations per session'],
+    'cooldown_hours' => [1, 720, 24, 'Hours between invitations across visits'],
+    'max_per_week' => [1, 7, 2, 'Maximum invitations in seven days'],
+    'repeat_days' => [1, 180, 30, 'Days before repeating the same invitation'],
+    'dismiss_days' => [1, 180, 7, 'Days without invitations after Not now'],
+    'display_seconds' => [10, 60, 20, 'Seconds before an invitation closes automatically'],
+];
 const INVITATION_REASONS = [
     'selected' => 'An invitation was selected.', 'disabled' => 'The invitation pilot is off.',
     'assistant_disabled' => 'The assistant is disabled.', 'context' => 'This page is excluded or has no validated page context.',
@@ -17,7 +26,7 @@ const INVITATION_REASONS = [
 
 function invitation_defaults(): array
 {
-    return ['enabled' => false, 'delay_seconds' => 45, 'max_per_session' => 1, 'pilot_pages' => [], 'messages' => []];
+    return ['enabled' => false, 'pilot_pages' => [], 'messages' => []] + array_map(static fn ($rule) => $rule[2], INVITATION_LIMITS);
 }
 
 /** Reject both nonexistent and ambiguous Oslo wall times rather than silently shifting an editor's schedule. */
@@ -51,8 +60,7 @@ function validate_invitations(mixed $input): array
     if (!is_array($input) || array_diff(array_keys($input), array_keys(invitation_defaults()))) throw new \InvalidArgumentException('settings');
     $clean = invitation_defaults();
     $clean['enabled'] = invitation_boolean($input['enabled'] ?? false);
-    $clean['delay_seconds'] = invitation_integer($input['delay_seconds'] ?? 45, 45, 3600);
-    $clean['max_per_session'] = invitation_integer($input['max_per_session'] ?? 1, 1, 3);
+    foreach (INVITATION_LIMITS as $key => [$min, $max, $default]) $clean[$key] = invitation_integer($input[$key] ?? $default, $min, $max);
     $pages = $input['pilot_pages'] ?? []; $rows = $input['messages'] ?? [];
     if (!is_array($pages) || count($pages) > 50 || !is_array($rows) || count($rows) > 30) throw new \InvalidArgumentException('limit');
     foreach ($pages as $id) {
@@ -63,7 +71,7 @@ function validate_invitations(mixed $input): array
     if ($clean['enabled'] && !$clean['pilot_pages']) throw new \InvalidArgumentException('pilot');
     $seen = [];
     foreach ($rows as $row) {
-        if (!is_array($row) || array_diff(array_keys($row), ['id', 'enabled', 'type', 'lang', 'target_type', 'target_page_id', 'text', 'action_label', 'from', 'until', 'priority', 'source_type', 'page_id', 'period_id', 'group_id', 'occurrence_id'])) throw new \InvalidArgumentException('message');
+        if (!is_array($row) || array_diff(array_keys($row), ['id', 'enabled', 'type', 'lang', 'target_type', 'target_page_id', 'text', 'action_label', 'action_type', 'from', 'until', 'priority', 'source_type', 'page_id', 'period_id', 'group_id', 'occurrence_id'])) throw new \InvalidArgumentException('message');
         $id = $row['id'] ?? '';
         if (!is_string($id) || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $id) || isset($seen[$id])) throw new \InvalidArgumentException('id');
         $seen[$id] = true; $type = $row['type'] ?? ''; $lang = $row['lang'] ?? ''; $target = $row['target_type'] ?? 'any';
@@ -87,6 +95,9 @@ function validate_invitations(mixed $input): array
         $source = $type === 'help' ? 'none' : ($type === 'fact' ? 'page' : ($row['source_type'] ?? ''));
         if (!is_string($source) || ($type === 'fact' && $source !== 'page') || ($type === 'activity' && !in_array($source, ['course', 'period', 'event'], true))) throw new \InvalidArgumentException('source');
         $item['source_type'] = $source;
+        $action = $row['action_type'] ?? 'source';
+        if (!in_array($action, ['source', 'registration'], true)) throw new \InvalidArgumentException('action');
+        $item['action_type'] = $source === 'course' ? $action : 'source';
         $required = match ($source) { 'page' => ['page_id'], 'period' => ['period_id'], 'course' => ['period_id', 'group_id'], 'event' => ['occurrence_id'], default => [] };
         foreach (['page_id', 'period_id', 'group_id', 'occurrence_id'] as $key) $item[$key] = in_array($key, $required, true) ? invitation_integer($row[$key] ?? null, 1, PHP_INT_MAX) : 0;
         $clean['messages'][] = $item;
@@ -99,6 +110,7 @@ function select_invitation(array $settings, array $context, string $lang, \DateT
 {
     $time = $clock->getTimestamp();
     $result = ['schema' => 1, 'now' => $time, 'expires_at' => $time + 60, 'invitation' => null, 'reason' => 'empty', 'candidates' => [],
+        'enabled' => $settings['enabled'], 'policy' => array_intersect_key($settings, INVITATION_LIMITS),
         'delay_seconds' => $settings['delay_seconds'], 'max_per_session' => $settings['max_per_session']];
     if (!$settings['enabled']) return array_replace($result, ['reason' => 'disabled']);
     if (($context['source'] ?? '') === 'excluded' || !isset(CONTEXT_TYPES[$context['type'] ?? '']) || $context['type'] === 'exclude'
@@ -136,6 +148,7 @@ function select_invitation(array $settings, array $context, string $lang, \DateT
                         $reason = 'selected'; $result['reason'] = 'selected';
                         $result['invitation'] = ['id' => $row['id'], 'type' => $row['type'], 'lang' => $lang, 'text' => $message,
                             'action' => array_replace($source['action'], ['label' => $row['action_label']])];
+                        $result['invitation']['revision'] = hash('sha256', wp_json_encode([$row, $source['starts_at'] ?? null, $result['invitation']]));
                     }
                 }
             }
@@ -188,7 +201,14 @@ function invitation_source(array $row, array $context, \DateTimeImmutable $clock
             ? $routes::url($row['period_id'], null, $code) : add_query_arg('rnl_period', $row['period_id'], context_permalink($page->ID, $code));
     }
     if (!$start || strtotime($start) <= $time || !context_url($url, $code)) return null;
-    return $result + ['starts_at' => $start, 'action' => ['kind' => 'link', 'url' => $url]];
+    $action = ['kind' => 'link', 'url' => $url];
+    if ($row['source_type'] === 'course' && ($row['action_type'] ?? 'source') === 'registration') {
+        // A closed/full/waitlisted course must never advertise an immediate registration.
+        $registration = https_url((string) ($group['registration_url'] ?? ''));
+        if (!in_array($group['status'] ?? '', ['available', 'external'], true) || !$registration) return null;
+        $action = ['kind' => 'registration', 'url' => $registration];
+    }
+    return $result + ['starts_at' => $start, 'action' => $action];
 }
 
 /** Preview only: all adapters see the same chosen time; global clock is always restored. */
@@ -205,6 +225,8 @@ function invitation_preview(array $config, string $url, string $lang, string $co
 
 function register_invitation_routes(): void
 {
+    register_rest_route(REST, '/invitations', ['methods' => 'POST', 'permission_callback' => '__return_true',
+        'callback' => __NAMESPACE__ . '\\invitation_response']);
     register_rest_route(REST, '/invitations/preview', ['methods' => 'POST',
         'permission_callback' => static fn () => current_user_can('manage_options'),
         'callback' => static function (\WP_REST_Request $request) {
@@ -218,4 +240,27 @@ function register_invitation_routes(): void
             if (!context_url($body['url'], $code)) return response(['error' => 'invalid_invitation_page'], 400);
             return with_site_language($code, static fn () => response(invitation_preview($config, $body['url'], $lang, $code, $clock)));
         }]);
+}
+
+/** No visitor history is accepted. A pinned ID is revalidated before following an action. */
+function invitation_response(\WP_REST_Request $request): \WP_REST_Response
+{
+    $body = $request->get_json_params();
+    if (strlen($request->get_body()) > 3072 || !is_array($body) || array_diff(array_keys($body), ['url', 'lang', 'id'])
+        || !is_string($body['url'] ?? null) || strlen($body['url']) > 2048 || !is_string($body['lang'] ?? null)
+        || !preg_match('/^(?:nb|no|en|es)(?:[-_][a-z0-9]{2,8})*$/iD', $body['lang'])
+        || (isset($body['id']) && (!is_string($body['id']) || !preg_match('/^[a-zA-Z0-9_-]{1,64}$/D', $body['id'])))) return response(['error' => 'invalid_invitation_request'], 400);
+    $settings = options();
+    $allowed = !empty($settings['enabled']) && match ($settings['audience']) {
+        'everyone' => true, 'logged_in' => is_user_logged_in(), 'admins' => current_user_can('manage_options'), default => false,
+    };
+    try { $config = validate_invitations($settings['invitations']); }
+    catch (\InvalidArgumentException) { $config = invitation_defaults(); }
+    if (!$allowed) $config['enabled'] = false;
+    if (isset($body['id'])) $config['messages'] = array_values(array_filter($config['messages'], static fn ($row) => $row['id'] === $body['id']));
+    return localized_response($request, static function ($lang, $code) use ($body, $config) {
+        $data = select_invitation($config, resolve_page_context($body['url'], $lang, $code), $lang, now(), __NAMESPACE__ . '\\invitation_source');
+        unset($data['candidates']);
+        return response($data);
+    });
 }

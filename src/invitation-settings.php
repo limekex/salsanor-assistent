@@ -44,30 +44,37 @@ function invitation_fields(array $row, string $index, string $lang): void
         <label class="sa-field" data-inv-source <?= $type === 'activity' ? '' : 'hidden' ?>><?= esc_html(label($lang, 'Activity source')) ?>
             <select name="<?= esc_attr($base . '[source_type]') ?>" data-inv-key="source_type" <?= $type === 'activity' ? '' : 'disabled' ?>><?php choices(array_diff_key(INVITATION_SOURCES, ['page' => true]), $source, $lang); ?></select>
         </label>
+        <label class="sa-field" data-inv-action-type <?= $type === 'activity' && $source === 'course' ? '' : 'hidden' ?>><?= esc_html(label($lang, 'Course invitation action')) ?>
+            <select name="<?= esc_attr($base . '[action_type]') ?>" data-inv-key="action_type" <?= $type === 'activity' && $source === 'course' ? '' : 'disabled' ?>><?php choices(['source' => 'Course details', 'registration' => 'Register'], $row['action_type'] ?? 'source', $lang); ?></select>
+        </label>
         <?php foreach (['page_id' => 'Public page', 'period_id' => 'RegiNor period ID', 'group_id' => 'RegiNor group ID', 'occurrence_id' => 'TEC occurrence ID'] as $key => $title): ?>
             <div data-inv-reference="<?= esc_attr($key) ?>" <?= in_array($key, $active, true) ? '' : 'hidden' ?>><?php invitation_picker($base . '[' . $key . ']', $prefix . $key, $key, $title, (int) ($row[$key] ?? 0), $lang, $key, !in_array($key, $active, true)); ?></div>
         <?php endforeach; ?>
         </div>
         <p data-inv-action-help <?= $type === 'help' ? '' : 'hidden' ?>><?= esc_html(label($lang, 'The action opens help for the current page.')) ?></p>
         <p data-inv-action-link <?= $type !== 'help' ? '' : 'hidden' ?>><?= esc_html(label($lang, 'The action opens the current public source page.')) ?></p>
+        <p data-inv-action-registration hidden><?= esc_html(label($lang, 'Registration invitations appear only while the selected course has an open registration link.')) ?></p>
         <button type="button" class="button" data-remove-invitation><?= esc_html(label($lang, 'Remove invitation')) ?></button>
     </fieldset><?php
 }
 
 function invitation_settings(array $settings, string $lang): void
 {
-    $config = $settings['invitations'];
-    ?><p><?= esc_html(label($lang, 'Setup and preview only. Invitations are not shown to visitors in this version.')) ?></p>
+    $config = array_replace(invitation_defaults(), $settings['invitations']);
+    ?><p><?= esc_html(label($lang, 'Invitations appear only on selected pilot pages. Frequency limits also apply on later visits in the same browser.')) ?></p>
     <div data-invitation-settings data-context-rules data-lookup-url="<?= esc_url(rest_url(REST . '/context/lookup')) ?>" data-nonce="<?= esc_attr(wp_create_nonce('wp_rest')) ?>"
         data-lookup-text="<?= esc_attr(wp_json_encode(array_combine(['placeholder', 'loading', 'empty', 'error', 'choose', 'count', 'more', 'missing'], array_map(static fn ($text) => label($lang, $text),
             ['Search by ID or name', 'Loading …', 'No results', 'Could not load choices. Try again.', 'Choose a result or clear the field.', '{count} results. Use arrow keys and Enter to choose.', 'Show more results', 'Saved ID is currently unavailable.'])))) ?>">
         <section class="sa-settings-box">
             <h2><?= esc_html(label($lang, 'Invitation pilot')) ?></h2>
-            <label class="sa-switch"><input type="checkbox" data-inv-setting="enabled" name="<?= esc_attr(OPTION) ?>[invitations][enabled]" value="1" <?= checked($config['enabled'], true, false) ?>> <?= esc_html(label($lang, 'Enable the pilot in preview')) ?></label>
+            <label class="sa-switch"><input type="checkbox" data-inv-setting="enabled" name="<?= esc_attr(OPTION) ?>[invitations][enabled]" value="1" <?= checked($config['enabled'], true, false) ?>> <?= esc_html(label($lang, 'Enable invitation pilot')) ?></label>
             <div class="sa-field-grid">
-                <label class="sa-field"><?= esc_html(label($lang, 'Visible seconds before invitation')) ?><input type="number" min="45" max="3600" required data-inv-setting="delay_seconds" name="<?= esc_attr(OPTION) ?>[invitations][delay_seconds]" value="<?= (int) $config['delay_seconds'] ?>"></label>
-                <label class="sa-field"><?= esc_html(label($lang, 'Maximum invitations per session')) ?><input type="number" min="1" max="3" required data-inv-setting="max_per_session" name="<?= esc_attr(OPTION) ?>[invitations][max_per_session]" value="<?= (int) $config['max_per_session'] ?>"></label>
+                <?php foreach (INVITATION_LIMITS as $key => [$min, $max, $default, $title]): ?>
+                <label class="sa-field"><?= esc_html(label($lang, $title)) ?><input type="number" min="<?= $min ?>" max="<?= $max ?>" required data-inv-setting="<?= esc_attr($key) ?>" name="<?= esc_attr(OPTION . '[invitations][' . $key . ']') ?>" value="<?= (int) $config[$key] ?>"></label>
+                <?php endforeach; ?>
             </div>
+            <p><?= esc_html(label($lang, 'All limits apply together. A session ends after 30 minutes without an active page. Not now also ends invitations for that session; Turn off tips lasts until the visitor enables them again.')) ?></p>
+            <p><?= esc_html(label($lang, 'Limits are stored locally without a visitor identifier. They are shared across tabs on this origin, not across browsers, devices or language domains. Clearing browser storage resets them. If reliable storage is unavailable, invitations stay off.')) ?></p>
             <p><?= esc_html(label($lang, 'Choose each pilot page explicitly, including each translation. A page type alone never enables invitations across the site.')) ?></p>
             <div data-pilot-pages><?php foreach ($config['pilot_pages'] as $index => $id) invitation_pilot_row((int) $id, (string) $index, $lang); ?></div>
             <button type="button" class="button" data-add-pilot><?= esc_html(label($lang, 'Add pilot page')) ?></button>

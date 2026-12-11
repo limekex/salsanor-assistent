@@ -6,7 +6,7 @@ Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fr
 
 ## Under arbeid: sidebevisste invitasjoner (#6)
 
-Arbeidsgrenen har en egen innstillingsfane med søkbare pilotmål, kondisjonelle kilder, språk, Oslo-tidsrom og prioritet. Administrator kan forhåndsvise ulagrede budskap med ferske offentlige kilder uten å lagre eller måle. Piloten er av som standard. Besøksboblen, økter og måling gjenstår; ingen invitasjoner vises til besøkende. Dette er ikke en ny release. Se [omfang, kontrakt og lokale kontroller](docs/INVITATIONS.md).
+Testkandidat **0.12.0** viser automatiske små snakkebobler med et vink ved assistenten. Innstillingene styrer pilotmål, kilder, språk, tidsrom og hvor ofte invitasjoner kan vises ved gjentatte besøk. Kurs kan bruke faktisk oppstart/nedtelling og fersk påmeldingslenke. Besøkende kan avvise eller slå av tips og pause figurens bevegelser. Piloten er av som standard. Se [oppsett, kontroller og åpne avvik](docs/INVITATIONS.md). Ingen produksjonsinstallasjon er utført.
 
 ## Nytt i 0.11.1
 
@@ -108,7 +108,7 @@ Easter-egget har en adaptiv konsertscene med alle ti assistenter. Klikk på figu
 
 ## Installering
 
-Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.11.1.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
+Krever WordPress 6.8 og PHP 8.2 eller nyere. Last opp pakkens `salsanor-assistent-v0.12.0.zip` under **Utvidelser → Legg til ny → Last opp utvidelse**. Ved oppgradering velger du å erstatte den installerte versjonen. Utvidelsen leser eksisterende innstillinger fra samme alternativ i WordPress. Ved bruk av sidecache/CDN, følg [oppgraderings- og cacheveiledningen](CACHE.md).
 
 RegiNor Lite leverer kursresultatene. Ved feil kan besøkende gå videre til kursoversikten eller kontakt. Testversjonen av RegiNor Lite er 0.1.34, commit `206d103f210a82f3a49fff743422e5e818049aa9`.
 

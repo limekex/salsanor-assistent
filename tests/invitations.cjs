@@ -13,6 +13,8 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   const root=page.locator('[data-invitation-settings]'),preview=page.locator('[data-invitation-preview]');
   assert.equal(await root.locator('[data-inv-setting="enabled"]').isChecked(),false);
   assert.equal(await root.locator('[data-inv-setting="delay_seconds"]').inputValue(),'45');
+  const limits={cooldown_hours:48,max_per_week:3,repeat_days:45,dismiss_days:14,display_seconds:30};
+  for(const [key,value] of Object.entries(limits))await root.locator('[data-inv-setting="'+key+'"]').fill(String(value));
   const pick=async(field,id)=>{
    const input=field.locator('[role="combobox"]');await input.fill(String(id));await field.getByRole('option').filter({hasText:'#'+id+' ·'}).waitFor();
    await input.press('ArrowDown');await input.press('Enter');assert.ok((await input.inputValue()).startsWith('#'+id+' ·'));
@@ -28,7 +30,9 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   await field('type').selectOption('activity');await field('source_type').selectOption('event');
   assert.deepEqual(await row.locator('[data-inv-reference]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.invReference)),['occurrence_id']);
   await field('source_type').selectOption('course');assert.deepEqual(await row.locator('[data-inv-reference]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.invReference)),['period_id','group_id']);
+  assert.equal(await field('action_type').isVisible(),true);await field('action_type').selectOption('registration');assert.equal(await row.locator('[data-inv-action-registration]').isVisible(),true);
   await field('source_type').selectOption('period');assert.deepEqual(await row.locator('[data-inv-reference]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.invReference)),['period_id']);
+  assert.equal(await field('action_type').isVisible(),false);
   await field('type').selectOption('help');
   await preview.locator('[name="lang"]').selectOption('nb');await preview.locator('[name="url"]').fill(fixture.pages.nb.url);await preview.locator('[name="at"]').fill('2026-12-11T12:00');
   const submit=preview.locator('[type="submit"]');
@@ -49,6 +53,8 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   await page.waitForFunction(()=>document.querySelector('[data-inv-reference="page_id"] [role="combobox"]').value.includes('Invitation browser nb'));
   assert.equal(await field('id').inputValue(),firstId,'ID survives save');
   assert.equal(await root.locator('[data-pilot-page]').count(),3);
+  for(const [key,value] of Object.entries(limits))assert.equal(await root.locator('[data-inv-setting="'+key+'"]').inputValue(),String(value));
+  checks.push('Revisit limits survive Settings API save; registration action appears only for a course group');
   checks.push('Actual Settings API save, stable ID, keyboard pickers, conditional fields and three preview languages');
   // Cookie authentication still requires a REST nonce; the HTTP layer is not bypassed.
   const auth=await preview.evaluate(async form=>{

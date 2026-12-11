@@ -1,77 +1,63 @@
-# Sidebevisste invitasjoner – arbeidsplan for #6
+# Sidebevisste invitasjoner – #6
 
-Arbeid åpnet 11. desember 2026 på `feat/context-invitations`, fra merget 0.11.1 / `7927bc8092e63412b5b5d1e55c8edae1d3b7e62c`. [Issue #6](https://github.com/limekex/salsanor-assistent/issues/6) og [draft-PR #22](https://github.com/limekex/salsanor-assistent/pull/22) er fortsatt åpne. Innstillinger, servervalg og administratorforhåndsvisning er implementert på arbeidsgrenen. Besøksøkter, boble, undertrykking, bevegelsesvalg og invitasjonsmåling er ikke implementert. Ingen invitasjoner vises til besøkende, og ingen produksjonsinstallasjon eller ny release er utført.
+Testkandidat **0.12.0**, 11. desember 2026, på `feat/context-invitations`. [Issue #6](https://github.com/limekex/salsanor-assistent/issues/6) og [draft-PR #22](https://github.com/limekex/salsanor-assistent/pull/22) er åpne. Innstillinger, forhåndsvisning, automatisk besøksboble, frekvensgrenser, brukerpreferanser og avgrenset måling er implementert. Ingen produksjonsinstallasjon er utført.
 
-## Implementert i første del
+## Oppførsel for besøkende
 
-Under **Innstillinger → SalsaNor-assistent → Invitasjoner** finnes søkbare pilotmål, kondisjonelle kildefelt og tre budskapstyper. **Hjelp på siden** åpner sidehjelp når besøksdelen er implementert. **Visste du at …?** peker til en offentlig side. **Kommende aktivitet** henter start fra en RegiNor-gruppe/-periode eller en konkret TEC-forekomst og peker til gjeldende kildeside. Dette er en planlagt handling som vises som tekst i forhåndsvisningen; forhåndsvisningen åpner ikke et besøkspanel eller måler klikk.
+En liten snakkeboble vises ved figuren etter den valgte ventetiden. Figuren vinker én gang når boblen vises. Boblen har tre ikonknapper: ekstern lenke for påmelding/kildelenke (snakkeboble for hjelp), slumremåne for **Ikke nå** og overstrøket bjelle for **Slå av tips**. Knappene har skjermlesernavn, forklarende tittel, synlig fokus og minst 44 × 44 CSS-piksler trykkflate. Den åpner ikke hjelpemodalen, flytter ikke fokus og spiller ikke lyd automatisk. Vanlig klikk på assistenten åpner fortsatt hjelpen. Bruk av hjelpen eller orkesteret stopper videre invitasjoner på dokumentet og i besøksøkten.
 
-| Regel | Nåværende kontrakt |
-|---|---|
-| Pilot | Av som standard. Hver side-ID og hver oversettelse må velges eksplisitt. Sidetype alene aktiverer aldri hele nettstedet. Ukjent/utelatt kontekst avvises. |
-| Ventetid og frekvens | 45–3600 synlige sekunder; 1–3 invitasjoner per økt, standard 1. Verdiene valideres og returneres; økthåndtering gjenstår. |
-| Omfang | Maksimalt 50 pilotsider og 30 budskap. 240 tegn per budskap, 60 på handlingsknappen. Ren tekst uten HTML. |
-| Språk | Egen tekst og knappetekst per budskap på norsk, engelsk eller spansk. Ingen automatisk norsk reserve. En koblet WordPress-side kan bruke en eksplisitt WPML-oversettelse. |
-| Tid | Påkrevd start/slutt i `Europe/Oslo`, inklusiv start og eksklusiv slutt. Ugyldig dato, manglende time om våren og gjentatt time om høsten avvises. År 2000–2099. |
-| Overlapp | Tillatt. Høyeste prioritet 0–100 velges; stabil ID avgjør lik prioritet. Manglende kilde avvises før en annen godkjent melding vurderes. |
-| Maler | Bare aktivitetsbudskap kan bruke `{date}` og `{days}`. Startdato og kalenderdager kommer fra kilden og beregnes i Oslo, også over midnatt/sommertid. Aktivitetsnavnet skrives redaksjonelt på valgt språk. Ingen automatisk oversettelse av RegiNor-titler. |
-| Kilder | Leses på nytt ved hvert servervalg. Private/passordbeskyttede, avpubliserte, avlyste, utsatte, startet aktivitet og utløpt katalog gir ingen aktivitetsinvitasjon. Tilbakevendende TEC-serie uten konkret forekomst avvises. |
-| Gyldighet | Maksimalt 60 sekunder, ytterligere begrenset av kontekst, kildens frist, planlagt grense, aktivitetsstart og neste Oslo-midnatt. Dette er et servergrunnlag; besøksklienten må fortsatt håndheve fristen og kontrollere ved handling. |
-| Lagring | Én seksjon om gangen. Hele invitasjonsseksjonen beholdes ved valideringsfeil. Andre assistentinnstillinger endres ikke. |
+Boblen bruker en rolig statusannonsering, vanlige tastaturbetjente knapper og synlig fokus. Escape gir samme pause som «Ikke nå». Når en fokusert boble lukkes eller utløper, går fokus tilbake til assistentknappen. Pause/gjenoppta **figurens** bevegelser og slå tips på/av finnes i hjelpedialogens startvisning. Orkesteret beholder sin egen bevegelsespause. Operativsystemets reduserte bevegelse overstyrer vinkingen. En forsinket Rive-innlasting kan ikke vinke for en boble som allerede er borte.
 
-`src/invitations.php` inneholder validering, utvelger med injisert klokke/kildeleser og adapterne. `src/invitation-settings.php` og `assets/invitation-settings.js` gir redigering og forhåndsvisning. `POST /invitations/preview` krever `manage_options` og WordPress REST-autentisering/nonce ved cookiebruk, godtar bare kjente felt og sender `no-store` for nettleser/CDN. Det finnes ingen offentlig invitasjonsrute eller besøksklient i denne delen.
+Fokus i tekstfelt, redigert skjema, åpen dialog/AppMenu/orkester, skjult eller ufokusert fane og utelatt side hindrer visning. Ventetiden starter på nytt etter slike hindringer. Inaktivitet tolkes ikke som bevis på hjelpebehov.
 
-Forhåndsvisningen bruker ulagrede budskap og valgt dato/side/språk, men gjeldende publiserte kilder og lagret sidekontekst. Alle kildeadaptere ser samme klokke; den gjenopprettes også ved feil. Innstillinger og statistikk endres ikke. Den forklarer avslag og konkurrerende budskap; den simulerer ikke besøksteller, tastatur, AppMenu eller orkester. Et gammelt forhåndsvisningssvar forkastes når redaktøren endrer feltene.
+## Innstillinger og anbefalte startverdier
 
-## Verifisering av første del – 11. desember 2026
+Alle grensene gjelder samtidig og kan finjusteres i **Innstillinger → SalsaNor-assistent → Invitasjoner**.
 
-- 89 PHP-kontroller i en disponibel WordPress-installasjon: standarder, ugyldige felt, stabil prioritering, start/slutt, begge sommertidsovergangene, midnatt, tre språk, sideutelatelse, avpublisering/passord, avlysning/utsettelse, kildefeil/utløp, seksjonslagring, REST-tilgang, cache-headere og forhåndsvisning uten måling/lagring.
-- Chrome: faktisk Settings API-lagring, stabile ID-er, søkbare valg med piltaster/Enter, kondisjonelle kildefelt, tre språk, noncekrav, forkasting av forsinkede svar og fokus etter sletting. To axe-kontroller, på 1280 og 390 CSS-piksler, uten registrerte brudd. Ingen JavaScript-feil. Axe oppgir uavklarte `color-contrast`-punkter; ingen manuell kontrast-/skjermlesergodkjenning er gitt.
-- 23 PHP-filer og den nye JavaScript-filen er syntakskontrollert; 41 eksisterende sesongkontroller er bestått.
-- WordPress og TEC er faktiske lokale installasjoner. RegiNor/WPML bruker syntetiske kontrakter i serverprøven. Ekte RegiNor/WPML/TEC Pro, produksjonscache, fysisk mobil og VoiceOver/NVDA er ikke godkjent gjennom disse prøvene. Automatisk axe er ikke manuell tilgjengelighetsgodkjenning.
+| Innstilling | Standard | Tillatt |
+|---|---:|---:|
+| Synlig ventetid | 45 sekunder | 45–3600 |
+| Maksimum per økt | 1 | 1–3 |
+| Mellom invitasjoner, også nye besøk | 24 timer | 1–720 |
+| Maksimum i rullerende sju dager | 2 | 1–7 |
+| Før samme budskap kan gjentas | 30 dager | 1–180 |
+| Pause etter «Ikke nå» | 7 dager | 1–180 |
+| Automatisk lukking | 20 sekunder | 10–60 |
 
-Tester: `tests/invitations.php`, `tests/invitations.cjs` og den gjenopprettbare `tests/invitations-fixture.php`. Kjør bare mot `/tmp/salsanor-phase-b-wp` med `tests/phase-b-fixture.php` midlertidig som MU-plugin. Nettlesertesten krever testkontoen i `/tmp/sa-phase-b-account.json`, lokal server på port 9418 og `php tests/invitations-fixture.php setup` før kjøring. Avslutt alltid med `php tests/invitations-fixture.php cleanup` og fjern MU-fixturen. Maskinlesbare resultater skrives under `verification/invitations/` (ikke versjonert). Denne kjøringens resultater er også samlet i [kontrollrapporten](invitations-checks.json).
+Økten utløper etter 30 minutter uten at en tillatt, aktiv side vedlikeholder den. «Ikke nå» avslutter også invitasjoner i økten. «Slå av tips» varer til besøkende eksplisitt slår dem på igjen. Gjenaktivering nullstiller ikke avvisning eller frekvensgrenser. Automatisk lukking pauses ved hover/fokus, men offentlig kildes gyldighetsfrist gjelder fortsatt.
 
-## Første leveranse
+Bare budskap-ID, lokale visningstidspunkter, tellere, avvisning og preferanser lagres i nettleseren; ingen besøksidentifikator, URL, søkefrase eller språkprofil. Samme origin deler historikk på tvers av sider og faner. `localStorage` og Web Locks brukes til atomisk reservasjon før visning. Hvis lagring eller koordinering svikter, vises ingen automatiske tips. Oppføringene begrenses og slettes etter maksimalt 180 dager ved neste bruk. Preferanser varer til de endres/slettes. Andre enheter, nettlesere og separate språkdomener deler ikke grensene; slettet nettleserlagring nullstiller dem.
 
-Redaktøren skal kunne lage tre typer invitasjon: hjelp på siden, «Visste du at …?» og en kommende aktivitet knyttet til en offentlig kursgruppe, kursperiode eller konkret TEC-forekomst. Pilot er av som standard og krever eksplisitt valg av sider. Norsk, engelsk og spansk skal være likeverdige valg. Manglende oversettelse skal kunne forhåndsvises og må ikke kamufleres som innhold på valgt språk.
+## Redaksjonelt oppsett
 
-Besøkende får maksimalt én prioritert, avvisbar boble om gangen. Utgangspunktet er minst 45 sekunder med synlig side og én invitasjon per besøksøkt. Verken ventetid eller inaktivitet skal omtales som bevis på hjelpebehov. «Ikke nå» stopper flere invitasjoner i økten. «Slå av tips» lagrer et eksplisitt lokalt brukerønske og skal ha en synlig måte å slås på igjen.
+Piloten er **av som standard**. Velg hver pilotside og oversettelse eksplisitt. Lag maksimalt 30 budskap og 50 pilotmål. Feltene er søkbare etter ID/navn og viser bare relevante kildevalg.
 
-Ingen automatisk lyd, modalåpning eller fokusflytting. Fokus i tekstfelt, pågående skjema, åpent assistentpanel, AppMenu eller orkester, skjult fane og utelatt side skal stoppe visning. Brukeren skal ha en egen kontroll for bevegelse og tips, også uten operativsystemets valg for redusert bevegelse.
+- **Hjelp på siden:** åpner sidehjelpen når besøkende trykker handlingen.
+- **Visste du at …?:** godkjent tekst med lenke til en offentlig side.
+- **Kommende aktivitet:** dato fra en offentlig RegiNor-gruppe/-periode eller konkret TEC-forekomst. For en kursgruppe velges kursinfo eller direkte påmelding. Direkte påmelding vises bare ved åpen påmelding og gyldig HTTPS-lenke; full/stengt/venteliste gir ingen slik invitasjon. En periode åpner periodeoversikten, hvor brukeren velger kurs.
 
-## Kartlagt gjenbruk og nødvendige endringer
+Eksempel på aktivitetsbudskap: **«Visste du at ny kursrekke starter om bare {days} dager?»** med **«Meld deg på nå»** som knappetekst. Velg riktig kursgruppe og handlingen **Meld meg på** for direkte påmelding. `{date}` gir kildens dato; `{days}` gir kalenderdager til oppstart i Oslo. Navnet på aktiviteten skrives av redaktøren. Ikke lov påmelding i teksten hvis valgt handling bare viser generell informasjon.
 
-| Grunnlag | Gjenbruk / konkret endring |
-|---|---|
-| `src/context.php` | `resolve_page_context()` og `context_public_post()` er grunnlaget for offentlig kilde og sideidentitet. Utelatte/ukjente sider gir ingen invitasjon. |
-| `src/context-help.php` | Gjenbruk validerte kurs-/arrangementsreferanser og handlingsmål; ikke hent dato eller påmeldingslenke fra gammel HTML. |
-| `src/context-lookup.php`, `assets/context-lookup.js` | Bruk søkbare ID-/navnefelt og kondisjonelle felt som resten av administrasjonen. |
-| `src/settings.php`, `src/navigation.php` | Egen innstillingsseksjon med av/på, pilotmål, budskap, språk, tidsrom, prioritet og frekvens. Lagre bare den aktuelle seksjonen. |
-| `src/seasons.php`, `src/cache.php` | Gjenbruk Oslo-klokke og prinsippet om inklusiv start/eksklusiv slutt. Invitasjoner trenger egen overlapp/prioritering, ikke sesongenes generelle forbud mot overlapp. REST-svar må unntas cache og ha frist for gyldighet. |
-| `assets/context.js`, `assets/bubble.js` | Følg rute, språk, gyldighet og synlig skjermareal. Invitasjonen er en egen liten visning ved figuren; den må ikke forveksles med hjelpemodalen. |
-| `assets/shortcuts.js` | Dagens `sa-shortcuts-open` beskriver kjent AppMenu-status. Kontroller også at en meny åpnet utenfor assistenten undertrykker invitasjoner. |
-| `assets/orchestra/modal.js` | Gjenbruk `orchestra_opened` / `orchestra_closed`. Åpning stopper en synlig eller ventende invitasjon. |
-| `assets/mascot.js` | Automatisk pause ved skjult fane og redusert bevegelse finnes. En eksplisitt brukerinnstilling for pause må kobles til både oppstart og hendelser. |
-| `assets/insights.js`, `src/insights.php` | Kategoriene for invitasjon finnes, men dagens klient krever åpen hjelpemodal. Legg til en avgrenset måleflyt for faktisk synlig invitasjon; ikke fjern synlighetskravet for alle hendelser. Adminforhåndsvisning må aldri måles. |
+Hvert budskap har stabil ID, eget språk (norsk/engelsk/spansk), ren tekst på maks. 240 tegn, knappetekst på maks. 60 tegn, mål, Oslo-tidsrom og prioritet 0–100. Høyeste prioritet vinner; stabil ID avgjør lik prioritet. Ingen automatisk oversettelse eller norsk reserve. Start er inklusiv, slutt eksklusiv. Ikke-eksisterende eller tvetydige klokkeslett ved sommertid avvises. Bare aktivitetsbudskap kan bruke `{date}`/`{days}`.
 
-## Implementeringsrekkefølge
+Administrator kan forhåndsvise ulagrede budskap mot publiserte kilder, valgt side, språk og klokke. Dette lagrer ikke innstillinger, besøksdata eller måling. Det simulerer ikke besøkshistorikken. Hele seksjonen beholdes ved ugyldig lagring.
 
-1. **Innstillinger og servervalg – implementert lokalt.** Valider budskapstyper, språk, tidsrom, mål og nødvendige kilde-ID-er. Utvelgeren prøves med styrt klokke: av/på, pilotmål, overlapp, prioritet og gyldig offentlig kilde.
-2. **Forhåndsvisning – implementert lokalt.** Administrator velger side, språk og Oslo-tid og får enten den valgte invitasjonen eller en forståelig grunn til at den ikke kan vises. Tilgang og nonce kontrolleres. Ingen endring av besøksøkt, frekvens eller statistikk.
-3. **Besøksøkt og undertrykking.** Definer og dokumenter øktens varighet og oppførsel på tvers av navigering, faner og bfcache. Lagre bare frekvens/avvisning/preferanser, uten analyseidentifikator. Samtidige faner må reservere visning konsistent. Hvis lagring eller koordinering ikke kan brukes pålitelig, skal automatiske invitasjoner utebli.
-4. **Boble og handling.** Telleverket går bare mens siden er synlig og visning er tillatt. Hent ferskt servervalg rett før visning og valider kilden igjen ved handling. Stopp på utløp, avpublisering, avlysning, manglende kilde og endret rute/språk. Ikke bytt til et oppdiktet reservebudskap.
-5. **Tilgjengelighet og måling.** Legg til tastaturbetjening, rolig annonsering, eksplisitt pause/skjul og gjenopptakelse. Visning/åpning/avvisning telles gjennom de avgrensede hendelsene fra #5, bare når statistikk er aktivert.
+## Kilder, cache og handlinger
 
-Nedtelling og lørdagsdato skal beregnes fra den faktiske kilden i Oslo-tid. Strukturerte fakta må holdes adskilt fra godkjent tekst, slik at feil/utløp ikke etterlater en tilsynelatende gyldig annonse. Maksimal frekvens og tidsgrenser valideres både i administrasjonen og ved visning.
+Offentlig `POST /invitations` godtar bare URL, språk og eventuelt budskap-ID. Serveren bestemmer tid, publisert kilde, mål og tekst. Ingen klienthistorikk eller klientvalgt konfigurasjon godtas. Svar har `no-store` for nettleser/CDN og høyst 60 sekunders gyldighet, kortere ved kildefrist, planlagt grense, oppstart eller Oslo-midnatt. Klienten henter et ferskt svar før visning og kontrollerer samme ID og innholdsrevisjon igjen ved handling. Endret eller avpublisert kilde, avlyst/utsatt/startet aktivitet, utløpt katalog eller feil gir ingen gammel handling.
 
-## Kontroller før klar PR
+Invitasjonsmåling følger eksisterende valg for søkestatistikk: synlig boble, åpning og avvisningskategori. Målingen sender ikke budskapstekst, budskap-ID eller besøks-ID. Serveren kontrollerer offentlig side og aktiv pilot. Adminforhåndsvisning måles aldri.
 
-- Styrt klokke ved start/slutt, Oslo-midnatt og begge sommertidsovergangene; avlysning/avpublisering og kildefeil mellom valg, visning og klikk.
-- To faner, ny side, tilbake fra bfcache, skjult fane, avvist lagring og gjenstart: ingen gjentakelse etter «Ikke nå» og ingen gjenaktivering av «Slå av tips».
-- Aktivt tekstfelt, pågående skjema, faktisk AppMenu og orkester undertrykker visning. Brukeren mister ikke fokus eller skjemainnhold.
-- Tre språk, pilotavgrensning, overlapp og adminforhåndsvisning uten statistikk eller endret besøksøkt.
-- Ekte mobiltastatur, stående/liggende visning, tastatur, VoiceOver og NVDA. Axe alene er ikke full godkjenning.
-- Deaktivering, utløpt HTML bak cache og tilbakeføring dokumenteres. Ny ZIP skal ha kildekontroll, versjon og SHA-256.
+## Verifisering og gjenstående akseptanse
 
-Manuelle integrasjonsavvik fra #3 og leveransen av #5 beholdes synlige. Merge av #21 er godkjenning av kodeleveransen, ikke bevis på at de tidligere uutførte kontrollene er gjennomført. Ingen sjekk markeres bestått uten kontroll.
+Se [kontrollrapport](invitations-checks.json) for utførte kontroller og presise begrensninger. Testene dekker servervalg, tidsgrenser, publisering, påmelding, lagring, besøksgrenser, lokalt WordPress-admin og besøksklienten i Chrome. Rive-hendelser og runtime-kilder er modellert i klientprøven. En separat lokal prøve med faktisk WordPress-kilde og Rive-fil viste boblen med én aktiv figur og lukket hjelpemodal, uten JavaScript-feil; kontrollbildet er inspisert. Automatisk axe og en smal nettleserbredde er ikke manuell skjermleser-/mobilgodkjenning.
+
+Åpne kontroller: faktisk RegiNor/WPML/Avada/TEC Pro på staging, LiteSpeed/Cloudflare, ekte AppMenu, fysisk iOS/Android med skjermtastatur, faktisk bfcache og VoiceOver/NVDA. Visuell Rive-kontroll av vink ved automatisk boble gjenstår. Tidligere uutførte kontroller fra #3/#5 videreføres; ingen markeres bestått uten kontroll.
+
+Kjør bare mot disponibel `/tmp/salsanor-phase-b-wp`, med `tests/phase-b-fixture.php` midlertidig som MU-plugin. `tests/invitations.php` bruker faktisk WordPress/TEC og modellerte RegiNor/WPML-kontrakter. `node tests/invitation-history.mjs` trenger ingen WordPress. For nettleserprøvene: `php tests/invitations-fixture.php setup`, så `node tests/invitations.cjs` og `node tests/invitations-runtime.cjs` i rekkefølge. Avslutt med `php tests/invitations-fixture.php cleanup` og fjern MU-fixturen. Ikke kjør tester som endrer WordPress-innstillinger samtidig med nettleserprøver. Testkonto fra `/tmp/sa-phase-b-account.json`; port 9418.
+
+## Deaktivering og tilbakeføring
+
+Slå av invitasjonspiloten og lagre. Ingen nye tips velges; en allerede synlig boble forsvinner senest ved sin gyldighetsfrist, og handlingen kontrolleres på nytt. Deaktivering av hele assistenten stopper klienten når den mottar fersk utseendestatus; allerede lastet HTML kan ellers ligge igjen til neste sjekk/sidevisning. Tøm sidecache ved pluginbytte som beskrevet i [cacheveiledningen](../CACHE.md).
+
+Tilbakeføring: ta vare på eksisterende innstillinger og forrige ZIP, slå av piloten, installer forrige **0.11.1** og tøm LiteSpeed/Cloudflare. Ny funksjon er bak egen av/på og krever ingen databasemigrasjon. Lokale preferanser/frekvensdata kan bli liggende uten å brukes av den gamle versjonen. Ny test-ZIP er versjonert og har separat SHA-256-fil; bygging er ikke produksjonsinstallasjon.

@@ -10,6 +10,17 @@ const LANGUAGES = ['nb' => 'Norwegian', 'en' => 'English', 'es' => 'Spanish'];
 // The English source also identifies the string in WPML String Translation.
 const STRING_CONTEXT = 'SalsaNor-assistent';
 const BOKMAL = [
+    'Invitations appear only on selected pilot pages. Frequency limits also apply on later visits in the same browser.' => 'Invitasjoner vises bare på valgte pilotsider. Frekvensgrensene gjelder også ved senere besøk i samme nettleser.',
+    'Enable invitation pilot' => 'Aktiver invitasjonspilot',
+    'Hours between invitations across visits' => 'Timer mellom invitasjoner på tvers av besøk',
+    'Course invitation action' => 'Handling for kursinvitasjon',
+    'Registration invitations appear only while the selected course has an open registration link.' => 'Påmeldingsinvitasjoner vises bare mens den valgte kursrekken har en åpen påmeldingslenke.',
+    'Maximum invitations in seven days' => 'Maksimalt antall invitasjoner på sju dager',
+    'Days before repeating the same invitation' => 'Dager før samme invitasjon kan gjentas',
+    'Days without invitations after Not now' => 'Dager uten invitasjoner etter «Ikke nå»',
+    'Seconds before an invitation closes automatically' => 'Sekunder før en invitasjon lukkes automatisk',
+    'All limits apply together. A session ends after 30 minutes without an active page. Not now also ends invitations for that session; Turn off tips lasts until the visitor enables them again.' => 'Alle grensene gjelder samtidig. En økt avsluttes etter 30 minutter uten en aktiv side. «Ikke nå» stopper også flere invitasjoner i økten. «Slå av tips» gjelder til besøkende selv aktiverer dem igjen.',
+    'Limits are stored locally without a visitor identifier. They are shared across tabs on this origin, not across browsers, devices or language domains. Clearing browser storage resets them. If reliable storage is unavailable, invitations stay off.' => 'Grensene lagres lokalt uten besøks-ID og deles mellom faner på samme domene. De deles ikke mellom nettlesere, enheter eller språkdomener. Sletting av nettleserdata nullstiller dem. Uten pålitelig lagring vises ingen invitasjoner.',
     'Invitations' => 'Invitasjoner',
     'Invitation' => 'Invitasjon',
     'Help on this page' => 'Hjelp på denne siden',

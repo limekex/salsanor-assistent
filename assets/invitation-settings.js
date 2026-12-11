@@ -16,13 +16,17 @@
         const type = row.querySelector('[data-inv-key="type"]').value, source = row.querySelector('[data-inv-key="source_type"]');
         const active = type === 'help' ? [] : type === 'fact' ? ['page_id'] : source.value === 'event' ? ['occurrence_id'] : source.value === 'period' ? ['period_id'] : ['period_id', 'group_id'];
         source.disabled = type !== 'activity'; row.querySelector('[data-inv-source]').hidden = source.disabled;
+        const action=row.querySelector('[data-inv-key="action_type"]');
+        action.disabled=type!=='activity'||source.value!=='course';row.querySelector('[data-inv-action-type]').hidden=action.disabled;
+        const registration=!action.disabled&&action.value==='registration';
         for (const wrapper of row.querySelectorAll('[data-inv-reference]')) {
             const field = wrapper.querySelector('.sa-context-picker');
             wrapper.hidden = field.hidden = !active.includes(wrapper.dataset.invReference);
         }
         row.querySelector('[data-inv-template]').hidden = type !== 'activity';
         row.querySelector('[data-inv-action-help]').hidden = type !== 'help';
-        row.querySelector('[data-inv-action-link]').hidden = type === 'help';
+        row.querySelector('[data-inv-action-link]').hidden = type === 'help'||registration;
+        row.querySelector('[data-inv-action-registration]').hidden = !registration;
         root.salsanorLookups?.sync(row);
         for (const field of row.querySelectorAll('[data-inv-reference] .sa-context-picker')) {
             const input = field.querySelector('[role="combobox"]') || field.querySelector('input');
@@ -49,7 +53,7 @@
         pilots.append(fragment); root.salsanorLookups?.sync(row); invalidate(); row.querySelector('[role="combobox"],input').focus();
     });
     root.addEventListener('change', event => {
-        if (event.target.matches('[data-inv-key="type"],[data-inv-key="source_type"]')) fields(event.target.closest('[data-invitation]'));
+        if (event.target.matches('[data-inv-key="type"],[data-inv-key="source_type"],[data-inv-key="action_type"]')) fields(event.target.closest('[data-invitation]'));
     });
     root.addEventListener('click', event => {
         const button = event.target.closest('[data-remove-invitation],[data-remove-pilot]'); if (!button) return;

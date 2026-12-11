@@ -4,6 +4,17 @@ namespace SalsaNor\Assistant;
 
 /** Built-in Spanish UI; WPML String Translation can override each source string. */
 const SPANISH = [
+    'Invitations appear only on selected pilot pages. Frequency limits also apply on later visits in the same browser.' => 'Las invitaciones solo aparecen en las páginas piloto seleccionadas. Los límites también se aplican en visitas posteriores desde el mismo navegador.',
+    'Enable invitation pilot' => 'Activar piloto de invitaciones',
+    'Hours between invitations across visits' => 'Horas entre invitaciones entre visitas',
+    'Course invitation action' => 'Acción de la invitación al curso',
+    'Registration invitations appear only while the selected course has an open registration link.' => 'Las invitaciones a inscribirse solo aparecen mientras el curso seleccionado tenga un enlace de inscripción abierto.',
+    'Maximum invitations in seven days' => 'Máximo de invitaciones en siete días',
+    'Days before repeating the same invitation' => 'Días antes de repetir la misma invitación',
+    'Days without invitations after Not now' => 'Días sin invitaciones después de «Ahora no»',
+    'Seconds before an invitation closes automatically' => 'Segundos hasta el cierre automático de una invitación',
+    'All limits apply together. A session ends after 30 minutes without an active page. Not now also ends invitations for that session; Turn off tips lasts until the visitor enables them again.' => 'Todos los límites se aplican a la vez. Una sesión termina tras 30 minutos sin una página activa. «Ahora no» también detiene las invitaciones de esa sesión; «Desactivar consejos» dura hasta que el visitante los active de nuevo.',
+    'Limits are stored locally without a visitor identifier. They are shared across tabs on this origin, not across browsers, devices or language domains. Clearing browser storage resets them. If reliable storage is unavailable, invitations stay off.' => 'Los límites se guardan localmente sin un identificador del visitante y se comparten entre pestañas del mismo origen. No se comparten entre navegadores, dispositivos o dominios de idioma. Borrar los datos del navegador los restablece. Sin almacenamiento fiable no se muestran invitaciones.',
     'Invitations' => 'Invitaciones',
     'Invitation' => 'Invitación',
     'Help on this page' => 'Ayuda en esta página',

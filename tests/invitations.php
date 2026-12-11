@@ -76,6 +76,16 @@ try {
     $period=['id'=>11,'title'=>'Vinter','first'=>$group['first'],'last'=>$group['last'],'cancelled'=>false];
     $GLOBALS['sa_context_catalog']=['now'=>$t,'expires_at'=>$t+60,'groups'=>[$group],'periods'=>[11=>$period]];
     $raw['messages']=[$activity]; $check(str_contains($preview($raw)['invitation']['text'],'om 9 dager.'),'RegiNor start drives the calendar countdown');
+    $raw['messages'][0]['action_type']='registration';
+    $check($preview($raw)['invitation']===null,'Registration invitation needs a public registration URL');
+    $GLOBALS['sa_context_catalog']['groups'][0]['registration_url']='https://www.letsreg.com/no/event/public-course';
+    $check($preview($raw)['invitation']['action']['kind']==='registration','Open registration uses the current public registration action');
+    $registrationRevision=$preview($raw)['invitation']['revision'];
+    $GLOBALS['sa_context_catalog']['groups'][0]['registration_url']='https://www.letsreg.com/no/event/changed-course';
+    $check($preview($raw)['invitation']['revision']!==$registrationRevision,'Changed registration URL invalidates a previously selected action');
+    foreach(['full','closed','waiting','unknown'] as $status){$GLOBALS['sa_context_catalog']['groups'][0]['status']=$status;$check($preview($raw)['invitation']===null,'No immediate registration invitation for '.$status);}
+    $GLOBALS['sa_context_catalog']['groups'][0]['status']='available';$raw['messages'][0]['action_type']='source';
+    $reject(array_replace($raw,['messages'=>[array_replace($activity,['action_type'=>'arbitrary'])]]),'Reject unsupported action type');
     $GLOBALS['sa_context_catalog']['groups'][0]['editorial_status']='cancelled'; $check($preview($raw)['invitation']===null,'Cancelled course rejected'); unset($GLOBALS['sa_context_catalog']['groups'][0]['editorial_status']);
     $GLOBALS['sa_context_catalog']['periods'][11]['cancelled']=true; $check($preview($raw)['invitation']===null,'Cancelled period rejects course'); $GLOBALS['sa_context_catalog']['periods'][11]['cancelled']=false;
     $GLOBALS['sa_context_fail']=true; $check($preview($raw)['invitation']===null,'Catalog exception fails closed'); unset($GLOBALS['sa_context_fail']);
@@ -105,7 +115,33 @@ try {
     $check($beforeOptions===get_option(OPTION) && $beforeStats===$wpdb->get_var('SELECT COALESCE(SUM(hits),0) FROM '.$wpdb->prefix.'sa_help_stats'),'Preview saves no settings or statistics');
     foreach (['lang'=>'fr','at'=>'2026-10-25T02:30','url'=>'https://outside.invalid/','raw_text'=>'x'] as $key=>$value) $check($rest(array_replace($body,[$key=>$value]))->get_status()===400,'REST rejects invalid '.$key);
     $check(now()==$originalNow,'Clock restored after REST errors');
+    foreach (['cooldown_hours'=>[0,721], 'max_per_week'=>[0,8], 'repeat_days'=>[0,181], 'dismiss_days'=>[0,181], 'display_seconds'=>[9,61]] as $key=>$invalids) {
+        foreach($invalids as $invalid)$reject(array_replace($raw,[$key=>$invalid]),'Reject unsafe frequency '.$key.' '.$invalid);
+    }
+    $legacy=$raw;foreach(['cooldown_hours','max_per_week','repeat_days','dismiss_days','display_seconds'] as $key)unset($legacy[$key]);
+    $migrated=validate_invitations($legacy);$check($migrated['cooldown_hours']===24&&$migrated['max_per_week']===2&&$migrated['repeat_days']===30&&$migrated['dismiss_days']===7,'Old draft settings get conservative revisit defaults');
+    $public=static function($body){$request=new WP_REST_Request('POST','/'.REST.'/invitations');$request->set_header('Content-Type','application/json');$request->set_body(wp_json_encode($body));return rest_do_request($request);};
+    $publicBody=['url'=>get_permalink($pages['nb']['article']),'lang'=>'nb'];
+    $settings['invitations']=$migrated;$settings['audience']='everyone';$set($settings);wp_set_current_user(0);
+    $r=$public($publicBody);$data=$r->get_data();
+    $check($r->get_status()===200&&$data['invitation']['id']===$row['id']&&$data['now']===now()->getTimestamp(),'Guest gets fresh invitation at server time');
+    $check(!isset($data['candidates'])&&!isset($data['preview'])&&$data['policy']['max_per_week']===2,'Public response omits editor diagnostics and exposes validated frequency policy');
+    $check(str_contains($r->get_headers()['Cache-Control'],'no-store'),'Public selection bypasses cache');
+    $check($public($publicBody+['id'=>$row['id']])->get_data()['invitation']['revision']===$data['invitation']['revision'],'Pinned action revalidates identical content');
+    $settings['invitations']['messages'][0]['text']='Updated approved text';$set($settings);
+    $check($public($publicBody+['id'=>$row['id']])->get_data()['invitation']['revision']!==$data['invitation']['revision'],'Changed message invalidates an old action');
+    foreach(['at'=>'2027-01-01T00:00','config'=>$raw,'history'=>[],'visitor_id'=>'no'] as $key=>$value)$check($public($publicBody+[$key=>$value])->get_status()===400,'Public endpoint rejects client '.$key);
+    $check($public($publicBody+['id'=>'missing'])->get_data()['invitation']===null,'Missing pinned message has no replacement action');
+    $settings['search_statistics']=true;$set($settings);SalsaNor\Assistant\install_insights();
+    $metric=static function($url){$r=new WP_REST_Request('POST','/'.REST.'/insights');$r->set_header('Content-Type','application/json');$r->set_body(wp_json_encode(['schema'=>1,'event'=>'invitation_shown','value'=>'','lang'=>'nb','context_url'=>$url]));return rest_do_request($r)->get_data();};
+    $check($metric($publicBody['url'])['accepted']===true,'Enabled pilot accepts bounded invitation measurement');
+    $check($metric(get_permalink($pages['nb']['source']))['accepted']===false,'Invitation measurement rejects non-pilot page');
+    $settings['invitations']['enabled']=false;$set($settings);$check($public($publicBody)->get_data()['enabled']===false,'Pilot disable overrides cached client');
+    $check($metric($publicBody['url'])['accepted']===false,'Disabled pilot rejects stale invitation measurement');
+    $settings['invitations']['enabled']=true;$settings['audience']='logged_in';$set($settings);$check($public($publicBody)->get_data()['enabled']===false,'Restricted audience blocks guest request');
+    wp_set_current_user($admin[0]->ID);$check($public($publicBody)->get_data()['invitation']!==null,'Logged-in audience admits authenticated reader');
+    $settings['enabled']=false;$set($settings);$check($public($publicBody)->get_data()['invitation']===null,'Assistant disable blocks invitation and action');
     @mkdir(__DIR__.'/../verification/invitations',0777,true);
-    file_put_contents(__DIR__.'/../verification/invitations/php.json',wp_json_encode(['passed'=>true,'checks'=>$checks,'notes'=>['Actual WordPress and TEC; synthetic WPML/RegiNor contracts. Preview only, no visitor runtime or manual AT acceptance.']],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));
+    file_put_contents(__DIR__.'/../verification/invitations/php.json',wp_json_encode(['passed'=>true,'checks'=>$checks,'notes'=>['Actual WordPress and TEC; synthetic WPML/RegiNor contracts. No manual AT acceptance.']],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));
     echo json_encode(['passed'=>true,'checks'=>count($checks)]),"\n";
 } finally { $set($old); foreach($created as $id)wp_delete_post($id,true); }

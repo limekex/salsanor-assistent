@@ -7,7 +7,9 @@ $old=options();$created=[];$n=0;$notes=[];global $wpdb;
 function ic($ok,$message){global$n;$n++;if(!$ok)throw new RuntimeException($message);}
 function ir($body){$r=new WP_REST_Request('POST','/'.REST.'/insights');$r->set_header('content-type','application/json');$r->set_body(wp_json_encode($body));return rest_do_request($r);}
 $body=['schema'=>1,'event'=>'panel_opened','value'=>'','lang'=>'nb','context_url'=>''];
-$set=function($values)use($old){remove_filter('sanitize_option_'.OPTION,'SalsaNor\\Assistant\\sanitize_settings');update_option(OPTION,array_replace($old,$values));register_settings();};
+// Isolate editorial assertions from aliases left by other disposable fixtures.
+$baseline=array_replace($old,['faq_aliases'=>[]]);
+$set=function($values)use($baseline){remove_filter('sanitize_option_'.OPTION,'SalsaNor\\Assistant\\sanitize_settings');update_option(OPTION,array_replace($baseline,$values));register_settings();};
 try {
  register_settings();$set(['enabled'=>true,'search_statistics'=>true]);install_insights();install_search_stats();$table=insights_table();$search=search_stats_table();
  $wpdb->query("DELETE FROM $table");$wpdb->query("DELETE FROM $search");
@@ -35,8 +37,9 @@ try {
  wp_set_current_user(0);ic(is_wp_error(editorial_action($id,'draft')),'Guest cannot edit');
  $admins=get_users(['role'=>'administrator','number'=>1]);wp_set_current_user($admins[0]->ID);
  foreach(['nb','en']as$lang){$faq=wp_insert_post(['post_type'=>'avada_faq','post_status'=>'publish','post_title'=>'FAQ '.$lang,'post_content'=>'Public answer']);$created[]=$faq;$faqs[$lang]=$faq;update_post_meta($faq,'_sa_lang',$lang);}
+ $priorAlias=['lang'=>'nb','id'=>$faqs['nb'],'phrase'=>'rytme'];$set(['enabled'=>true,'search_statistics'=>true,'faq_aliases'=>[$priorAlias]]);
  ic(is_wp_error(editorial_action($id,'link',$faqs['en'])),'Wrong-language FAQ rejected');
- $saved=editorial_action($id,'link',$faqs['nb']);ic($saved===$faqs['nb'],'Explicit link saved through Settings API sanitizer');ic(count(options()['faq_aliases'])===count($old['faq_aliases'])+1,'Preserve existing aliases');ic(options()['enabled']===true,'Other settings preserved');
+ $saved=editorial_action($id,'link',$faqs['nb']);ic($saved===$faqs['nb'],'Explicit link saved through Settings API sanitizer');ic(count(options()['faq_aliases'])===2&&options()['faq_aliases'][0]===$priorAlias,'Preserve existing aliases');ic(options()['enabled']===true,'Other settings preserved');
  ic(editorial_action($id,'link',$faqs['nb'])===$faqs['nb'],'Repeat link idempotent');
  wp_update_post(['ID'=>$faqs['nb'],'post_status'=>'draft']);ic(is_wp_error(editorial_action($id,'link',$faqs['nb'])),'Withdrawn FAQ rejected');wp_update_post(['ID'=>$faqs['nb'],'post_status'=>'publish']);
  $conflict=wp_insert_post(['post_type'=>'avada_faq','post_status'=>'publish','post_title'=>'Other FAQ']);$created[]=$conflict;update_post_meta($conflict,'_sa_lang','nb');ic(is_wp_error(editorial_action($id,'link',$conflict)),'Existing synonym is never overwritten');

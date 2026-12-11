@@ -1,6 +1,7 @@
 {
   "date": "2026-12-11",
-  "scope": "Issue 6 settings, selection and admin preview only",
+  "version": "0.12.0",
+  "scope": "Issue 6 settings, source selection, automatic invitation bubble and revisit controls",
   "php": {
     "passed": true,
     "checks": [
@@ -71,6 +72,14 @@
       "Password protected source rejected",
       "Missing source translation does not expose Norwegian page as English",
       "RegiNor start drives the calendar countdown",
+      "Registration invitation needs a public registration URL",
+      "Open registration uses the current public registration action",
+      "Changed registration URL invalidates a previously selected action",
+      "No immediate registration invitation for full",
+      "No immediate registration invitation for closed",
+      "No immediate registration invitation for waiting",
+      "No immediate registration invitation for unknown",
+      "Reject unsupported action type",
       "Cancelled course rejected",
       "Cancelled period rejects course",
       "Catalog exception fails closed",
@@ -92,15 +101,44 @@
       "REST rejects invalid at",
       "REST rejects invalid url",
       "REST rejects invalid raw_text",
-      "Clock restored after REST errors"
+      "Clock restored after REST errors",
+      "Reject unsafe frequency cooldown_hours 0",
+      "Reject unsafe frequency cooldown_hours 721",
+      "Reject unsafe frequency max_per_week 0",
+      "Reject unsafe frequency max_per_week 8",
+      "Reject unsafe frequency repeat_days 0",
+      "Reject unsafe frequency repeat_days 181",
+      "Reject unsafe frequency dismiss_days 0",
+      "Reject unsafe frequency dismiss_days 181",
+      "Reject unsafe frequency display_seconds 9",
+      "Reject unsafe frequency display_seconds 61",
+      "Old draft settings get conservative revisit defaults",
+      "Guest gets fresh invitation at server time",
+      "Public response omits editor diagnostics and exposes validated frequency policy",
+      "Public selection bypasses cache",
+      "Pinned action revalidates identical content",
+      "Changed message invalidates an old action",
+      "Public endpoint rejects client at",
+      "Public endpoint rejects client config",
+      "Public endpoint rejects client history",
+      "Public endpoint rejects client visitor_id",
+      "Missing pinned message has no replacement action",
+      "Enabled pilot accepts bounded invitation measurement",
+      "Invitation measurement rejects non-pilot page",
+      "Pilot disable overrides cached client",
+      "Disabled pilot rejects stale invitation measurement",
+      "Restricted audience blocks guest request",
+      "Logged-in audience admits authenticated reader",
+      "Assistant disable blocks invitation and action"
     ],
     "notes": [
-      "Actual WordPress and TEC; synthetic WPML/RegiNor contracts. Preview only, no visitor runtime or manual AT acceptance."
+      "Actual WordPress and TEC; synthetic WPML/RegiNor contracts. No manual AT acceptance."
     ]
   },
-  "browser": {
+  "admin_browser": {
     "passed": true,
     "checks": [
+      "Revisit limits survive Settings API save; registration action appears only for a course group",
       "Actual Settings API save, stable ID, keyboard pickers, conditional fields and three preview languages",
       "Authenticated request without REST nonce is rejected",
       "Preview invalidation and keyboard focus after removing an invitation"
@@ -123,20 +161,120 @@
     ],
     "pageErrors": []
   },
-  "syntax": {
-    "php_files": 23,
-    "javascript": "assets/invitation-settings.js",
-    "passed": true
+  "visitor_browser": {
+    "passed": true,
+    "checks": [
+      "No early invitation nb",
+      "Automatic bubble never opens help nb",
+      "Automatic bubble never moves focus nb",
+      "One attention wave nb",
+      "Explicit bubble language nb",
+      "Icon-only buttons keep accessible names and 44px targets nb",
+      "Bubble stays in viewport nb",
+      "Visible invitation measured nb",
+      "No invitation text or visitor ID in analytics nb",
+      "Escape dismisses bubble",
+      "Dismiss restores focus to launcher",
+      "Not now measured once",
+      "Not now survives a new page load",
+      "No early invitation en",
+      "Automatic bubble never opens help en",
+      "Automatic bubble never moves focus en",
+      "One attention wave en",
+      "Explicit bubble language en",
+      "Icon-only buttons keep accessible names and 44px targets en",
+      "Bubble stays in viewport en",
+      "Visible invitation measured en",
+      "No invitation text or visitor ID in analytics en",
+      "No early invitation es",
+      "Automatic bubble never opens help es",
+      "Automatic bubble never moves focus es",
+      "One attention wave es",
+      "Explicit bubble language es",
+      "Icon-only buttons keep accessible names and 44px targets es",
+      "Bubble stays in viewport es",
+      "Visible invitation measured es",
+      "No invitation text or visitor ID in analytics es",
+      "Explicit opt-out survives reload",
+      "Tips can be re-enabled in help",
+      "No wave when motion is reduced",
+      "No wave when motion is paused",
+      "No reliable tab coordination means no automatic invitation",
+      "Suppressed during form",
+      "Invitation leaves form contents alone",
+      "Suppressed during menu",
+      "Suppressed during dialog",
+      "Suppressed during orchestra",
+      "Clicking assistant shows help without an invitation",
+      "Using help suppresses tips for the visit",
+      "Withdrawn source cannot open an action",
+      "Action revalidates pinned invitation ID",
+      "Changed source or copy cannot open stale action",
+      "Fresh help action opens and measures once",
+      "Registration icon navigates only after fresh pinned validation",
+      "Source expiry hides even a focused invitation",
+      "Changed or excluded route hides invitation",
+      "New same-origin tab inherits already-used invitation quota",
+      "Tabs share one persisted display record",
+      "Disabled pilot overrides loaded frontend",
+      "Late selection cannot interrupt a newly focused field",
+      "Discarded late result does not consume quota",
+      "Pagehide removes active invitation",
+      "Simulated bfcache resume retains invitation quota"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      }
+    ],
+    "pageErrors": []
   },
-  "season_regressions": {
-    "checks": 41,
-    "passed": true
+  "local_history": {
+    "passed": true,
+    "checks": 26
+  },
+  "syntax": {
+    "passed": true,
+    "php_files": 23,
+    "javascript_files": 22
+  },
+  "regressions": {
+    "insights_php": 134,
+    "insights_review_php": 6,
+    "insights_review_browser": 4,
+    "seasons": 41,
+    "release_builder": 7
   },
   "limitations": [
-    "No visitor runtime, session coordination, suppressions, bubble, movement preferences or invitation metrics implemented.",
-    "No production installation or release.",
-    "RegiNor and WPML contracts are synthetic; TEC is installed locally.",
-    "No manual iOS, Android, VoiceOver, NVDA or commercial-plugin acceptance.",
-    "Axe color-contrast incomplete results remain manual follow-up."
-  ]
+    "No production installation or manual staging acceptance.",
+    "RegiNor/WPML source contracts are synthetic; WordPress and TEC are installed locally.",
+    "Visitor runtime test uses controlled sources and a recording Rive adapter; true source selection is covered in PHP.",
+    "AppMenu and orchestra suppression use modeled DOM/events. bfcache lifecycle is simulated.",
+    "No physical iOS/Android, real mobile keyboard, VoiceOver/NVDA or LiteSpeed/Cloudflare acceptance.",
+    "Axe incomplete results are recorded per audit; they are not a manual accessibility approval."
+  ],
+  "real_rive_local_smoke": {
+    "passed": true,
+    "liveLocalSources": true,
+    "realRive": true,
+    "canvas": 1,
+    "dialogOpen": false,
+    "pageErrors": [],
+    "scope": "Actual local WordPress fact invitation and Rive adapter; screenshot inspected, full wave timing not manually accepted"
+  }
 }
