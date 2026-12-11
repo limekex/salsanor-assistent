@@ -1,6 +1,6 @@
 # Nyttemåling og redaksjonell arbeidsliste – 0.11.1
 
-Implementerer [issue #5](https://github.com/limekex/salsanor-assistent/issues/5) på arbeidsgrenen `feat/context-insights`, etter sidehjelpen i 0.10.8. Ikke installert i produksjon. Automatiske invitasjoner (#6) og veilederen (#7) er fortsatt egne funksjoner.
+Implementerer [issue #5](https://github.com/limekex/salsanor-assistent/issues/5), merget i [PR #21](https://github.com/limekex/salsanor-assistent/pull/21) 11. desember 2026 etter brukerens beskjed. Ikke installert i produksjon av oss. Automatiske invitasjoner (#6) og veilederen (#7) er fortsatt egne funksjoner.
 
 ## Bruk
 
@@ -64,7 +64,7 @@ Ingen Google-tag installeres eller aktiveres. En eventuell GA4/GTM-kobling følg
 
 ## Kontroll og videreføring
 
-[Leveransekontrollen](releases/0.11.0.md) og [reviewrettingene](releases/0.11.1.md) skiller lokale API-/nettlesertester fra fysiske mobiler, manuell skjermleser og faktiske kommersielle integrasjoner. #5 holdes åpen for review og akseptanse. Ingen produksjonsinnstilling er endret av arbeidet. `tests/insights-review.php` og `tests/insights-review.cjs` dekker de reproduserte feilene fra kodegjennomgangen.
+[Leveransekontrollen](releases/0.11.0.md) og [reviewrettingene](releases/0.11.1.md) skiller lokale API-/nettlesertester fra fysiske mobiler, manuell skjermleser og faktiske kommersielle integrasjoner. #5 avsluttes som kodeleveranse etter godkjent merge. Dokumenterte, uutførte manuelle kontroller er fortsatt ikke godkjent. Ingen produksjonsinnstilling er endret av arbeidet. `tests/insights-review.php` og `tests/insights-review.cjs` dekker de reproduserte feilene fra kodegjennomgangen.
 
 Regresjonene ligger i `tests/insights.php` og `tests/insights.cjs`. De krever den eksisterende, isolerte WordPress-fixturen `/tmp/salsanor-phase-b-wp` på port 9418, med `tests/phase-b-fixture.php` som midlertidig MU-plugin. PHP-testen tømmer teststatistikk og må bare brukes i denne engangsinstallasjonen. Nettlesertesten bruker de genererte `verification/context-help/samples.json` fra `tests/context-help.php` og den lokale admin-testkontoen i `/tmp/sa-phase-b-account.json`.
 

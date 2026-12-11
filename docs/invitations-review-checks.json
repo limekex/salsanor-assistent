@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-11",
+  "version": "0.12.1",
+  "reviewed_commit": "11995389b4b9c9ba9a7f763f09bcc75700184870",
+  "before": {
+    "passed": false,
+    "revision": "1199538",
+    "checks": [
+      {
+        "name": "Screen-reader announcement does not add a visible row in a theme without WordPress helper CSS",
+        "passed": false
+      },
+      {
+        "name": "Wall-clock expiry removes a tip when the monotonic clock did not advance during sleep",
+        "passed": false
+      },
+      {
+        "name": "A selection spanning sleep cannot become a fresh display",
+        "passed": false
+      },
+      {
+        "name": "Discarded selection consumes no visit quota",
+        "passed": false
+      },
+      {
+        "name": "Preference confirmation stays inside the active dialog accessibility tree",
+        "passed": false
+      },
+      {
+        "name": "A silent storage failure keeps the preference locally without claiming persistence",
+        "passed": false
+      },
+      {
+        "name": "Hiding a background tab does not programmatically move focus",
+        "passed": false
+      },
+      {
+        "name": "Pending action retains keyboard focus while validating",
+        "passed": false
+      },
+      {
+        "name": "Repeated keyboard activation sends only one validation request",
+        "passed": true
+      },
+      {
+        "name": "Rejected keyboard action restores focus after removing the bubble",
+        "passed": false
+      },
+      {
+        "name": "No JavaScript exceptions",
+        "passed": true
+      }
+    ],
+    "pageErrors": []
+  },
+  "after": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "Screen-reader announcement does not add a visible row in a theme without WordPress helper CSS",
+        "passed": true
+      },
+      {
+        "name": "Wall-clock expiry removes a tip when the monotonic clock did not advance during sleep",
+        "passed": true
+      },
+      {
+        "name": "A selection spanning sleep cannot become a fresh display",
+        "passed": true
+      },
+      {
+        "name": "Discarded selection consumes no visit quota",
+        "passed": true
+      },
+      {
+        "name": "Preference confirmation stays inside the active dialog accessibility tree",
+        "passed": true
+      },
+      {
+        "name": "A silent storage failure keeps the preference locally without claiming persistence",
+        "passed": true
+      },
+      {
+        "name": "Hiding a background tab does not programmatically move focus",
+        "passed": true
+      },
+      {
+        "name": "Pending action retains keyboard focus while validating",
+        "passed": true
+      },
+      {
+        "name": "Repeated keyboard activation sends only one validation request",
+        "passed": true
+      },
+      {
+        "name": "Rejected keyboard action restores focus after removing the bubble",
+        "passed": true
+      },
+      {
+        "name": "No JavaScript exceptions",
+        "passed": true
+      }
+    ],
+    "pageErrors": []
+  },
+  "visitor_browser": {
+    "passed": true,
+    "checks": [
+      "No early invitation nb",
+      "Automatic bubble never opens help nb",
+      "Automatic bubble never moves focus nb",
+      "One attention wave nb",
+      "Explicit bubble language nb",
+      "Icon-only buttons keep accessible names and 44px targets nb",
+      "Bubble stays in viewport nb",
+      "Visible invitation measured nb",
+      "No invitation text or visitor ID in analytics nb",
+      "Escape dismisses bubble",
+      "Dismiss restores focus to launcher",
+      "Not now measured once",
+      "Not now survives a new page load",
+      "No early invitation en",
+      "Automatic bubble never opens help en",
+      "Automatic bubble never moves focus en",
+      "One attention wave en",
+      "Explicit bubble language en",
+      "Icon-only buttons keep accessible names and 44px targets en",
+      "Bubble stays in viewport en",
+      "Visible invitation measured en",
+      "No invitation text or visitor ID in analytics en",
+      "No early invitation es",
+      "Automatic bubble never opens help es",
+      "Automatic bubble never moves focus es",
+      "One attention wave es",
+      "Explicit bubble language es",
+      "Icon-only buttons keep accessible names and 44px targets es",
+      "Bubble stays in viewport es",
+      "Visible invitation measured es",
+      "No invitation text or visitor ID in analytics es",
+      "Explicit opt-out survives reload",
+      "Tips can be re-enabled in help",
+      "No wave when motion is reduced",
+      "No wave when motion is paused",
+      "No reliable tab coordination means no automatic invitation",
+      "Suppressed during form",
+      "Invitation leaves form contents alone",
+      "Suppressed during menu",
+      "Suppressed during dialog",
+      "Suppressed during orchestra",
+      "Clicking assistant shows help without an invitation",
+      "Using help suppresses tips for the visit",
+      "Withdrawn source cannot open an action",
+      "Action revalidates pinned invitation ID",
+      "Changed source or copy cannot open stale action",
+      "Fresh help action opens and measures once",
+      "Registration icon navigates only after fresh pinned validation",
+      "Source expiry hides even a focused invitation",
+      "Changed or excluded route hides invitation",
+      "New same-origin tab inherits already-used invitation quota",
+      "Tabs share one persisted display record",
+      "Disabled pilot overrides loaded frontend",
+      "Late selection cannot interrupt a newly focused field",
+      "Discarded late result does not consume quota",
+      "Pagehide removes active invitation",
+      "Simulated bfcache resume retains invitation quota"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      }
+    ],
+    "pageErrors": []
+  },
+  "local_history": {
+    "passed": true,
+    "checks": 26
+  },
+  "release_builder": {
+    "passed": true,
+    "checks": 7
+  },
+  "syntax": {
+    "passed": true,
+    "files": [
+      "assets/invitations.js",
+      "assets/invitation-history.js",
+      "salsanor-assistent.php"
+    ]
+  },
+  "limitations": [
+    "Controlled wall-clock jump models system sleep; no physical suspend/resume acceptance.",
+    "Runtime source responses and Rive adapter are modeled; WordPress markup/modules are actual.",
+    "No new production, physical mobile, commercial-plugin or manual screen-reader acceptance.",
+    "The server/admin/real-Rive results from 0.12.0 remain separate historical evidence."
+  ]
+}

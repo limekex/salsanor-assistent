@@ -169,6 +169,8 @@ function render_panel(): string
         data-shortcuts-selector="<?= esc_attr($settings['shortcuts_selector']) ?>" data-shortcuts-replace="<?= $settings['shortcuts_replace'] ? 'true' : 'false' ?>"
         data-context-help-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/context/help'))) ?>"
         data-context-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/context'))) ?>"
+        data-invitations-url="<?= esc_url(wp_make_link_relative(rest_url(REST . '/invitations'))) ?>"
+        data-invitation-nonce="<?= is_user_logged_in() ? esc_attr(wp_create_nonce('wp_rest')) : '' ?>"
         data-courses="<?= esc_url(wp_make_link_relative(rest_url(REST . '/courses'))) ?>"
         data-navigation="<?= esc_url(wp_make_link_relative(rest_url(REST . '/navigation'))) ?>"
         data-appearance="<?= esc_url(wp_make_link_relative(rest_url(REST . '/appearance'))) ?>"
@@ -181,10 +183,10 @@ function render_panel(): string
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
                 <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
                     data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
-                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.11.1') ?>" alt="" decoding="async"
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.12.3') ?>" alt="" decoding="async"
                         width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
                     <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
-                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.11.1') ?>"<?php endif; ?>>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.12.3') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>

@@ -1,5 +1,5 @@
 const figures = new Set(['Guiro', 'Sving', 'Conga', 'Campana', 'Piano', 'Kontrabass', 'Timbales', 'Bongos', 'Maracas', 'Mikrofon']);
-import { seasons as seasonCatalog } from '../season-catalog.js?v=0.11.1';
+import { seasons as seasonCatalog } from '../season-catalog.js?v=0.12.3';
 const seasons = Object.fromEntries(Object.entries(seasonCatalog).map(([key, value]) => [key, value.property]));
 const abortError = () => new DOMException('Aborted', 'AbortError');
 
@@ -98,7 +98,7 @@ export async function mount(host, { signal }) {
         return {
             handle(type, detail = {}) {
                 if (disposed) return;
-                if (type === 'panel_opened') vm.trigger('wave').trigger();
+                if (type === 'panel_opened' || type === 'invitation_attention') vm.trigger('wave').trigger();
                 if (type === 'pirouette') vm.trigger('spin').trigger();
                 if (type === 'rhythm_started') vm.boolean('playing').value = true;
                 if (type === 'rhythm_stopped' || type === 'panel_closed') vm.boolean('playing').value = false;

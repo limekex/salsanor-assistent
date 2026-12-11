@@ -37,6 +37,7 @@ function defaults(): array
         'pages' => [],
         'faq_aliases' => [],
         'context_rules' => [],
+        'invitations' => invitation_defaults(),
         'course_levels' => [],
         'memberships' => [
             ['type' => 'regular', 'year' => 2027, 'rule_nb' => '', 'rule_en' => '',

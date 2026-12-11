@@ -1,6 +1,6 @@
 # Roadmap for SalsaNor-assistenten
 
-**Oppdatert 9. desember 2026.** Gjeldende kodegrunnlag på arbeidsgrenen for #5 er plugin 0.11.1 og Rive v1.18. Sidekontekst-grunnlaget i #3 er implementert og gjennomgått, med søkbare ID-/navnefelt; [kontrakt og åpne stagingkontroller](PAGE-CONTEXT.md) følger leveransen. #3 beholder sin egen status og dokumenterte begrensninger. Sidebevisste handlinger og svar i #4 er levert gjennom 0.10.8 og saken er lukket etter brukerens uttrykkelige beskjed; se [funksjon](CONTEXTUAL-HELP.md) og [siste review](releases/0.10.8.md). Nyttemåling og redaksjonell arbeidsliste i #5 er implementert for lokal kontroll og review; se [funksjon, skjema og begrensninger](CONTEXT-INSIGHTS.md). Målingen følger eksisterende av/på-valg og er ikke installert i produksjon av oss. Øvrige funksjoner nedenfor er planlagte.
+**Oppdatert 11. desember 2026.** Release 0.12.3 samler kodegrunnlaget fra PR #22 og Rive v1.18. Sidekontekst-grunnlaget i #3 er implementert og gjennomgått, med søkbare ID-/navnefelt; [kontrakt og åpne stagingkontroller](PAGE-CONTEXT.md) følger leveransen. #3 beholder sin egen status og dokumenterte begrensninger. Sidebevisste handlinger og svar i #4 er levert gjennom 0.10.8 og saken er lukket etter brukerens uttrykkelige beskjed. Nyttemåling og redaksjonell arbeidsliste i #5 er kodegjennomgått, rettet og merget i [PR #21](https://github.com/limekex/salsanor-assistent/pull/21) etter brukerens beskjed; se [funksjon](CONTEXT-INSIGHTS.md) og [review](releases/0.11.1.md). #6 har implementerte [innstillinger, servervalg og administratorforhåndsvisning](INVITATIONS.md). Release 0.12.3 har også automatiske snakkebobler med vink, besøksgrenser på tvers av faner/besøk, brukerpreferanser og avgrenset måling. Piloten er av som standard; manuelle staging-/mobil-/AT-kontroller gjenstår. Ingen produksjonsinstallasjon er utført av oss.
 
 Målet er en SalsaNor-vert som hjelper besøkende fra nysgjerrighet til kursvalg og den første dansekvelden, og deretter gir dem flere måter å oppleve musikken og miljøet på.
 
@@ -78,7 +78,7 @@ Første pilot foreslås med minst **45 sekunder på synlig side** og **maksimalt
 
 Start med **#3 → #4 → grunnmålingen i #5 → #6**, med brukerens staginggodkjenning i #2 som dokumentert utgangspunkt. Dette gir en nyttig første pilot før kursveileder, nye animasjoner eller språkmodell er nødvendig.
 
-**Aktuelt arbeid:** #4 er avsluttet etter brukerens beskjed. #5 er implementert på arbeidsgrenen og skal gjennom review og akseptanse før invitasjonene i #6. Lukking av #4 innebærer ikke at tidligere uutførte manuelle kontroller er registrert som bestått.
+**Aktuelt arbeid:** #5 er levert og merget. #6 leveres i 0.12.3 gjennom [PR #22](https://github.com/limekex/salsanor-assistent/pull/22): innstillinger, servervalg med styrt klokke og administratorforhåndsvisning er implementert. Versjonen har besøksøkter, undertrykking, snakkeboble med vink og avgrenset måling. Manuell staging-, mobil- og AT-akseptanse gjenstår. Tidligere uutførte manuelle kontroller registreres ikke som bestått ved merge.
 
 ## Felles ferdigkrav
 

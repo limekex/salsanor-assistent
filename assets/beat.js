@@ -1,4 +1,4 @@
-import { beginLoading } from './loading.js?v=0.11.1';
+import { beginLoading } from './loading.js?v=0.12.3';
 export function connectBeat(panel, { strings, emit, close }) {
     const form = panel.querySelector('[data-beat-form]');
     if (!form) return { cancel() {}, show() {} };
@@ -68,7 +68,7 @@ export function connectBeat(panel, { strings, emit, close }) {
         const bpm=Number(form.elements.bpm.value);if(!Number.isInteger(bpm)||bpm<60||bpm>200)return;
         frame=document.createElement('iframe');frame.title=`SalsaNor Beat · ${p.title}`;
         frame.setAttribute('sandbox','allow-scripts allow-popups');frame.setAttribute('allow','autoplay');frame.referrerPolicy='no-referrer';
-        const url=new URL('./beat/player.html?v=0.11.1',import.meta.url);
+        const url=new URL('./beat/player.html?v=0.12.3',import.meta.url);
         mounted={instrument:i.id,program:p.title,bpm};
         url.hash=encodeURIComponent(JSON.stringify({machine:m.id,instrument:i.id,title:p.title,bpm,lang:panel.lang}));
         frame.src=url; playerDone=beginLoading(status, strings.loading, undefined, player); player.append(frame);

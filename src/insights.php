@@ -74,6 +74,12 @@ function insight_response(\WP_REST_Request $request): \WP_REST_Response
     try {
         $type=with_site_language($code,fn()=>insight_page_type($body['context_url'] ?? '',$lang,$code));
         if ($body['event']==='context_shown' && $type==='unknown') return response(['accepted'=>false]);
+        if (str_starts_with($body['event'], 'invitation_')) {
+            $invitations = options()['invitations'];
+            if ($type === 'unknown' || empty($invitations['enabled'])) return response(['accepted'=>false]);
+            $context = with_site_language($code, fn () => resolve_page_context($body['context_url'] ?? '', $lang, $code));
+            if (!in_array((int) ($context['page']['id'] ?? 0), $invitations['pilot_pages'], true)) return response(['accepted'=>false]);
+        }
         $accepted=record_insight($body['event'],$body['value'],$lang,$type);
         return response(['accepted'=>$accepted,'measurement'=>['schema'=>1,'event'=>$body['event'],'value'=>$body['value'],'language'=>$lang,'page_type'=>$type]]);
     } catch (\Throwable) { return response(['accepted'=>false]); }

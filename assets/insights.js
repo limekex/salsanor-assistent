@@ -29,10 +29,15 @@ export function connectInsights(panel, {strings}) {
     }
     function reset() {clearAnswer();seen.clear();ratings.clear();view='';generation++;}
     function beginView(next) {clearAnswer();if(next!==view){seen.clear();ratings.clear();view=next;generation++;}}
-    async function measure(event,value='') {
-        if(!enabled() || document.hidden || !panel.querySelector('.sa-dialog')?.open || !values[event]?.includes(value))return false;
+    async function measure(event,value='',invitation=null) {
+        if(!enabled() || document.hidden || !values[event]?.includes(value))return false;
+        const tipEvent=event.startsWith('invitation_');
+        if(tipEvent) {
+            if(!invitation || !panel.contains(invitation) || !invitation.classList.contains('sa-invitation') || invitation.hidden
+                || !invitation.getClientRects().length || panel.querySelector('.sa-dialog')?.open || !/^\d+$/.test(invitation.dataset.invitationSequence || ''))return false;
+        } else if(!panel.querySelector('.sa-dialog')?.open)return false;
         if(routeKey!==identity()){routeKey=identity();reset();}
-        const key=event+'|'+(event==='answer_rated' ? answerKey : value);
+        const key=event+'|'+(event==='answer_rated' ? answerKey : tipEvent ? invitation.dataset.invitationSequence+'|'+value : value);
         if(seen.has(key) || seen.size>=64)return false;
         seen.add(key);
         const snapshot=route(), controller=new AbortController();requests.add(controller);
@@ -96,5 +101,5 @@ export function connectInsights(panel, {strings}) {
     panel.addEventListener('assistant_context_changed',()=>{if(routeKey!==identity()){routeKey=identity();reset();}});
     window.addEventListener('pageshow',event=>{if(event.persisted){routeKey=identity();reset();}});
     panel.addEventListener('assistant_disabled',()=>{stopped=true;reset();for(const request of requests)request.abort();});
-    return Object.freeze({measure,beginView,answer,clearAnswer});
+    return Object.freeze({measure:(event,value)=>measure(event,value),invitation:(node,event,value)=>event.startsWith('invitation_')?measure(event,value,node):false,beginView,answer,clearAnswer});
 }
