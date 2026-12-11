@@ -1,4 +1,4 @@
-import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.2';
+import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.3';
 
 const TEXT = {
     nb:{title:'Et tips fra SalsaNor',notNow:'Ikke nå',off:'Slå av tips',on:'Slå på tips',pause:'Pause bevegelser',resume:'Gjenoppta bevegelser',preferences:'Assistentvalg',loading:'Kontrollerer …',expired:'Tipset er ikke lenger tilgjengelig.',localOnly:'Valget kunne ikke lagres for senere besøk.',offSaved:'Tips er slått av.',onSaved:'Tips er slått på. Tidligere pauser og frekvensgrenser gjelder fortsatt.'},

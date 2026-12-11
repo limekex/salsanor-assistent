@@ -8,6 +8,7 @@
     const status = preview.querySelector('[data-invitation-status]'), result = preview.querySelector('[data-invitation-result]');
     let helpIndex = 0, activeHelp;
     function closeHelp() { activeHelp?.close(); activeHelp = undefined; }
+    function positionHelp() { activeHelp?.position(); }
     function help(scope) {
         for (const wrapper of scope.querySelectorAll('[data-settings-help]')) {
             if (wrapper.dataset.ready) continue;
@@ -20,23 +21,31 @@
             if (control) control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), content.id].filter(Boolean).join(' '));
             let pinned = false, timer;
             const close = () => {clearTimeout(timer); pinned = false; content.hidden = true; button.setAttribute('aria-expanded', 'false');};
-            const show = () => {
-                clearTimeout(timer);
-                if (activeHelp?.wrapper !== wrapper) closeHelp();
-                activeHelp = {wrapper, close}; content.hidden = false; button.setAttribute('aria-expanded', 'true');
+            const position = () => {
+                if (content.hidden) return;
                 const viewport = window.visualViewport, x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0;
                 const width = viewport?.width || innerWidth, height = viewport?.height || innerHeight;
+                const rect = button.getBoundingClientRect();
+                if (!wrapper.isConnected || rect.bottom <= y || rect.top >= y + height || rect.right <= x || rect.left >= x + width) {closeHelp(); return;}
                 content.style.width = Math.min(340, width - 24) + 'px'; content.style.maxHeight = Math.max(40, height - 24) + 'px';
-                const rect = button.getBoundingClientRect(), bounds = content.getBoundingClientRect();
+                const bounds = content.getBoundingClientRect();
                 const top = rect.bottom + 6 + bounds.height <= y + height - 12 ? rect.bottom + 6 : rect.top - bounds.height - 6;
                 content.style.left = Math.max(x + 12, Math.min(rect.left, x + width - bounds.width - 12)) + 'px';
                 content.style.top = Math.max(y + 12, top) + 'px';
+            };
+            const show = () => {
+                clearTimeout(timer);
+                if (activeHelp?.wrapper !== wrapper) closeHelp();
+                activeHelp = {wrapper, close, position}; content.hidden = false; button.setAttribute('aria-expanded', 'true'); position();
             };
             wrapper.addEventListener('pointerenter', event => {if (event.pointerType !== 'touch') show();});
             wrapper.addEventListener('pointerleave', () => {timer = setTimeout(() => {if (!pinned && !wrapper.contains(document.activeElement)) close();}, 180);});
             button.addEventListener('focus', show);
             button.addEventListener('click', () => {if (pinned) close(); else {show(); pinned = true;}});
-            wrapper.addEventListener('focusout', event => {if (!wrapper.contains(event.relatedTarget)) close();});
+            wrapper.addEventListener('focusout', event => {
+                // Clicking/selecting plain help text can clear focus without leaving the explanation.
+                if (!wrapper.contains(event.relatedTarget) && (event.relatedTarget || (!pinned && !wrapper.matches(':hover')))) close();
+            });
         }
     }
     document.addEventListener('pointerdown', event => {if (activeHelp && !activeHelp.wrapper.contains(event.target)) closeHelp();});
@@ -45,9 +54,11 @@
             event.preventDefault(); event.stopPropagation(); closeHelp();
         }
     }, true);
-    document.addEventListener('scroll', event => {if (!event.target.closest?.('.sa-help-content')) closeHelp();}, true);
-    window.addEventListener('resize', closeHelp);
-    window.visualViewport?.addEventListener('resize', closeHelp);
+    document.addEventListener('scroll', event => {if (!event.target.closest?.('.sa-help-content')) positionHelp();}, true);
+    window.addEventListener('resize', positionHelp);
+    window.addEventListener('blur', closeHelp);
+    window.visualViewport?.addEventListener('resize', positionHelp);
+    window.visualViewport?.addEventListener('scroll', positionHelp);
     function invalidate() {
         request?.abort(); request = undefined;
         preview.removeAttribute('aria-busy'); result.replaceChildren(); status.textContent = '';

@@ -183,10 +183,10 @@ function render_panel(): string
             <?php if (is_readable(dirname(FILE) . '/' . $file)): ?>
                 <span class="sa-figure" data-figure="<?= esc_attr($figure) ?>" data-season="<?= esc_attr($season) ?>"
                     data-animate-label="<?= esc_attr(label($lang, 'Animate assistant')) ?>">
-                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.12.2') ?>" alt="" decoding="async"
+                    <img data-mascot-still src="<?= esc_url(public_asset($file) . '?v=0.12.3') ?>" alt="" decoding="async"
                         width="<?= $figure === 'Guiro' ? 560 : 1440 ?>" height="<?= $figure === 'Guiro' ? 940 : 1520 ?>">
                     <img data-mascot-prop data-composite alt="" <?= !$season ? 'hidden' : '' ?>
-                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.12.2') ?>"<?php endif; ?>>
+                        <?php if ($season): ?>src="<?= esc_url(public_asset('assets/figures/seasonal/' . $figure . '-' . $season . '.webp') . '?v=0.12.3') ?>"<?php endif; ?>>
                 </span>
             <?php endif; ?>
             <span class="sa-launcher-label"><?= esc_html(label($lang, 'Help')) ?></span>
