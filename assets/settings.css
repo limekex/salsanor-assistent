@@ -90,3 +90,16 @@
 .sa-settings [data-invitation-result] { overflow-wrap:anywhere; }
 .sa-settings [data-invitation-preview] button { margin-top:.75rem; }
 @media (max-width:600px) { .sa-settings .sa-pilot-row { grid-template-columns:1fr; } }
+
+.sa-settings .sa-field-heading { display:flex; align-items:center; justify-content:space-between; gap:.25rem; }
+.sa-settings .sa-settings-help { display:inline-block; vertical-align:middle; margin-left:.25rem; flex:none; }
+.sa-settings .sa-help-toggle { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:28px; height:28px; padding:0; margin:0; border:0; border-radius:50%; background:transparent; color:#50575e; cursor:pointer; vertical-align:middle; }
+.sa-settings .sa-help-toggle > span { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border:1.5px solid currentColor; border-radius:50%; font:600 12px/1 system-ui,sans-serif; }
+.sa-settings .sa-help-toggle:hover, .sa-settings .sa-help-toggle[aria-expanded="true"] { background:#e9f3fa; color:#135e96; }
+.sa-settings .sa-help-toggle:focus-visible { outline:2px solid #2271b1; outline-offset:1px; }
+.sa-settings .sa-help-content { position:fixed; z-index:100100; box-sizing:border-box; padding:.8rem 1rem; border:1px solid #8c8f94; border-radius:6px; background:#fff; color:#1d2327; box-shadow:0 3px 14px #0003; font:400 13px/1.55 system-ui,sans-serif; text-align:left; white-space:normal; overflow:auto; overflow-wrap:anywhere; }
+.sa-settings .sa-help-content[hidden] { display:none; }
+.sa-settings .sa-setting-switch { display:flex; align-items:baseline; gap:.25rem; margin-bottom:.5rem; }
+.sa-settings .sa-setting-switch .sa-switch { margin-bottom:0; }
+.sa-settings [data-invitation-preview] .sa-help-toggle { margin-top:0; }
+@media (pointer:coarse) { .sa-settings .sa-help-toggle { width:44px; height:44px; } }

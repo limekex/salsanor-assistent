@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {invitationHistory,historyState,invitationAllowed,HISTORY_KEY} from '../assets/invitation-history.js';
+import {invitationHistory,historyState,invitationAllowed,validPolicy,HISTORY_KEY} from '../assets/invitation-history.js';
 const DAY=86400000, HOUR=3600000, start=Date.UTC(2026,11,11,12);
 const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:2,repeat_days:30,dismiss_days:7,display_seconds:20};
 let checks=0;const check=(test,message)=>{assert.ok(test,message);checks++;};
@@ -57,4 +57,6 @@ function fixture(){
  assert.throws(()=>historyState('{"v":1}',start));checks++;
  const state=historyState(null,start);check(!invitationAllowed(state,{...policy,max_per_week:100},start),'Unsafe/unrecognized policy rejected');
 }
+check(validPolicy({...policy,delay_seconds:10,bubble_height_percent:80}),"Ten-second delay and configured height are accepted");
+check(!validPolicy({...policy,delay_seconds:0})&&!validPolicy({...policy,bubble_height_percent:101})&&!validPolicy({...policy,bubble_height_percent:NaN}),"Invalid timing and height are rejected");
 console.log(JSON.stringify({passed:true,checks}));

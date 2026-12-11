@@ -6,13 +6,14 @@ namespace SalsaNor\Assistant;
 const INVITATION_TYPES = ['help' => 'Help on this page', 'fact' => 'Did you know?', 'activity' => 'Upcoming activity'];
 const INVITATION_SOURCES = ['page' => 'Public page', 'course' => 'Course detail', 'period' => 'Course period', 'event' => 'Event occurrence'];
 const INVITATION_LIMITS = [
-    'delay_seconds' => [45, 3600, 45, 'Visible seconds before invitation'],
+    'delay_seconds' => [1, 3600, 45, 'Visible seconds before invitation'],
     'max_per_session' => [1, 3, 1, 'Maximum invitations per session'],
     'cooldown_hours' => [1, 720, 24, 'Hours between invitations across visits'],
     'max_per_week' => [1, 7, 2, 'Maximum invitations in seven days'],
     'repeat_days' => [1, 180, 30, 'Days before repeating the same invitation'],
     'dismiss_days' => [1, 180, 7, 'Days without invitations after Not now'],
     'display_seconds' => [10, 60, 20, 'Seconds before an invitation closes automatically'],
+    'bubble_height_percent' => [0, 100, 60, 'Bubble height on the assistant (%)'],
 ];
 const INVITATION_REASONS = [
     'selected' => 'An invitation was selected.', 'disabled' => 'The invitation pilot is off.',

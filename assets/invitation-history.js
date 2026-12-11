@@ -5,7 +5,8 @@ const HOUR = 3600000, DAY = 24 * HOUR, SESSION = 30 * 60000, RETENTION = 180 * D
 const validTime = n => Number.isSafeInteger(n) && n >= 0;
 const validId = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id);
 export function validPolicy(p) {
-    return !!p && Object.entries({delay_seconds:[45,3600],max_per_session:[1,3],cooldown_hours:[1,720],max_per_week:[1,7],repeat_days:[1,180],dismiss_days:[1,180],display_seconds:[10,60]})
+    return !!p && (p.bubble_height_percent === undefined || (Number.isInteger(p.bubble_height_percent) && p.bubble_height_percent >= 0 && p.bubble_height_percent <= 100))
+        && Object.entries({delay_seconds:[1,3600],max_per_session:[1,3],cooldown_hours:[1,720],max_per_week:[1,7],repeat_days:[1,180],dismiss_days:[1,180],display_seconds:[10,60]})
         .every(([key,[min,max]]) => Number.isInteger(p[key]) && p[key] >= min && p[key] <= max);
 }
 export function historyState(raw, now) {

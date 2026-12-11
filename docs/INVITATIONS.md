@@ -1,6 +1,6 @@
 # Sidebevisste invitasjoner – #6
 
-Testkandidat **0.12.1**, 11. desember 2026, på `feat/context-invitations`. [Issue #6](https://github.com/limekex/salsanor-assistent/issues/6) og [draft-PR #22](https://github.com/limekex/salsanor-assistent/pull/22) er åpne. Innstillinger, forhåndsvisning, automatisk besøksboble, frekvensgrenser, brukerpreferanser og avgrenset måling er implementert. Ingen produksjonsinstallasjon er utført.
+Testkandidat **0.12.2**, 11. desember 2026, på `feat/context-invitations`. [Issue #6](https://github.com/limekex/salsanor-assistent/issues/6) og [draft-PR #22](https://github.com/limekex/salsanor-assistent/pull/22) er åpne. Innstillinger, forhåndsvisning, automatisk besøksboble, frekvensgrenser, brukerpreferanser og avgrenset måling er implementert. Ingen produksjonsinstallasjon er utført.
 
 ## Oppførsel for besøkende
 
@@ -16,13 +16,20 @@ Alle grensene gjelder samtidig og kan finjusteres i **Innstillinger → SalsaNor
 
 | Innstilling | Standard | Tillatt |
 |---|---:|---:|
-| Synlig ventetid | 45 sekunder | 45–3600 |
+| Synlig ventetid | 45 sekunder | 1–3600 |
 | Maksimum per økt | 1 | 1–3 |
 | Mellom invitasjoner, også nye besøk | 24 timer | 1–720 |
 | Maksimum i rullerende sju dager | 2 | 1–7 |
 | Før samme budskap kan gjentas | 30 dager | 1–180 |
 | Pause etter «Ikke nå» | 7 dager | 1–180 |
 | Automatisk lukking | 20 sekunder | 10–60 |
+| Boblehøyde på assistenten | 60 % | 0–100 % |
+
+Boblehøyden måles oppover fra bunnen av selve figuren: 0 % er nederst, 50 % er midten og 100 % er toppen. Standard 60 % plasserer boblesenteret litt over midten. Hjelp-pillen inngår ikke i målingen. Boblen holdes innenfor synlig skjerm og flyttes over/under figuren når det er for smalt til sideplassering.
+
+Ventetiden kan for eksempel settes til 10 sekunder. Klienten henter ferskt innhold ved den valgte fristen, uten å vente på neste ordinære pollingintervall. Åpne menyer/skjemaer og besøksgrenser gjelder fortsatt.
+
+Seksjoner og felt har infoikon med forklaring på norsk, engelsk og spansk. Hjelpen vises ved hover, tastaturfokus eller trykk. Pekeren kan flyttes inn over teksten; Escape, nytt trykk eller klikk utenfor lukker. Skjermlesere får forklaringen knyttet til feltet. Trykkflater er minst 44 px på berøringsskjermer.
 
 Økten utløper etter 30 minutter uten at en tillatt, aktiv side vedlikeholder den. «Ikke nå» avslutter også invitasjoner i økten. «Slå av tips» varer til besøkende eksplisitt slår dem på igjen. Gjenaktivering nullstiller ikke avvisning eller frekvensgrenser. Automatisk lukking pauses ved hover/fokus, men offentlig kildes gyldighetsfrist gjelder fortsatt.
 
@@ -50,7 +57,7 @@ Invitasjonsmåling følger eksisterende valg for søkestatistikk: synlig boble, 
 
 ## Verifisering og gjenstående akseptanse
 
-Se [grunnkontrollene fra 0.12.0](invitations-checks.json) og [review med før/etter-kontroll i 0.12.1](invitations-review-checks.json) for utførte kontroller og presise begrensninger. Testene dekker servervalg, tidsgrenser, publisering, påmelding, lagring, besøksgrenser, lokalt WordPress-admin og besøksklienten i Chrome. Rive-hendelser og runtime-kilder er modellert i klientprøven. En separat lokal prøve med faktisk WordPress-kilde og Rive-fil viste boblen med én aktiv figur og lukket hjelpemodal, uten JavaScript-feil; kontrollbildet er inspisert. Automatisk axe og en smal nettleserbredde er ikke manuell skjermleser-/mobilgodkjenning.
+Se [kontroller av timing, plassering og hjelpetekster i 0.12.2](invitations-ui-checks.json), [grunnkontrollene fra 0.12.0](invitations-checks.json) og [review med før/etter-kontroll i 0.12.1](invitations-review-checks.json) for utførte kontroller og presise begrensninger. Testene dekker servervalg, tidsgrenser, publisering, påmelding, lagring, besøksgrenser, lokalt WordPress-admin og besøksklienten i Chrome. Rive-hendelser og runtime-kilder er modellert i klientprøven. En separat lokal prøve med faktisk WordPress-kilde og Rive-fil viste boblen med én aktiv figur og lukket hjelpemodal, uten JavaScript-feil; kontrollbildet er inspisert. Automatisk axe og en smal nettleserbredde er ikke manuell skjermleser-/mobilgodkjenning.
 
 Åpne kontroller: faktisk RegiNor/WPML/Avada/TEC Pro på staging, LiteSpeed/Cloudflare, ekte AppMenu, fysisk iOS/Android med skjermtastatur, faktisk bfcache og VoiceOver/NVDA. Visuell Rive-kontroll av vink ved automatisk boble gjenstår. Tidligere uutførte kontroller fra #3/#5 videreføres; ingen markeres bestått uten kontroll.
 

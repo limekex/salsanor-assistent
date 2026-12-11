@@ -13,7 +13,18 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   const root=page.locator('[data-invitation-settings]'),preview=page.locator('[data-invitation-preview]');
   assert.equal(await root.locator('[data-inv-setting="enabled"]').isChecked(),false);
   assert.equal(await root.locator('[data-inv-setting="delay_seconds"]').inputValue(),'45');
-  const limits={cooldown_hours:48,max_per_week:3,repeat_days:45,dismiss_days:14,display_seconds:30};
+  const delayField=root.locator('[data-inv-setting="delay_seconds"]').locator('..');
+  const info=delayField.locator('.sa-help-toggle'),tip=delayField.locator('[role="tooltip"]');
+  assert.equal(await tip.isVisible(),false);
+  await info.hover();await tip.waitFor({state:'visible'});await tip.hover();await page.waitForTimeout(250);
+  assert.equal(await tip.isVisible(),true,'Pointer may move onto the explanation');
+  await page.keyboard.press('Escape');assert.equal(await tip.isVisible(),false,'Escape dismisses hover help');
+  await info.focus();await tip.waitFor({state:'visible'});assert.equal(await info.getAttribute('aria-expanded'),'true');
+  await page.keyboard.press('Escape');assert.equal(await info.evaluate(n=>n===document.activeElement),true,'Escape keeps focus');
+  await info.click();await tip.waitFor({state:'visible'});await info.click();assert.equal(await tip.isVisible(),false,'Click toggles pinned explanation');
+  await info.click();await root.locator('[data-inv-setting="delay_seconds"]').click();assert.equal(await tip.isVisible(),false,'Outside click closes help');
+  checks.push('Info boxes support hover onto content, keyboard focus, Escape, click and outside dismissal');
+  const limits={delay_seconds:10,bubble_height_percent:80,cooldown_hours:48,max_per_week:3,repeat_days:45,dismiss_days:14,display_seconds:30};
   for(const [key,value] of Object.entries(limits))await root.locator('[data-inv-setting="'+key+'"]').fill(String(value));
   const pick=async(field,id)=>{
    const input=field.locator('[role="combobox"]');await input.fill(String(id));await field.getByRole('option').filter({hasText:'#'+id+' ·'}).waitFor();
@@ -30,7 +41,7 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   await field('type').selectOption('activity');await field('source_type').selectOption('event');
   assert.deepEqual(await row.locator('[data-inv-reference]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.invReference)),['occurrence_id']);
   await field('source_type').selectOption('course');assert.deepEqual(await row.locator('[data-inv-reference]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.invReference)),['period_id','group_id']);
-  assert.equal(await field('action_type').isVisible(),true);await field('action_type').selectOption('registration');assert.equal(await row.locator('[data-inv-action-registration]').isVisible(),true);
+  assert.equal(await field('action_type').isVisible(),true);await field('action_type').selectOption('registration');assert.ok(await row.locator('[data-inv-action-type] [role="tooltip"]').textContent());
   await field('source_type').selectOption('period');assert.deepEqual(await row.locator('[data-inv-reference]:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.invReference)),['period_id']);
   assert.equal(await field('action_type').isVisible(),false);
   await field('type').selectOption('help');
@@ -56,6 +67,12 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
   for(const [key,value] of Object.entries(limits))assert.equal(await root.locator('[data-inv-setting="'+key+'"]').inputValue(),String(value));
   checks.push('Revisit limits survive Settings API save; registration action appears only for a course group');
   checks.push('Actual Settings API save, stable ID, keyboard pickers, conditional fields and three preview languages');
+  const helpCoverage=await page.locator('.sa-settings').evaluate(root=>{
+   const ids=[...root.querySelectorAll('[id]')].map(n=>n.id);
+   const fields=[...root.querySelectorAll('[data-invitation-settings] input:not([type="hidden"]),[data-invitation-settings] select,[data-invitation-settings] textarea,[data-invitation-preview] input,[data-invitation-preview] select')];
+   return {unique:new Set(ids).size===ids.length,missing:fields.filter(n=>!n.getAttribute('aria-describedby')?.split(' ').some(id=>document.getElementById(id)?.matches('[role="tooltip"]'))).map(n=>n.id)};
+  });assert.equal(helpCoverage.unique,true);assert.deepEqual(helpCoverage.missing,[]);
+  checks.push('Saved and dynamically added fields retain unique IDs, accessible labels and associated help');
   // Cookie authentication still requires a REST nonce; the HTTP layer is not bypassed.
   const auth=await preview.evaluate(async form=>{
    const response=await fetch(form.dataset.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});return response.status;
@@ -64,8 +81,20 @@ const base='http://127.0.0.1:9418', out='verification/invitations';
    await page.setViewportSize({width,height:900});const a=await new AxeBuilder({page}).include('.sa-settings').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
    assert.deepEqual(a.violations,[]);audits.push({width,violations:a.violations,incomplete:a.incomplete.map(x=>x.id)});
    assert.ok(await root.evaluate(n=>n.getBoundingClientRect().right<=document.documentElement.clientWidth+1),'No admin content overflow');
+   const previewInfo=preview.locator('.sa-help-toggle').last(),previewTip=preview.locator('[role="tooltip"]').last();
+   await previewInfo.scrollIntoViewIfNeeded();await previewInfo.click();await previewTip.waitFor({state:'visible'});
+   const rect=await previewTip.boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width&&rect.y>=0&&rect.y+rect.height<=900,'Help stays within viewport');
+   const helpAudit=await new AxeBuilder({page}).include('.sa-settings').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();assert.deepEqual(helpAudit.violations,[]);audits.push({width,state:'help open',violations:[],incomplete:helpAudit.incomplete.map(x=>x.id)});
+   await page.screenshot({path:out+'/help-'+width+'.png'});await page.keyboard.press('Escape');
    await page.screenshot({path:out+'/admin-'+width+'.png',fullPage:true});
   }
+  const touchContext=await browser.newContext({storageState:await context.storageState(),viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const touchPage=await touchContext.newPage();touchPage.on('pageerror',e=>errors.push(e.message));await touchPage.route(url=>!url.href.startsWith(base+'/'),route=>route.abort());
+  await touchPage.goto(settingsURL,{waitUntil:'networkidle'});
+  const touchField=touchPage.locator('[data-inv-setting="delay_seconds"]').locator('..'),touchInfo=touchField.locator('.sa-help-toggle'),touchTip=touchField.locator('[role="tooltip"]');
+  await touchInfo.tap();await touchTip.waitFor({state:'visible'});assert.ok((await touchInfo.boundingBox()).width>=44,'Touch target is at least 44px');
+  await touchPage.screenshot({path:out+'/help-touch.png'});await touchInfo.tap();assert.equal(await touchTip.isVisible(),false);await touchContext.close();
+  checks.push('Emulated touch opens and closes help with a 44px target');
   // A delayed old response must not reinsert a preview after the editor changes its inputs.
   let release;const gate=new Promise(resolve=>release=resolve);let started;
   const arrived=new Promise(resolve=>started=resolve);

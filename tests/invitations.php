@@ -17,7 +17,10 @@ $context = ['type'=>'article','language'=>'nb','site_language'=>'nb','page'=>['i
 $source = static fn () => ['expires_at'=>$clock->getTimestamp()+60,'action'=>['kind'=>'help']];
 try {
     $check(invitation_defaults()['enabled'] === false && invitation_defaults()['delay_seconds'] === 45 && invitation_defaults()['max_per_session'] === 1, 'Off, 45 seconds and one per session by default');
-    foreach ([['delay_seconds',44],['delay_seconds',3601],['delay_seconds',true],['max_per_session',0],['max_per_session',4],['enabled','true'],['pilot_pages',[]],['pilot_pages',[['bad']]],['messages',str_repeat('x',20)],['unknown','value']] as [$key,$value]) $reject(array_replace($raw,[$key=>$value]), 'Reject settings '.$key.' '.json_encode($value));
+    $check(validate_invitations(array_replace($raw,['delay_seconds'=>10,'bubble_height_percent'=>80]))['delay_seconds']===10, 'Accept ten-second delay and adjustable bubble height');
+    $legacy=$raw; unset($legacy['bubble_height_percent']);
+    $check(validate_invitations($legacy)['bubble_height_percent']===60, 'Existing settings default to a bubble slightly above the figure midpoint');
+    foreach ([['delay_seconds',0],['bubble_height_percent',-1],['bubble_height_percent',101],['bubble_height_percent',1.5],['delay_seconds',3601],['delay_seconds',true],['max_per_session',0],['max_per_session',4],['enabled','true'],['pilot_pages',[]],['pilot_pages',[['bad']]],['messages',str_repeat('x',20)],['unknown','value']] as [$key,$value]) $reject(array_replace($raw,[$key=>$value]), 'Reject settings '.$key.' '.json_encode($value));
     foreach ([['type','bogus'],['lang','fr'],['target_type','exclude'],['id',''],['id','bad id'],['priority',101],['priority',-1],['text',''],['text','<b>Hello</b>'],['text',str_repeat('a',241)],['text','In {days} days'],['action_label','{date}'],['from','2026-02-30T10:00'],['from','2026-03-29T02:30'],['from','2026-10-25T02:30'],['until',$row['from']],['from',[]]] as [$key,$value]) $reject(array_replace($raw,['messages'=>[array_replace($row,[$key=>$value])]]), 'Reject message '.$key.' '.json_encode($value));
     $reject(array_replace($raw,['messages'=>[$row,$row]]),'Reject duplicate stable ID');
     $reject(array_replace($raw,['messages'=>[array_replace($row,['target_page_id'=>[]])]]),'Reject malformed optional target ID');
@@ -125,7 +128,7 @@ try {
     $settings['invitations']=$migrated;$settings['audience']='everyone';$set($settings);wp_set_current_user(0);
     $r=$public($publicBody);$data=$r->get_data();
     $check($r->get_status()===200&&$data['invitation']['id']===$row['id']&&$data['now']===now()->getTimestamp(),'Guest gets fresh invitation at server time');
-    $check(!isset($data['candidates'])&&!isset($data['preview'])&&$data['policy']['max_per_week']===2,'Public response omits editor diagnostics and exposes validated frequency policy');
+    $check(!isset($data['candidates'])&&!isset($data['preview'])&&$data['policy']['max_per_week']===2&&$data['policy']['bubble_height_percent']===60,'Public response omits editor diagnostics and exposes validated frequency policy');
     $check(str_contains($r->get_headers()['Cache-Control'],'no-store'),'Public selection bypasses cache');
     $check($public($publicBody+['id'=>$row['id']])->get_data()['invitation']['revision']===$data['invitation']['revision'],'Pinned action revalidates identical content');
     $settings['invitations']['messages'][0]['text']='Updated approved text';$set($settings);

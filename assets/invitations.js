@@ -1,4 +1,4 @@
-import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.1';
+import {invitationHistory, validPolicy, HISTORY_KEY} from './invitation-history.js?v=0.12.2';
 
 const TEXT = {
     nb:{title:'Et tips fra SalsaNor',notNow:'Ikke nå',off:'Slå av tips',on:'Slå på tips',pause:'Pause bevegelser',resume:'Gjenoppta bevegelser',preferences:'Assistentvalg',loading:'Kontrollerer …',expired:'Tipset er ikke lenger tilgjengelig.',localOnly:'Valget kunne ikke lagres for senere besøk.',offSaved:'Tips er slått av.',onSaved:'Tips er slått på. Tidligere pauser og frekvensgrenser gjelder fortsatt.'},
@@ -86,8 +86,10 @@ export function connectInvitations(panel, {open, preferences}) {
         if(!showing())return;
         const viewport=window.visualViewport,w=viewport?.width||innerWidth,h=viewport?.height||innerHeight,x=viewport?.offsetLeft||0,y=viewport?.offsetTop||0;
         box.style.width=Math.min(320,w-24)+'px';box.style.maxHeight=Math.max(80,h-24)+'px';
-        const rect=launcher.getBoundingClientRect(),bounds=box.getBoundingClientRect(),left=panel.dataset.corner?.endsWith('left');
-        let px=left?rect.right+12:rect.left-bounds.width-12,py=rect.top+Math.min(60,rect.height*.2);
+        const figure=launcher.querySelector('[data-figure]'),figureRect=figure?.getBoundingClientRect();
+        const rect=figureRect?.height?figureRect:launcher.getBoundingClientRect(),bounds=box.getBoundingClientRect(),left=panel.dataset.corner?.endsWith('left');
+        const anchorY=rect.bottom-rect.height*(policy?.bubble_height_percent??60)/100;
+        let px=left?rect.right+12:rect.left-bounds.width-12,py=anchorY-bounds.height/2;
         box.dataset.side=left?'left':'right';
         if(px<x+12||px+bounds.width>x+w-12){
             px=x+w-bounds.width-12;py=rect.top-bounds.height-12;box.dataset.side='bottom';
@@ -97,7 +99,7 @@ export function connectInvitations(panel, {open, preferences}) {
         box.style.top=Math.max(y+12,Math.min(y+h-bounds.height-12,py))+'px';
         const placed=box.getBoundingClientRect();
         box.style.setProperty('--sa-tip-tail-x',Math.max(20,Math.min(placed.width-24,rect.left+rect.width/2-placed.left))+'px');
-        box.style.setProperty('--sa-tip-tail-y',Math.max(20,Math.min(placed.height-24,rect.top+40-placed.top))+'px');
+        box.style.setProperty('--sa-tip-tail-y',Math.max(20,Math.min(placed.height-24,anchorY-placed.top))+'px');
     }
     function measure(event,value='') {void panel.salsanorInsights?.invitation(box,event,value);}
     function display(data, key, deadline) {
@@ -150,7 +152,8 @@ export function connectInvitations(panel, {open, preferences}) {
             const result=await read();if(generation!==epoch)return;
             if(!result||blocked()||result.key!==signature){nextRead=performance.now()+60000;return;}
             const {data,deadline}=result;policy=data.policy;
-            nextRead=performance.now()+(data.enabled?15000:300000);
+            // A configured short delay must not be stretched by the normal polling interval.
+            nextRead=performance.now()+(data.enabled?Math.min(15000,Math.max(0,policy.delay_seconds*1000-elapsed)||15000):300000);
             if(!data.enabled||!data.invitation||elapsed<policy.delay_seconds*1000)return;
             await history.claim(policy,data.invitation.id,()=>generation===epoch&&!blocked()&&identity()===result.key
                 &&elapsed>=policy.delay_seconds*1000&&!expired(deadline),()=>display(data,result.key,deadline));

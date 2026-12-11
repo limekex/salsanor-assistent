@@ -7,7 +7,7 @@ const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
  const fixture=JSON.parse(await fs.readFile('/tmp/sa-invitations-fixture-state.json','utf8')),checks=[],audits=[],errors=[];
  const check=(ok,name)=>{assert.ok(ok,name);checks.push(name);};
- async function scenario({width=1280,lang='nb',reduced=false,seed,unavailable=false}={}) {
+ async function scenario({width=1280,lang='nb',reduced=false,seed,unavailable=false,overrides={}}={}) {
   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:reduced?'reduce':'no-preference'}),page=await context.newPage();
   page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
   const state={requests:[],metrics:[],enabled:true,valid:true,revision:'a'.repeat(64),kind:'registration',url:'https://registration.example.invalid/course',ttl:60,hold:null};
@@ -24,7 +24,7 @@ const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:
    if(/\/rive\/adapter\.js/.test(url))return route.fulfill({contentType:'text/javascript',body:'export async function mount(){return {handle:(type)=>window.riveCalls.push(type),destroy:()=>window.riveCalls.push("destroy")};}'});
    if(/\/invitations(?:$|[&?])/.test(url)){
     const body=req.postDataJSON();state.requests.push(body);if(state.hold)await state.hold;
-    return route.fulfill({json:{schema:1,enabled:state.enabled,policy,now:1000,expires_at:1000+state.ttl,
+    return route.fulfill({json:{schema:1,enabled:state.enabled,policy:{...policy,...overrides},now:1000,expires_at:1000+state.ttl,
      invitation:state.enabled&&state.valid?{id:'runtime-tip',revision:state.revision,type:'activity',lang,text:{nb:'Visste du at ny kursrekke starter om bare 9 dager?',en:'Did you know? The next course starts in just 9 days.',es:'¿Sabías que el próximo curso empieza en solo 9 días?'}[lang],action:{kind:state.kind,label:{nb:'Meld deg på nå',en:'Sign up now',es:'Inscríbete ahora'}[lang],...(state.url?{url:state.url}:{})}}:null}}).catch(()=>{});
    }
    if(/\/insights(?:$|[&?])/.test(url)){state.metrics.push(req.postDataJSON());return route.fulfill({json:{accepted:true}});}
@@ -38,6 +38,16 @@ const policy={delay_seconds:45,max_per_session:1,cooldown_hours:24,max_per_week:
   return {context,page,panel,box,state,advance,show};
  }
  try {
+  for(const height of [20,60,85]) {
+   const s=await scenario({overrides:{delay_seconds:10,bubble_height_percent:height}});
+   await s.advance(9000);check(!await s.box.isVisible(),'Ten-second delay is not early at height '+height);
+   await s.advance(2000);await s.box.waitFor({state:'visible'});
+   const figure=await s.panel.locator('[data-figure]').boundingBox(),bubble=await s.box.boundingBox();
+   const targetY=Math.max(12,Math.min(900-bubble.height-12,figure.y+figure.height*(1-height/100)-bubble.height/2));
+   check(Math.abs(bubble.y-targetY)<2,'Bubble follows configured figure height and screen bounds '+height);
+   if(height===60){check(bubble.y+bubble.height/2<figure.y+figure.height/2,'Default bubble is above the figure midpoint');await s.page.screenshot({path:out+'/bubble-height-60.png'});}
+   await s.context.close();
+  }
   for(const [lang,width] of [['nb',1280],['en',390],['es',390]]){
    const s=await scenario({lang,width});const {page,panel,box,state}=s;
    await s.advance(44000);check(!await box.isVisible(),'No early invitation '+lang);
