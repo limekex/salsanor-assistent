@@ -55,7 +55,7 @@ function invitation_boolean(mixed $value): bool
     return (bool) $value;
 }
 
-/** Validate the entire section atomically. Overlaps are intentional and resolved by priority. */
+/** Validate the entire section atomically. Overlapping messages participate in weighted rotation. */
 function validate_invitations(mixed $input): array
 {
     if (!is_array($input) || array_diff(array_keys($input), array_keys(invitation_defaults()))) throw new \InvalidArgumentException('settings');

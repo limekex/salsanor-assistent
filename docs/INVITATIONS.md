@@ -1,6 +1,6 @@
 # Sidebevisste invitasjoner – #6
 
-Testkandidat **0.12.4**, 11. desember 2026, på `feat/weighted-invitations`, endrer prioritet til vektet rotasjon. Release 0.12.3 er tidligere levert gjennom [PR #22](https://github.com/limekex/salsanor-assistent/pull/22). [Issue #6](https://github.com/limekex/salsanor-assistent/issues/6) beholder åpne manuelle akseptansepunkter. Denne testkandidaten er ikke merget, publisert som GitHub-release eller installert live.
+Versjon **0.12.4**, 11. desember 2026, endrer prioritet til vektet rotasjon og leveres gjennom [PR #23](https://github.com/limekex/salsanor-assistent/pull/23). Se [review og release](releases/0.12.4.md). [Issue #6](https://github.com/limekex/salsanor-assistent/issues/6) beholder åpne manuelle akseptansepunkter. Ingen produksjonsinstallasjon er utført.
 
 ## Oppførsel for besøkende
 

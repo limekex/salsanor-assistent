@@ -11,7 +11,7 @@ const LANGUAGES = ['nb' => 'Norwegian', 'en' => 'English', 'es' => 'Spanish'];
 const STRING_CONTEXT = 'SalsaNor-assistent';
 const BOKMAL = [
     'Eligible invitations share impressions according to their weights.' => 'Gyldige invitasjoner fordeler visninger etter vektene sine.',
-    'Weight {weight}: approximately {share} when all shown invitations are eligible. Visitor cooldowns may change this distribution.' => 'Vekt {weight}: omtrent {share} når alle invitasjonene nedenfor kan vises. Besøkspauser kan endre fordelingen.',
+    'Weight {weight}: approximately {share} when all shown invitations are eligible. Visitor cooldowns may change this distribution.' => 'Vekt {weight}: omtrent {share} når alle invitasjonene i forhåndsvisningen kan vises. Besøkspauser kan endre fordelingen.',
     'Allow automatic tips on the selected pilot pages. The assistant still opens normal help when clicked.' => 'Tillat automatiske tips på de valgte pilotsidene. Klikk på assistenten åpner fortsatt vanlig hjelp.',
     'Wait 1–3600 seconds while the page is visible and active. Forms, open menus and dialogs block invitations. Other frequency limits still apply. Default: 45 seconds.' => 'Vent 1–3600 sekunder mens siden er synlig og aktiv. Skjemaer, åpne menyer og dialoger blokkerer invitasjoner. Andre frekvensgrenser gjelder fortsatt. Standard: 45 sekunder.',
     'Upper limit for one visit. A session ends after 30 minutes without an active page. The same invitation appears at most once per session.' => 'Øvre grense for ett besøk. Økten avsluttes etter 30 minutter uten en aktiv side. Samme invitasjon vises høyst én gang per økt.',
@@ -42,7 +42,7 @@ const BOKMAL = [
     'Choose a specific event date, including for recurring events. Cancelled, postponed, started or unavailable occurrences do not produce invitations.' => 'Velg en konkret arrangementsdato, også for gjentakende arrangementer. Avlyste, utsatte, påbegynte eller utilgjengelige forekomster gir ingen invitasjon.',
     'Enter the full public URL of a selected pilot page. The preview resolves its page context and checks eligible messages.' => 'Oppgi hele den offentlige nettadressen til en valgt pilotside. Forhåndsvisningen finner sidekonteksten og kontrollerer hvilke budskap som passer.',
     'Simulate this site language. The pilot page and message must match that language.' => 'Simuler dette sidespråket. Pilotsiden og budskapet må passe til språket.',
-    'Test which message would be selected at this date and time in Oslo. Source publication and availability are checked against current data.' => 'Prøv hvilket budskap som ville blitt valgt på denne datoen og klokkeslettet i Oslo. Kildens publisering og tilgjengelighet kontrolleres mot dagens data.',
+    'Test which messages are eligible at this date and time in Oslo. Source publication and availability are checked against current data.' => 'Prøv hvilke budskap som kan vises på denne datoen og klokkeslettet i Oslo. Kildens publisering og tilgjengelighet kontrolleres mot dagens data.',
     'Timing and frequency' => 'Tid og frekvens',
     'Bubble placement' => 'Plassering av boblen',
     'Bubble height on the assistant (%)' => 'Boblehøyde på assistenten (%)',

@@ -40,7 +40,7 @@ const INVITATION_HELP = [
     'Preview invitation' => 'Shows all eligible messages and their relative shares using unsaved settings and current public sources. Saves no settings or statistics. Visitor cooldowns and browsing activity are not simulated.',
     'Public page URL' => 'Enter the full public URL of a selected pilot page. The preview resolves its page context and checks eligible messages.',
     'Preview language' => 'Simulate this site language. The pilot page and message must match that language.',
-    'Preview time (Oslo)' => 'Test which message would be selected at this date and time in Oslo. Source publication and availability are checked against current data.',
+    'Preview time (Oslo)' => 'Test which messages are eligible at this date and time in Oslo. Source publication and availability are checked against current data.',
 ];
 
 function invitation_help(string $lang, string $title): void

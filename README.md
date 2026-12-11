@@ -6,11 +6,11 @@ Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fr
 
 ## Sidebevisste invitasjoner (#6)
 
-Testkandidat **0.12.4** viser automatiske små snakkebobler med et vink ved assistenten. Innstillingene styrer pilotmål, kilder, språk, tidsrom og hvor ofte invitasjoner kan vises ved gjentatte besøk. Kurs kan bruke faktisk oppstart/nedtelling og fersk påmeldingslenke. Besøkende kan avvise eller slå av tips og pause figurens bevegelser. Piloten er av som standard. Se [oppsett, kontroller og åpne avvik](docs/INVITATIONS.md). Ingen produksjonsinstallasjon er utført.
+Versjon **0.12.4** viser automatiske små snakkebobler med et vink ved assistenten. Innstillingene styrer pilotmål, kilder, språk, tidsrom og hvor ofte invitasjoner kan vises ved gjentatte besøk. Kurs kan bruke faktisk oppstart/nedtelling og fersk påmeldingslenke. Besøkende kan avvise eller slå av tips og pause figurens bevegelser. Piloten er av som standard. Se [oppsett, kontroller og åpne avvik](docs/INVITATIONS.md). Ingen produksjonsinstallasjon er utført.
 
 ## Nytt i 0.12.4: vektet fordeling
 
-Invitasjoner bytter på etter visningsvekt. Verdiene 100/50/25 gir omtrent 4/2/1 visninger når alle er tilgjengelige. Budskap i gjentakelsespause slipper andre til. Rotasjonen følger nettleseren på tvers av besøk, med variert start for nye besøkende. Forhåndsvisningen viser alle gyldige budskap og deres beregnede andeler. Se [endring og testpakke](docs/releases/0.12.4.md).
+Invitasjoner bytter på etter visningsvekt. Verdiene 100/50/25 gir omtrent 4/2/1 visninger når alle er tilgjengelige. Budskap i gjentakelsespause slipper andre til. Rotasjonen følger nettleseren på tvers av besøk, med variert start for nye besøkende. Forhåndsvisningen viser alle gyldige budskap og deres beregnede andeler. Se [review og release](docs/releases/0.12.4.md).
 
 ## Review og release 0.12.3
 

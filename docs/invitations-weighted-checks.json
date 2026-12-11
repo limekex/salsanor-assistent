@@ -387,12 +387,36 @@
   },
   "build": {
     "passed": true,
-    "checks": 7
+    "checks": 7,
+    "sha256": "7cc16dac28a3d8b958d876fcbbb3f5f710e263e83e324f2563c313629894426f"
   },
   "limitations": [
     "Behavior tests use disposable WordPress/SQLite and modeled RegiNor/WPML sources.",
     "Runtime suite records Rive events and controls responses; physical mobile/screen reader and CDN/commercial-plugin acceptance remain open.",
     "Rotation is per browser; shares change with eligibility, cooldowns and weights. There is no central impression counter or visitor ID.",
-    "No merge, GitHub release publication or live installation for this test candidate."
-  ]
+    "No live installation. Manual acceptance for the invitation pilot remains open in issue #6."
+  ],
+  "review": {
+    "source_commit": "345c6ec7a8662ff8d6e215fe85759bcfeb002fe7",
+    "blocking_findings": [],
+    "corrections": [
+      "Preview time help now describes all eligible messages in nb/en/es.",
+      "Norwegian share explanation refers to the whole preview."
+    ],
+    "additional_distribution_check": {
+      "passed": true,
+      "combinations": 1728,
+      "weights": "Every triple from 1 to 12, over sum(weights) selections, initial sample 0.73",
+      "assertions": [
+        "Counts equal weights",
+        "Persisted rotation remains valid"
+      ]
+    },
+    "syntax": {
+      "passed": true,
+      "files": 24
+    },
+    "github_checks": [],
+    "github_review_threads": []
+  }
 }
