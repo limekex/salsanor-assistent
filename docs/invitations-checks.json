@@ -1,0 +1,142 @@
+{
+  "date": "2026-12-11",
+  "scope": "Issue 6 settings, selection and admin preview only",
+  "php": {
+    "passed": true,
+    "checks": [
+      "Off, 45 seconds and one per session by default",
+      "Reject settings delay_seconds 44",
+      "Reject settings delay_seconds 3601",
+      "Reject settings delay_seconds true",
+      "Reject settings max_per_session 0",
+      "Reject settings max_per_session 4",
+      "Reject settings enabled \"true\"",
+      "Reject settings pilot_pages []",
+      "Reject settings pilot_pages [[\"bad\"]]",
+      "Reject settings messages \"xxxxxxxxxxxxxxxxxxxx\"",
+      "Reject settings unknown \"value\"",
+      "Reject message type \"bogus\"",
+      "Reject message lang \"fr\"",
+      "Reject message target_type \"exclude\"",
+      "Reject message id \"\"",
+      "Reject message id \"bad id\"",
+      "Reject message priority 101",
+      "Reject message priority -1",
+      "Reject message text \"\"",
+      "Reject message text \"<b>Hello<\\/b>\"",
+      "Reject message text \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "Reject message text \"In {days} days\"",
+      "Reject message action_label \"{date}\"",
+      "Reject message from \"2026-02-30T10:00\"",
+      "Reject message from \"2026-03-29T02:30\"",
+      "Reject message from \"2026-10-25T02:30\"",
+      "Reject message until \"2026-12-01T00:00\"",
+      "Reject message from []",
+      "Reject duplicate stable ID",
+      "Reject malformed optional target ID",
+      "Deduplicate explicit pilot IDs",
+      "Irrelevant source IDs discarded",
+      "Accept real DST boundary 2026-03-29T01:59",
+      "Accept real DST boundary 2026-03-29T03:00",
+      "Accept real DST boundary 2026-10-25T01:59",
+      "Accept real DST boundary 2026-10-25T03:00",
+      "Spring transition is one real minute",
+      "Autumn transition includes repeated hour",
+      "Gate disabled",
+      "Gate pilot",
+      "No provider reads outside enabled pilot",
+      "Invalid context source",
+      "Invalid context type",
+      "Invalid context language",
+      "Invalid context expires_at",
+      "Inclusive/exclusive Oslo interval 2026-11-30T22:59:59Z",
+      "Inclusive/exclusive Oslo interval 2026-11-30T23:00:00Z",
+      "Inclusive/exclusive Oslo interval 2027-01-31T22:59:59Z",
+      "Inclusive/exclusive Oslo interval 2027-01-31T23:00:00Z",
+      "Stable ID breaks equal-priority overlap",
+      "Highest priority wins overlap",
+      "Invalid source loses to another explicitly approved message",
+      "Provider failure produces no message",
+      "Explicit message language nb",
+      "Explicit message language en",
+      "No automatic language fallback en",
+      "Explicit message language es",
+      "No automatic language fallback es",
+      "Calendar day count and expiry at Oslo midnight across DST",
+      "Real public WordPress context selects help",
+      "Preview clock is restored",
+      "Explicit page exclusion wins",
+      "Fact links to validated current page",
+      "Unpublication removes source on next read",
+      "Password protected source rejected",
+      "Missing source translation does not expose Norwegian page as English",
+      "RegiNor start drives the calendar countdown",
+      "Cancelled course rejected",
+      "Cancelled period rejects course",
+      "Catalog exception fails closed",
+      "Expired catalog rejected",
+      "Period action uses actual provider route",
+      "Actual TEC date drives message",
+      "Cancelled TEC source rejected",
+      "Postponed event is not advertised with an uncertain date",
+      "Withdrawn event removes invitation",
+      "Started activity is not advertised as upcoming",
+      "Section save preserves unrelated settings",
+      "Invalid section preserves prior config atomically",
+      "Other section cannot erase invitations",
+      "Guest cannot preview",
+      "Administrator previews unsaved choices",
+      "Preview bypasses browser/CDN caches",
+      "Preview saves no settings or statistics",
+      "REST rejects invalid lang",
+      "REST rejects invalid at",
+      "REST rejects invalid url",
+      "REST rejects invalid raw_text",
+      "Clock restored after REST errors"
+    ],
+    "notes": [
+      "Actual WordPress and TEC; synthetic WPML/RegiNor contracts. Preview only, no visitor runtime or manual AT acceptance."
+    ]
+  },
+  "browser": {
+    "passed": true,
+    "checks": [
+      "Actual Settings API save, stable ID, keyboard pickers, conditional fields and three preview languages",
+      "Authenticated request without REST nonce is rejected",
+      "Preview invalidation and keyboard focus after removing an invitation"
+    ],
+    "audits": [
+      {
+        "width": 1280,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "syntax": {
+    "php_files": 23,
+    "javascript": "assets/invitation-settings.js",
+    "passed": true
+  },
+  "season_regressions": {
+    "checks": 41,
+    "passed": true
+  },
+  "limitations": [
+    "No visitor runtime, session coordination, suppressions, bubble, movement preferences or invitation metrics implemented.",
+    "No production installation or release.",
+    "RegiNor and WPML contracts are synthetic; TEC is installed locally.",
+    "No manual iOS, Android, VoiceOver, NVDA or commercial-plugin acceptance.",
+    "Axe color-contrast incomplete results remain manual follow-up."
+  ]
+}

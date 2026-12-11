@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 
 const FILE = __FILE__;
 const VERSION = '0.11.1';
-foreach (['languages', 'navigation', 'cache', 'settings', 'seasons', 'courses', 'course-levels', 'faq', 'events', 'statistics', 'insights', 'editorial', 'questions', 'beat', 'context', 'context-settings', 'context-lookup', 'context-help', 'panel'] as $module) {
+foreach (['languages', 'navigation', 'cache', 'settings', 'seasons', 'courses', 'course-levels', 'faq', 'events', 'statistics', 'insights', 'editorial', 'questions', 'beat', 'context', 'context-settings', 'context-lookup', 'context-help', 'invitations', 'invitation-settings', 'panel'] as $module) {
     require __DIR__ . '/src/' . $module . '.php';
 }
 
@@ -39,6 +39,7 @@ add_action('rest_api_init', __NAMESPACE__ . '\\register_routes');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_context_routes');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_context_lookup');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_context_help');
+add_action('rest_api_init', __NAMESPACE__ . '\\register_invitation_routes');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_knowledge_routes');
 add_action('rest_api_init', __NAMESPACE__ . '\\register_beat');
 add_action('salsanor_refresh_beat', __NAMESPACE__ . '\\refresh_beat_catalog');
@@ -56,6 +57,7 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
         wp_enqueue_style('salsanor-assistent-settings', plugins_url('assets/settings.css', FILE), [], (string) filemtime(__DIR__ . '/assets/settings.css'));
         wp_enqueue_script('salsanor-assistent-context-lookup', plugins_url('assets/context-lookup.js', FILE), [], (string) filemtime(__DIR__ . '/assets/context-lookup.js'), true);
         wp_enqueue_script('salsanor-assistent-settings', plugins_url('assets/settings.js', FILE), ['salsanor-assistent-context-lookup'], (string) filemtime(__DIR__ . '/assets/settings.js'), true);
+        wp_enqueue_script('salsanor-assistent-invitation-settings', plugins_url('assets/invitation-settings.js', FILE), ['salsanor-assistent-settings'], (string) filemtime(__DIR__ . '/assets/invitation-settings.js'), true);
     }
 });
 add_action('admin_menu', static function (): void {

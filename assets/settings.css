@@ -83,3 +83,10 @@
 .sa-settings .sa-report-scroll table { min-width:640px; }
 .sa-settings .sa-report-scroll:focus-visible { outline:2px solid #3858e9; outline-offset:2px; }
 .sa-settings [data-context-rule] h3 { overflow-wrap:anywhere; }
+.sa-settings [data-invitation] textarea { width:100%; box-sizing:border-box; resize:vertical; font-weight:400; }
+.sa-settings .sa-pilot-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:.75rem; margin-bottom:.75rem; }
+.sa-settings .sa-invitation-preview-card { border:1px solid #c3c4c7; border-radius:8px; padding:.75rem 1rem; background:#fff; overflow-wrap:anywhere; }
+.sa-settings .sa-invitation-action-sample { font-weight:600; }
+.sa-settings [data-invitation-result] { overflow-wrap:anywhere; }
+.sa-settings [data-invitation-preview] button { margin-top:.75rem; }
+@media (max-width:600px) { .sa-settings .sa-pilot-row { grid-template-columns:1fr; } }

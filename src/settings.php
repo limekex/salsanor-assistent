@@ -7,7 +7,7 @@ namespace SalsaNor\Assistant;
 const FIGURES = ['Guiro' => 'Güiro', 'Sving' => 'Sving', 'Conga' => 'Conga', 'Campana' => 'Campana', 'Piano' => 'Piano', 'Kontrabass' => 'Kontrabass', 'Timbales' => 'Timbales', 'Bongos' => 'Bongos', 'Maracas' => 'Maracas', 'Mikrofon' => 'Mikrofon'];
 const AUDIENCES = ['everyone' => 'All visitors', 'logged_in' => 'Logged-in users only', 'admins' => 'Administrators only'];
 const CORNERS = ['bottom-right' => 'Bottom right', 'bottom-left' => 'Bottom left', 'top-right' => 'Top right', 'top-left' => 'Top left'];
-const TABS = ['assistant' => 'Assistant', 'pages' => 'Pages and languages', 'context' => 'Page context', 'levels' => 'Course levels', 'contacts' => 'Recipients', 'memberships' => 'Membership products', 'knowledge' => 'Questions and calendar', 'statistics' => 'Search statistics'];
+const TABS = ['assistant' => 'Assistant', 'pages' => 'Pages and languages', 'context' => 'Page context', 'invitations' => 'Invitations', 'levels' => 'Course levels', 'contacts' => 'Recipients', 'memberships' => 'Membership products', 'knowledge' => 'Questions and calendar', 'statistics' => 'Search statistics'];
 const DESTINATIONS = ['courses' => 'Courses', 'membership' => 'Membership', 'contact' => 'Contact', 'faq' => 'Questions and answers', 'events' => 'Calendar'];
 const RECIPIENTS = ['norway' => 'Norway', 'oslo' => 'Oslo courses', 'trondheim' => 'Trondheim'];
 const MAX_OFFSET = 400;
@@ -124,6 +124,10 @@ function sanitize_settings($input): array
         try { $clean['course_levels'] = sanitize_course_levels($input, $clean['course_levels']); }
         catch (\InvalidArgumentException) { add_settings_error(OPTION, 'levels_invalid', label(admin_language(), 'Check the level texts. Previous descriptions were kept.')); }
     }
+    if ($section === 'invitations' || ($section === 'all' && isset($input['invitations']))) {
+        try { $clean['invitations'] = validate_invitations($input['invitations'] ?? []); }
+        catch (\InvalidArgumentException) { add_settings_error(OPTION, 'invitations_invalid', label(admin_language(), 'Check invitation fields, pilot pages and Oslo times. Previous invitations were kept.')); }
+    }
     return $clean;
 }
 
@@ -181,6 +185,7 @@ function settings_page(): void
                 'assistant' => assistant_settings($settings, $lang),
                 'pages' => page_settings($settings, $lang),
                 'context' => context_settings($settings, $lang),
+                'invitations' => invitation_settings($settings, $lang),
                 'levels' => course_level_settings($settings, $lang),
                 'contacts' => contact_settings($settings, $lang),
                 'memberships' => membership_settings($settings, $lang),
@@ -192,6 +197,7 @@ function settings_page(): void
         </form>
         <?php if ($tab === 'knowledge') knowledge_test($lang); ?>
         <?php if ($tab === 'context') context_preview($lang); ?>
+        <?php if ($tab === 'invitations') invitation_preview_form($lang); ?>
         <?php if ($tab === 'statistics') statistics_report($lang); ?>
     </div>
     <?php

@@ -4,6 +4,10 @@ WordPress-utvidelse for salsanor.no. Leveranse A gir besøkende kurs med RegiNor
 
 Videre utvikling er beskrevet i [roadmap D–G](docs/ROADMAP.md), med [samlet fremdrift i GitHub](https://github.com/limekex/salsanor-assistent/issues/14). Grunnlaget for sidekontekst er implementert i 0.9.0. Sidebevisste handlinger og spørsmål er implementert i 0.10.0. Invitasjoner, kursveiledning, rytmeøvelser og kildebasert AI følger i egne oppgaver.
 
+## Under arbeid: sidebevisste invitasjoner (#6)
+
+Arbeidsgrenen har en egen innstillingsfane med søkbare pilotmål, kondisjonelle kilder, språk, Oslo-tidsrom og prioritet. Administrator kan forhåndsvise ulagrede budskap med ferske offentlige kilder uten å lagre eller måle. Piloten er av som standard. Besøksboblen, økter og måling gjenstår; ingen invitasjoner vises til besøkende. Dette er ikke en ny release. Se [omfang, kontrakt og lokale kontroller](docs/INVITATIONS.md).
+
 ## Nytt i 0.11.1
 
 Kodegjennomgang før visuell testing: fokus beholdes når en vurdering fjernes, retur til sidehjelp telles separat fra nettsøk, mislykkede nye FAQ-utkast ryddes opp og FAQ-koblinger bekreftes først etter kontroll av lagrede verdier. Se [review og testpakke](docs/releases/0.11.1.md).
