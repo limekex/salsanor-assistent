@@ -139,11 +139,15 @@
             ]);
             if (pending.signal.aborted || request !== pending) return;
             status.textContent = reasons[data.reason] || preview.dataset.error;
-            if (data.invitation) {
+            const invitations = data.invitations ?? (data.invitation ? [data.invitation] : []);
+            const totalWeight = invitations.reduce((sum, item) => sum + (item.weight ?? 1), 0);
+            for (const invitation of invitations) {
                 const card = document.createElement('div'), message = document.createElement('p'), action = document.createElement('p');
-                card.className = 'sa-invitation-preview-card'; card.lang = data.invitation.lang; message.textContent = data.invitation.text;
-                action.textContent = data.invitation.action.label; action.className = 'sa-invitation-action-sample'; card.append(message, action);
-                if (data.invitation.action.url) {const url = document.createElement('p'); url.textContent = data.invitation.action.url; card.append(url);}
+                card.className = 'sa-invitation-preview-card'; card.lang = invitation.lang; message.textContent = invitation.text;
+                action.textContent = invitation.action.label; action.className = 'sa-invitation-action-sample'; card.append(message, action);
+                const weight = document.createElement('p'), share = new Intl.NumberFormat(document.documentElement.lang || 'en', {style:'percent',maximumFractionDigits:1}).format((invitation.weight ?? 1)/totalWeight);
+                weight.className = 'sa-invitation-share'; weight.textContent = preview.dataset.share.replace('{weight}', invitation.weight ?? 1).replace('{share}', share); card.append(weight);
+                if (invitation.action.url) {const url = document.createElement('p'); url.textContent = invitation.action.url; card.append(url);}
                 result.append(card);
             }
             const outcomes = document.createElement('ul');

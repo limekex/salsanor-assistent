@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-11",
+  "version": "0.12.4",
+  "base_commit": "1a8d89b94a8350e645128006500bcb2dd3dbcb61",
+  "php": {
+    "passed": true,
+    "checks": [
+      "Off, 45 seconds and one per session by default",
+      "Accept ten-second delay and adjustable bubble height",
+      "Existing settings default to a bubble slightly above the figure midpoint",
+      "Reject settings delay_seconds 0",
+      "Reject settings bubble_height_percent -1",
+      "Reject settings bubble_height_percent 101",
+      "Reject settings bubble_height_percent 1.5",
+      "Reject settings delay_seconds 3601",
+      "Reject settings delay_seconds true",
+      "Reject settings max_per_session 0",
+      "Reject settings max_per_session 4",
+      "Reject settings enabled \"true\"",
+      "Reject settings pilot_pages []",
+      "Reject settings pilot_pages [[\"bad\"]]",
+      "Reject settings messages \"xxxxxxxxxxxxxxxxxxxx\"",
+      "Reject settings unknown \"value\"",
+      "Reject message type \"bogus\"",
+      "Reject message lang \"fr\"",
+      "Reject message target_type \"exclude\"",
+      "Reject message id \"\"",
+      "Reject message id \"bad id\"",
+      "Reject message priority 101",
+      "Reject message priority -1",
+      "Reject message text \"\"",
+      "Reject message text \"<b>Hello<\\/b>\"",
+      "Reject message text \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"",
+      "Reject message text \"In {days} days\"",
+      "Reject message action_label \"{date}\"",
+      "Reject message from \"2026-02-30T10:00\"",
+      "Reject message from \"2026-03-29T02:30\"",
+      "Reject message from \"2026-10-25T02:30\"",
+      "Reject message until \"2026-12-01T00:00\"",
+      "Reject message from []",
+      "Reject duplicate stable ID",
+      "Reject malformed optional target ID",
+      "Deduplicate explicit pilot IDs",
+      "Irrelevant source IDs discarded",
+      "Accept real DST boundary 2026-03-29T01:59",
+      "Accept real DST boundary 2026-03-29T03:00",
+      "Accept real DST boundary 2026-10-25T01:59",
+      "Accept real DST boundary 2026-10-25T03:00",
+      "Spring transition is one real minute",
+      "Autumn transition includes repeated hour",
+      "Gate disabled",
+      "Gate pilot",
+      "No provider reads outside enabled pilot",
+      "Invalid context source",
+      "Invalid context type",
+      "Invalid context language",
+      "Invalid context expires_at",
+      "Inclusive/exclusive Oslo interval 2026-11-30T22:59:59Z",
+      "Inclusive/exclusive Oslo interval 2026-11-30T23:00:00Z",
+      "Inclusive/exclusive Oslo interval 2027-01-31T22:59:59Z",
+      "Inclusive/exclusive Oslo interval 2027-01-31T23:00:00Z",
+      "Equal-priority messages all participate in rotation",
+      "Higher weight retains the lower-weight alternative",
+      "Existing zero priority receives a positive minimum weight",
+      "Malformed date hides that source without blocking other candidates",
+      "Invalid source loses to another explicitly approved message",
+      "Provider failure produces no message",
+      "Explicit message language nb",
+      "Explicit message language en",
+      "No automatic language fallback en",
+      "Explicit message language es",
+      "No automatic language fallback es",
+      "Calendar day count and expiry at Oslo midnight across DST",
+      "Real public WordPress context selects help",
+      "Preview clock is restored",
+      "Explicit page exclusion wins",
+      "Fact links to validated current page",
+      "Unpublication removes source on next read",
+      "Password protected source rejected",
+      "Missing source translation does not expose Norwegian page as English",
+      "RegiNor start drives the calendar countdown",
+      "Registration invitation needs a public registration URL",
+      "Open registration uses the current public registration action",
+      "Changed registration URL invalidates a previously selected action",
+      "No immediate registration invitation for full",
+      "No immediate registration invitation for closed",
+      "No immediate registration invitation for waiting",
+      "No immediate registration invitation for unknown",
+      "Reject unsupported action type",
+      "Cancelled course rejected",
+      "Cancelled period rejects course",
+      "Catalog exception fails closed",
+      "Expired catalog rejected",
+      "Period action uses actual provider route",
+      "Actual TEC date drives message",
+      "Cancelled TEC source rejected",
+      "Postponed event is not advertised with an uncertain date",
+      "Withdrawn event removes invitation",
+      "Started activity is not advertised as upcoming",
+      "Section save preserves unrelated settings",
+      "Invalid section preserves prior config atomically",
+      "Other section cannot erase invitations",
+      "Guest cannot preview",
+      "Administrator previews unsaved choices",
+      "Preview bypasses browser/CDN caches",
+      "Preview saves no settings or statistics",
+      "REST rejects invalid lang",
+      "REST rejects invalid at",
+      "REST rejects invalid url",
+      "REST rejects invalid raw_text",
+      "Clock restored after REST errors",
+      "Reject unsafe frequency cooldown_hours 0",
+      "Reject unsafe frequency cooldown_hours 721",
+      "Reject unsafe frequency max_per_week 0",
+      "Reject unsafe frequency max_per_week 8",
+      "Reject unsafe frequency repeat_days 0",
+      "Reject unsafe frequency repeat_days 181",
+      "Reject unsafe frequency dismiss_days 0",
+      "Reject unsafe frequency dismiss_days 181",
+      "Reject unsafe frequency display_seconds 9",
+      "Reject unsafe frequency display_seconds 61",
+      "Old draft settings get conservative revisit defaults",
+      "Guest gets fresh invitation at server time",
+      "Public response omits editor diagnostics and exposes validated frequency policy",
+      "Public selection bypasses cache",
+      "Pinned action revalidates identical content",
+      "Public endpoint returns all validated choices and weights",
+      "Lower-weight selected action remains pinned during validation",
+      "Changed message invalidates an old action",
+      "Public endpoint rejects client at",
+      "Public endpoint rejects client config",
+      "Public endpoint rejects client history",
+      "Public endpoint rejects client visitor_id",
+      "Missing pinned message has no replacement action",
+      "Enabled pilot accepts bounded invitation measurement",
+      "Invitation measurement rejects non-pilot page",
+      "Pilot disable overrides cached client",
+      "Disabled pilot rejects stale invitation measurement",
+      "Restricted audience blocks guest request",
+      "Logged-in audience admits authenticated reader",
+      "Assistant disable blocks invitation and action"
+    ],
+    "notes": [
+      "Actual WordPress and TEC; synthetic WPML/RegiNor contracts. No manual AT acceptance."
+    ]
+  },
+  "history": {
+    "passed": true,
+    "checks": 28
+  },
+  "rotation": {
+    "passed": true,
+    "checks": 22,
+    "examples": [
+      "All seven initial phases produce 40/20/10 impressions over 70 selections at weights 100/50/25.",
+      "First impressions across seven uniformly spaced phases distribute 4/2/1.",
+      "Daily new visits with reloads retain 8/4/2 impressions over 14 visits.",
+      "Repeat-paused higher weights let lower weights through.",
+      "Concurrent tabs, cancelled requests and failed storage cannot consume duplicate/unrecorded impressions."
+    ]
+  },
+  "admin": {
+    "passed": true,
+    "checks": [
+      "Info boxes support hover onto content, keyboard focus, Escape, click and outside dismissal",
+      "Preview shows all eligible invitations with relative weighted shares",
+      "Revisit limits survive Settings API save; registration action appears only for a course group",
+      "Actual Settings API save, stable ID, keyboard pickers, conditional fields and three preview languages",
+      "Saved and dynamically added fields retain unique IDs, accessible labels and associated help",
+      "Authenticated request without REST nonce is rejected",
+      "Emulated touch opens and closes help with a 44px target",
+      "Preview invalidation and keyboard focus after removing an invitation"
+    ],
+    "audits": [
+      {
+        "width": 1280,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 1280,
+        "state": "help open",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 390,
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      },
+      {
+        "width": 390,
+        "state": "help open",
+        "violations": [],
+        "incomplete": [
+          "color-contrast"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "runtime": {
+    "passed": true,
+    "checks": [
+      "A repeat-paused high-weight message lets a lower-weight invitation appear",
+      "Only the visible weighted choice consumes history",
+      "Weighted action validates the displayed ID, never the pool leader",
+      "Malformed weighted pools never display or produce statistics",
+      "Ten-second delay is not early at height 20",
+      "Bubble follows configured figure height and screen bounds 20",
+      "Ten-second delay is not early at height 60",
+      "Bubble follows configured figure height and screen bounds 60",
+      "Default bubble is above the figure midpoint",
+      "Ten-second delay is not early at height 85",
+      "Bubble follows configured figure height and screen bounds 85",
+      "No early invitation nb",
+      "Automatic bubble never opens help nb",
+      "Automatic bubble never moves focus nb",
+      "One attention wave nb",
+      "Explicit bubble language nb",
+      "Icon-only buttons keep accessible names and 44px targets nb",
+      "Bubble stays in viewport nb",
+      "Visible invitation measured nb",
+      "No invitation text or visitor ID in analytics nb",
+      "Escape dismisses bubble",
+      "Dismiss restores focus to launcher",
+      "Not now measured once",
+      "Not now survives a new page load",
+      "No early invitation en",
+      "Automatic bubble never opens help en",
+      "Automatic bubble never moves focus en",
+      "One attention wave en",
+      "Explicit bubble language en",
+      "Icon-only buttons keep accessible names and 44px targets en",
+      "Bubble stays in viewport en",
+      "Visible invitation measured en",
+      "No invitation text or visitor ID in analytics en",
+      "No early invitation es",
+      "Automatic bubble never opens help es",
+      "Automatic bubble never moves focus es",
+      "One attention wave es",
+      "Explicit bubble language es",
+      "Icon-only buttons keep accessible names and 44px targets es",
+      "Bubble stays in viewport es",
+      "Visible invitation measured es",
+      "No invitation text or visitor ID in analytics es",
+      "Explicit opt-out survives reload",
+      "Tips can be re-enabled in help",
+      "No wave when motion is reduced",
+      "No wave when motion is paused",
+      "No reliable tab coordination means no automatic invitation",
+      "Suppressed during form",
+      "Invitation leaves form contents alone",
+      "Suppressed during menu",
+      "Suppressed during dialog",
+      "Suppressed during orchestra",
+      "Clicking assistant shows help without an invitation",
+      "Using help suppresses tips for the visit",
+      "Withdrawn source cannot open an action",
+      "Action revalidates pinned invitation ID",
+      "Changed source or copy cannot open stale action",
+      "Fresh help action opens and measures once",
+      "Registration icon navigates only after fresh pinned validation",
+      "Source expiry hides even a focused invitation",
+      "Changed or excluded route hides invitation",
+      "New same-origin tab inherits already-used invitation quota",
+      "Tabs share one persisted display record",
+      "Disabled pilot overrides loaded frontend",
+      "Late selection cannot interrupt a newly focused field",
+      "Discarded late result does not consume quota",
+      "Pagehide removes active invitation",
+      "Simulated bfcache resume retains invitation quota"
+    ],
+    "audits": [
+      {
+        "lang": "nb",
+        "width": 1280,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "en",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      },
+      {
+        "lang": "es",
+        "width": 390,
+        "violations": [],
+        "incomplete": []
+      }
+    ],
+    "pageErrors": []
+  },
+  "previous_review": {
+    "passed": true,
+    "revision": "working-tree",
+    "checks": [
+      {
+        "name": "Screen-reader announcement does not add a visible row in a theme without WordPress helper CSS",
+        "passed": true
+      },
+      {
+        "name": "Wall-clock expiry removes a tip when the monotonic clock did not advance during sleep",
+        "passed": true
+      },
+      {
+        "name": "A selection spanning sleep cannot become a fresh display",
+        "passed": true
+      },
+      {
+        "name": "Discarded selection consumes no visit quota",
+        "passed": true
+      },
+      {
+        "name": "Preference confirmation stays inside the active dialog accessibility tree",
+        "passed": true
+      },
+      {
+        "name": "A silent storage failure keeps the preference locally without claiming persistence",
+        "passed": true
+      },
+      {
+        "name": "Hiding a background tab does not programmatically move focus",
+        "passed": true
+      },
+      {
+        "name": "Pending action retains keyboard focus while validating",
+        "passed": true
+      },
+      {
+        "name": "Repeated keyboard activation sends only one validation request",
+        "passed": true
+      },
+      {
+        "name": "Rejected keyboard action restores focus after removing the bubble",
+        "passed": true
+      },
+      {
+        "name": "No JavaScript exceptions",
+        "passed": true
+      }
+    ],
+    "pageErrors": []
+  },
+  "help_review": {
+    "passed": true,
+    "revision": "working-tree",
+    "checks": [
+      {
+        "name": "Focused help remains open after scrolling and follows its trigger",
+        "passed": true
+      },
+      {
+        "name": "Clicking explanation text does not prematurely close pinned help",
+        "passed": true
+      },
+      {
+        "name": "Escape still dismisses help after reading the text",
+        "passed": true
+      },
+      {
+        "name": "Tabbing to a field closes help and retains normal form navigation",
+        "passed": true
+      },
+      {
+        "name": "Outside click closes pinned help",
+        "passed": true
+      },
+      {
+        "name": "Help closes when its trigger leaves the viewport",
+        "passed": true
+      },
+      {
+        "name": "No JavaScript errors",
+        "passed": true
+      }
+    ],
+    "pageErrors": []
+  },
+  "build": {
+    "passed": true,
+    "checks": 7
+  },
+  "limitations": [
+    "Behavior tests use disposable WordPress/SQLite and modeled RegiNor/WPML sources.",
+    "Runtime suite records Rive events and controls responses; physical mobile/screen reader and CDN/commercial-plugin acceptance remain open.",
+    "Rotation is per browser; shares change with eligibility, cooldowns and weights. There is no central impression counter or visitor ID.",
+    "No merge, GitHub release publication or live installation for this test candidate."
+  ]
+}

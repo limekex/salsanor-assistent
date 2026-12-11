@@ -78,6 +78,8 @@ Første pilot foreslås med minst **45 sekunder på synlig side** og **maksimalt
 
 Start med **#3 → #4 → grunnmålingen i #5 → #6**, med brukerens staginggodkjenning i #2 som dokumentert utgangspunkt. Dette gir en nyttig første pilot før kursveileder, nye animasjoner eller språkmodell er nødvendig.
 
+**Vektet fordeling:** Testkandidat 0.12.4 på `feat/weighted-invitations` lar gyldige invitasjoner bytte på etter visningsvekt, med uendrede besøksgrenser. Se [oppsett](INVITATIONS.md).
+
 **Aktuelt arbeid:** #5 er levert og merget. #6 leveres i 0.12.3 gjennom [PR #22](https://github.com/limekex/salsanor-assistent/pull/22): innstillinger, servervalg med styrt klokke og administratorforhåndsvisning er implementert. Versjonen har besøksøkter, undertrykking, snakkeboble med vink og avgrenset måling. Manuell staging-, mobil- og AT-akseptanse gjenstår. Tidligere uutførte manuelle kontroller registreres ikke som bestått ved merge.
 
 ## Felles ferdigkrav

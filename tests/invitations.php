@@ -39,11 +39,18 @@ try {
         $check($answer['candidates'][0]['reason']===$expected,'Inclusive/exclusive Oslo interval '.$at);
     }
     $overlap = validate_invitations(array_replace($raw,['messages'=>[array_replace($row,['id'=>'b']),array_replace($row,['id'=>'a'])]]));
-    $check(select_invitation($overlap,$context,'nb',$clock,$source)['invitation']['id']==='a','Stable ID breaks equal-priority overlap');
+    $pool=select_invitation($overlap,$context,'nb',$clock,$source);
+    $check(count($pool['invitations'])===2&&$pool['reason']==='rotation'&&array_column($pool['invitations'],'weight')===[50,50],'Equal-priority messages all participate in rotation');
     $overlap['messages'][0]['priority']=100;
-    $check(select_invitation($overlap,$context,'nb',$clock,$source)['invitation']['id']==='b','Highest priority wins overlap');
+    $pool=select_invitation($overlap,$context,'nb',$clock,$source);
+    $check(array_column($pool['invitations'],'id')===['b','a']&&array_column($pool['invitations'],'weight')===[100,50],'Higher weight retains the lower-weight alternative');
+    $zero=$overlap; $zero['messages'][0]['priority']=0;
+    $check(array_column(select_invitation($zero,$context,'nb',$clock,$source)['invitations'],'weight')===[50,1],'Existing zero priority receives a positive minimum weight');
+    $mixed=$overlap; $mixed['messages'][0]=array_replace($mixed['messages'][0],['type'=>'activity']);
+    $invalidDate=select_invitation($mixed,$context,'nb',$clock,static fn($r)=>$r['id']==='b'?['expires_at'=>$clock->getTimestamp()+60,'starts_at'=>'invalid-date','action'=>['kind'=>'help']]:$source());
+    $check(count($invalidDate['invitations'])===1&&$invalidDate['invitation']['id']==='a','Malformed date hides that source without blocking other candidates');
     $failed = select_invitation($overlap,$context,'nb',$clock,static fn($r)=>$r['id']==='b'?null:$source());
-    $check($failed['invitation']['id']==='a'&&$failed['candidates'][0]['reason']==='source','Invalid source loses to another explicitly approved message');
+    $check($failed['invitation']['id']==='a'&&count($failed['invitations'])===1&&$failed['candidates'][0]['reason']==='source','Invalid source loses to another explicitly approved message');
     $check(select_invitation($config,$context,'nb',$clock,static function(){throw new RuntimeException('Provider down');})['invitation']===null,'Provider failure produces no message');
     foreach (['nb','en','es'] as $lang) {
         $cfg=$config; $cfg['messages'][0]['lang']=$lang; $ctx=array_replace($context,['language'=>$lang]);
@@ -131,6 +138,12 @@ try {
     $check(!isset($data['candidates'])&&!isset($data['preview'])&&$data['policy']['max_per_week']===2&&$data['policy']['bubble_height_percent']===60,'Public response omits editor diagnostics and exposes validated frequency policy');
     $check(str_contains($r->get_headers()['Cache-Control'],'no-store'),'Public selection bypasses cache');
     $check($public($publicBody+['id'=>$row['id']])->get_data()['invitation']['revision']===$data['invitation']['revision'],'Pinned action revalidates identical content');
+    $settings['invitations']['messages'][]=array_replace($settings['invitations']['messages'][0],['id'=>'weighted-alternative','priority'=>25]);$set($settings);
+    $pool=$public($publicBody)->get_data();
+    $check(count($pool['invitations'])===2&&array_column($pool['invitations'],'weight')===[50,25],'Public endpoint returns all validated choices and weights');
+    $pinned=$public($publicBody+['id'=>'weighted-alternative'])->get_data();
+    $check(count($pinned['invitations'])===1&&$pinned['invitation']['id']==='weighted-alternative','Lower-weight selected action remains pinned during validation');
+    array_pop($settings['invitations']['messages']);
     $settings['invitations']['messages'][0]['text']='Updated approved text';$set($settings);
     $check($public($publicBody+['id'=>$row['id']])->get_data()['invitation']['revision']!==$data['invitation']['revision'],'Changed message invalidates an old action');
     foreach(['at'=>'2027-01-01T00:00','config'=>$raw,'history'=>[],'visitor_id'=>'no'] as $key=>$value)$check($public($publicBody+[$key=>$value])->get_status()===400,'Public endpoint rejects client '.$key);
